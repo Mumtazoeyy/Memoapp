@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <head>
@@ -168,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <style>
 /* =====================================
-   PAGE FOUNDATION
+   DESKTOP / DEFAULT
 ===================================== */
 
 .reading-page {
@@ -181,7 +180,8 @@ document.addEventListener("DOMContentLoaded", function () {
     --reading-radius: 4px;
 
     width: 100%;
-    padding: 12px 20px 16px;
+    max-width: none;
+    padding: 12px 16px 24px;
     background: #fff;
     color: var(--reading-text);
     font-family: inherit;
@@ -196,13 +196,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 .reading-wrapper {
     width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
 }
-
-/* =====================================
-   ENTRANCE ANIMATION
-===================================== */
 
 @keyframes readingEnter {
     from {
@@ -229,10 +225,6 @@ document.addEventListener("DOMContentLoaded", function () {
 .reading-animate.delay-6 { animation-delay: 0.38s; }
 .reading-animate.delay-7 { animation-delay: 0.44s; }
 
-/* =====================================
-   HERO SECTION
-===================================== */
-
 .reading-hero {
     position: relative;
     overflow: hidden;
@@ -254,14 +246,10 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 
 .reading-hero-content {
-    max-width: 850px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
     text-align: center;
 }
-
-/* =====================================
-   LIBRARY SPACE LABEL
-===================================== */
 
 .reading-label {
     display: flex;
@@ -270,9 +258,6 @@ document.addEventListener("DOMContentLoaded", function () {
     gap: 12px;
     width: fit-content;
     margin: 0 auto 25px;
-    padding: 0;
-    border: 0;
-    background: transparent;
     color: var(--reading-muted);
     font-size: 10px;
     font-weight: 600;
@@ -288,10 +273,6 @@ document.addEventListener("DOMContentLoaded", function () {
     background: #bdbdbd;
 }
 
-/* =====================================
-   TITLE AND DESCRIPTION
-===================================== */
-
 .reading-title {
     margin: 0 auto 16px;
     color: var(--reading-black);
@@ -302,16 +283,12 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 
 .reading-description {
-    max-width: 590px;
+    max-width: 720px;
     margin: 0 auto;
     color: var(--reading-muted);
     font-size: 14px;
     line-height: 1.9;
 }
-
-/* =====================================
-   UNIFIED BUTTON STYLE
-===================================== */
 
 .reading-button {
     display: inline-flex;
@@ -333,11 +310,7 @@ document.addEventListener("DOMContentLoaded", function () {
     text-decoration: none;
     text-transform: uppercase;
     cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .reading-button:hover {
@@ -367,8 +340,6 @@ document.addEventListener("DOMContentLoaded", function () {
     transform: translate(2px, -2px);
 }
 
-/* HERO BUTTONS */
-
 .reading-actions {
     display: flex;
     justify-content: center;
@@ -380,10 +351,6 @@ document.addEventListener("DOMContentLoaded", function () {
 .reading-actions .reading-button {
     min-width: 170px;
 }
-
-/* =====================================
-   READING STATS
-===================================== */
 
 .reading-stats {
     display: grid;
@@ -440,10 +407,6 @@ document.addEventListener("DOMContentLoaded", function () {
     font-weight: 700;
 }
 
-/* =====================================
-   CONTENT GRID
-===================================== */
-
 .reading-content {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.9fr);
@@ -467,10 +430,6 @@ document.addEventListener("DOMContentLoaded", function () {
 .reading-note:hover {
     border-color: #bdbdbd;
 }
-
-/* =====================================
-   PANEL HEADER
-===================================== */
 
 .reading-panel-header {
     display: flex;
@@ -504,10 +463,6 @@ document.addEventListener("DOMContentLoaded", function () {
     background: #111;
 }
 
-/* =====================================
-   ANALYTICS PANEL
-===================================== */
-
 .reading-panel-title {
     margin: 0 0 15px;
     color: #000;
@@ -518,7 +473,7 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 
 .reading-panel-description {
-    max-width: 560px;
+    max-width: none;
     margin: 0 0 30px;
     color: var(--reading-muted);
     font-size: 13px;
@@ -544,10 +499,6 @@ document.addEventListener("DOMContentLoaded", function () {
 .reading-dashboard-button {
     align-self: flex-start;
 }
-
-/* =====================================
-   QUICK NOTE
-===================================== */
 
 .reading-note {
     background: #fafafa;
@@ -612,10 +563,6 @@ document.addEventListener("DOMContentLoaded", function () {
     width: 100%;
 }
 
-/* =====================================
-   FOOTER
-===================================== */
-
 .reading-footer {
     display: flex;
     justify-content: space-between;
@@ -634,84 +581,21 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 
 /* =====================================
-   RESPONSIVE TABLET
+   MOBILE
 ===================================== */
 
 @media (max-width: 767.98px) {
     .reading-page {
-        padding: 10px 14px 14px;
+        padding: 4px 4px 10px !important;
     }
 
     .reading-hero {
-        padding: 42px 24px 30px;
-    }
-
-    .reading-title {
-        font-size: clamp(28px, 6vw, 38px);
-        letter-spacing: -1.1px;
-    }
-
-    .reading-description {
-        font-size: 13px;
-    }
-
-    .reading-stats {
-        grid-template-columns: 1fr;
-        gap: 0;
-        margin-top: 35px;
-        padding-top: 10px;
-    }
-
-    .reading-stat,
-    .reading-stat:first-child {
-        padding: 17px 0;
-    }
-
-    .reading-stat + .reading-stat {
-        border-top: 1px solid var(--reading-border);
-        border-left: 0;
-    }
-
-    .reading-content {
-        grid-template-columns: 1fr;
-        gap: 14px;
-        margin-top: 16px;
-    }
-
-    .reading-panel,
-    .reading-note {
-        padding: 24px;
-    }
-
-    .reading-panel-header {
-        margin-bottom: 22px;
-    }
-
-    .reading-panel-title {
-        font-size: 27px;
-    }
-
-    .reading-panel-description {
-        margin-bottom: 24px;
-    }
-}
-
-/* =====================================
-   RESPONSIVE MOBILE
-===================================== */
-
-@media (max-width: 480px) {
-    .reading-page {
-        padding: 4px 10px 8px !important; /* Jarak luar atas (4px) & bawah (8px) sangat rapat */
-    }
-
-    .reading-hero {
-        padding: 20px 16px 18px !important; /* Ruang dalam kotak atas diperkecil dari 34px/24px */
+        padding: 20px 10px 18px !important;
     }
 
     .reading-label {
         gap: 9px;
-        margin-bottom: 12px; /* Sebelumnya 20px */
+        margin-bottom: 12px;
         font-size: 9px;
         letter-spacing: 1.4px;
     }
@@ -721,8 +605,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     .reading-title {
-        margin-bottom: 10px; /* Sebelumnya 16px */
-        font-size: 26px; /* Sedikit diperkecil agar tidak terlalu banyak baris */
+        margin-bottom: 10px;
+        font-size: 26px;
         line-height: 1.22;
         letter-spacing: -0.9px;
     }
@@ -735,35 +619,43 @@ document.addEventListener("DOMContentLoaded", function () {
     .reading-actions {
         flex-direction: column;
         gap: 8px;
-        margin-top: 16px; /* Sebelumnya 24px */
+        margin-top: 16px;
     }
 
     .reading-actions .reading-button,
     .reading-dashboard-button,
     .reading-note-button {
         width: 100%;
-        min-height: 40px; /* Tombol sedikit lebih ramping di HP */
-        padding: 10px 16px;
+        min-height: 40px;
+        padding: 10px 14px;
     }
 
     .reading-stats {
-        margin-top: 18px; /* Sebelumnya 28px */
+        grid-template-columns: 1fr;
+        gap: 0;
+        margin-top: 18px;
         padding-top: 6px;
     }
 
     .reading-stat,
     .reading-stat:first-child {
-        padding: 12px 0; /* Jarak antar item statistik lebih rapat */
+        padding: 12px 0;
+    }
+
+    .reading-stat + .reading-stat {
+        border-top: 1px solid var(--reading-border);
+        border-left: 0;
     }
 
     .reading-content {
+        grid-template-columns: 1fr;
         gap: 10px;
-        margin-top: 10px; /* Jarak kotak atas ke kotak bawah dirapatkan */
+        margin-top: 10px;
     }
 
     .reading-panel,
     .reading-note {
-        padding: 16px; /* Sebelumnya 20px */
+        padding: 16px 10px;
     }
 
     .reading-panel-header {
@@ -788,30 +680,12 @@ document.addEventListener("DOMContentLoaded", function () {
     .reading-footer {
         flex-direction: column;
         gap: 5px;
-        margin-top: 12px; /* Jarak ke tulisan footer bawah dirapatkan */
+        margin-top: 12px;
         padding-top: 12px;
     }
 
     .desktop-break {
         display: none;
-    }
-}
-
-/* =====================================
-   ACCESSIBILITY: REDUCED MOTION
-===================================== */
-
-@media (prefers-reduced-motion: reduce) {
-    .reading-page *,
-    .reading-page *::before,
-    .reading-page *::after {
-        animation: none !important;
-        transition: none !important;
-    }
-
-    .reading-animate {
-        opacity: 1 !important;
-        transform: none !important;
     }
 }
 </style>

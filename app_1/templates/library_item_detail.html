@@ -1,6 +1,7 @@
-
 {% extends 'base/base.html' %}
 {% load static %}
+
+{% block title %}{{ item.title }} — Library Detail{% endblock %}
 
 {% block content %}
 
@@ -9,69 +10,337 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
 <style>
-    /* =====================================
-       DETAIL PAGE - UNIFIED DESIGN
-    ===================================== */
+    /* ========================================
+       LIBRARY ITEM DETAIL — UNIFIED WITH HISTORY
+    ======================================== */
 
-    .detail-epic-wrapper {
-        --detail-black: #111;
-        --detail-white: #fff;
-        --detail-muted: #737373;
-        --detail-border: #d0d0d0;
-        --detail-soft: #f8f8f8;
-        --detail-radius: 4px;
-
-        color: var(--detail-black);
-        animation: itemSlideUp 0.8s ease forwards;
-    }
-
-    .detail-epic-wrapper *,
-    .detail-epic-wrapper *::before,
-    .detail-epic-wrapper *::after {
+    .detail-page,
+    .detail-page *,
+    .detail-page *::before,
+    .detail-page *::after {
         box-sizing: border-box;
     }
 
-    /* =====================================
-       COVER AND COUNTRY FLAG
-    ===================================== */
-
-    .cover-container {
-        position: relative;
-        overflow: hidden;
+    .detail-page {
         width: 100%;
-        border: 1px solid var(--detail-border);
-        border-radius: var(--detail-radius);
-        background: var(--detail-soft);
-        transition: border-color 0.2s ease;
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        padding: 12px 16px 24px;
+        color: #171717;
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 1.5;
+        animation: detailFadeIn .3s ease both;
     }
 
-    .cover-container:hover {
-        border-color: #999;
+    .detail-page button,
+    .detail-page input {
+        font-family: inherit;
     }
 
-    .cover-container .cover-image {
+    @keyframes detailFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .detail-page,
+        .detail-page *,
+        #confirmDeleteModal *,
+        .detail-copy-toast {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
+
+    /* ========================================
+       BREADCRUMB
+    ======================================== */
+
+    .detail-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 10px;
+        padding: 0;
+        font-size: 10px;
+        color: #858585;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .detail-breadcrumb a {
+        color: #777;
+        text-decoration: none;
+        transition: color .2s ease;
+    }
+
+    .detail-breadcrumb a:hover {
+        color: #171717;
+    }
+
+    .detail-breadcrumb .sep {
+        color: #ccc;
+    }
+
+    .detail-breadcrumb .current {
+        color: #171717;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ========================================
+       TOOLBAR HEADER
+    ======================================== */
+
+    .detail-toolbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        margin: 0 0 14px;
+        padding: 0 0 12px;
+        border-bottom: 1px solid #dedede;
+    }
+
+    .detail-heading {
+        min-width: 0;
+        flex: 1 1 300px;
+    }
+
+    .detail-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .detail-heading h1 {
+        margin: 0;
+        padding: 0;
+        color: #171717;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -.4px;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-heading p {
+        margin: 4px 0 0;
+        padding: 0;
+        color: #858585;
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .detail-toolbar-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    /* ========================================
+       BUTTONS
+    ======================================== */
+
+    .detail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 34px;
+        margin: 0;
+        padding: 7px 10px;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            background .2s ease,
+            border-color .2s ease,
+            color .2s ease;
+    }
+
+    .detail-btn i {
+        font-size: 12px;
+        line-height: 1;
+    }
+
+    .detail-btn-dark {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    .detail-btn-dark:hover {
+        background: #333;
+        border-color: #333;
+        color: #fff;
+    }
+
+    .detail-btn-outline {
+        background: #fff;
+        border-color: #dedede;
+        color: #333;
+    }
+
+    .detail-btn-outline:hover {
+        background: #f5f5f5;
+        border-color: #bbb;
+        color: #171717;
+    }
+
+    .detail-btn-danger {
+        background: #fff;
+        border-color: #cfcfcf;
+        color: #444;
+    }
+
+    .detail-btn-danger:hover {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    .detail-btn-copy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        padding: 0;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        color: #555;
+        font-size: 12px;
+        cursor: pointer;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .detail-btn-copy:hover {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    /* ========================================
+       LAYOUT GRID
+    ======================================== */
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+        width: 100%;
+    }
+
+    /* ========================================
+       CARD
+    ======================================== */
+
+    .detail-card {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+    }
+
+    .detail-card + .detail-card {
+        margin-top: 12px;
+    }
+
+    .detail-card-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #e8e8e8;
+        background: #fff;
+    }
+
+    .detail-card-topline h2 {
+        margin: 0;
+        padding: 0;
+        color: #333;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .detail-card-topline span {
+        color: #999;
+        font-size: 9px;
+    }
+
+    .detail-card-body {
+        padding: 12px;
+    }
+
+    /* ========================================
+       COVER & FLAG
+    ======================================== */
+
+    .detail-cover-wrap {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        background: #fafafa;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    .detail-cover-img {
         display: block;
         width: 100%;
         aspect-ratio: 3 / 4;
         object-fit: cover;
-        border: 0 !important;
-        border-radius: 0;
-        box-shadow: none !important;
+    }
+
+    .detail-cover-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        color: #999;
+        font-size: 10px;
     }
 
     .library-country-flag {
         position: absolute;
-        top: 9px;
-        right: 9px;
+        top: 8px;
+        right: 8px;
         z-index: 2;
         display: flex;
-        width: 34px;
-        height: 23px;
+        width: 30px;
+        height: 20px;
         overflow: hidden;
-        border: 1px solid rgba(0, 0, 0, 0.12);
-        border-radius: 3px;
+        border: 1px solid rgba(0, 0, 0, 0.14);
+        border-radius: 2px;
         background: #fff;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     }
 
     .library-country-flag img {
@@ -81,352 +350,257 @@
         object-fit: cover;
     }
 
-    /* =====================================
-       UNIFIED BOX DESIGN
-    ===================================== */
-
-    .detail-epic-wrapper .bg-light.border.border-dark {
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
-        background: var(--detail-white) !important;
-        color: var(--detail-black);
-        transition: border-color 0.2s ease, background-color 0.2s ease;
+    .detail-sidebar-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 10px 12px 12px;
     }
 
-    .detail-epic-wrapper .bg-light.border.border-dark:hover {
-        border-color: #999 !important;
-    }
-
-    .detail-epic-wrapper .small.fw-bold {
-        font-size: 11px !important;
-        font-weight: 600 !important;
-        line-height: 1.5;
-    }
-
-    .detail-epic-wrapper .font-monospace {
-        letter-spacing: 0.2px;
-    }
-
-    /* =====================================
-       TAGS
-    ===================================== */
-
-    .detail-epic-wrapper .badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 30px;
-        padding: 7px 11px !important;
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
-        background: #fff !important;
-        color: #111 !important;
-        font-size: 10px !important;
-        font-weight: 600;
-        letter-spacing: 0.3px;
-        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .detail-epic-wrapper .badge:hover {
-        border-color: #111 !important;
-        background: #111 !important;
-        color: #fff !important;
-    }
-
-    /* =====================================
-       UNIFIED BUTTON STYLE
-    ===================================== */
-
-    .detail-epic-wrapper .btn,
-    #confirmDeleteModal .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 9px;
-        min-height: 42px;
-        padding: 11px 16px;
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
-        background: #fff;
-        color: #111;
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        line-height: 1.4;
-        text-align: center;
-        text-decoration: none;
-        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .detail-epic-wrapper .btn:hover,
-    #confirmDeleteModal .btn:hover {
-        border-color: #111 !important;
-        background: #111 !important;
-        color: #fff !important;
-    }
-
-    .detail-epic-wrapper .btn:active,
-    #confirmDeleteModal .btn:active {
-        transform: scale(0.985);
-    }
-
-    .detail-epic-wrapper .btn:focus-visible,
-    #confirmDeleteModal .btn:focus-visible {
-        outline: 2px solid #111;
-        outline-offset: 3px;
-    }
-
-    .detail-epic-wrapper form .btn {
+    .detail-sidebar-actions form,
+    .detail-sidebar-actions .detail-btn {
         width: 100%;
+        margin: 0;
     }
 
-    .detail-epic-wrapper .btn-copy-title {
-        min-height: 34px;
-        padding: 5px 8px;
-        border-color: transparent !important;
-        background: transparent;
+    /* ========================================
+       METADATA, STATS & TAGS
+    ======================================== */
+
+    .detail-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
     }
 
-    .detail-epic-wrapper .btn-copy-title:hover {
-        border-color: #111 !important;
-        background: #111 !important;
-        color: #fff !important;
-    }
-
-    /* =====================================
-       SYNOPSIS AND NOTES
-    ===================================== */
-
-    .detail-section-title {
-        margin-bottom: 12px;
-        color: #111;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-    }
-
-    .detail-synopsis {
-        color: #737373;
-        font-size: 13px;
-        line-height: 1.9;
-        overflow-wrap: anywhere;
-    }
-
-    .detail-notes-box {
-        padding: 20px !important;
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
-        background: #fff !important;
-        transition: border-color 0.2s ease;
-    }
-
-    .detail-notes-box:hover {
-        border-color: #999 !important;
-    }
-
-    .detail-notes-box p {
-        font-size: 13px;
-        line-height: 1.8;
-        overflow-wrap: anywhere;
-    }
-
-    /* =====================================
-       BREADCRUMB AND HEADING
-    ===================================== */
-
-    .detail-epic-wrapper .breadcrumb {
-        font-size: 12px;
-    }
-
-    .detail-epic-wrapper .breadcrumb a {
-        color: #737373 !important;
-        transition: color 0.2s ease;
-    }
-
-    .detail-epic-wrapper .breadcrumb a:hover {
-        color: #000 !important;
-    }
-
-    .detail-epic-wrapper #itemTitle {
-        color: #111;
-        font-size: clamp(25px, 3vw, 36px);
-        line-height: 1.2;
-        overflow-wrap: anywhere;
-    }
-
-    .detail-title-divider {
-        border-color: var(--detail-border) !important;
-        opacity: 1;
-    }
-
-    /* =====================================
-       ALTERNATIVE TITLES
-    ===================================== */
-
-    .detail-alternative-title {
-        margin-top: 10px;
-        color: #737373;
-        font-size: 13px;
-        line-height: 1.8;
-        overflow-wrap: anywhere;
-    }
-
-    .detail-alternative-label {
-        display: block;
-        margin-bottom: 7px;
-        color: #111;
+    .detail-meta-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 26px;
+        padding: 4px 8px;
+        background: #fafafa;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        color: #444;
         font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.8px;
-        text-transform: uppercase;
+        font-weight: 600;
+        line-height: 1.3;
+        font-variant-numeric: tabular-nums;
     }
 
-    .detail-alternative-list {
+    .detail-meta-badge strong {
+        color: #171717;
+    }
+
+    .detail-tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 8px;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        color: #444;
+        font-size: 10px;
+        font-weight: 600;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .detail-tag:hover {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    /* ========================================
+       ALTERNATIVE TITLES
+    ======================================== */
+
+    .detail-alt-list {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
     }
 
-    .detail-alternative-item {
+    .detail-alt-item {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
         max-width: 100%;
-        padding: 5px 9px;
-        border: 1px solid var(--detail-border);
-        border-radius: var(--detail-radius);
+        padding: 4px 8px;
         background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 2px;
         color: #555;
-        font-size: 11px;
-        overflow-wrap: anywhere;
-        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        font-size: 10px;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
     }
 
-    .detail-alternative-text {
+    .detail-alt-item:hover {
+        background: #fafafa;
+        border-color: #bbb;
+        color: #171717;
+    }
+
+    .detail-alt-text {
         min-width: 0;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
 
-    .detail-alternative-item:hover {
-        border-color: #111;
-        background: #111;
-        color: #fff;
-    }
-
-    .detail-alternative-copy {
-        flex-shrink: 0;
+    .detail-alt-copy {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 2px;
+        padding: 1px 2px;
         border: 0;
         background: transparent;
-        color: inherit;
+        color: #777;
         cursor: pointer;
     }
 
-    .detail-alternative-copy:hover {
-        opacity: 0.7;
+    .detail-alt-copy:hover {
+        color: #171717;
     }
 
-    .detail-alternative-copy:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 2px;
+    /* ========================================
+       SYNOPSIS & NOTES
+    ======================================== */
+
+    .detail-text-content {
+        color: #555;
+        font-size: 11px;
+        line-height: 1.75;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
-    /* Indikator jika tidak ada judul alternatif */
-    .detail-alternative-empty {
+    .detail-text-content p:last-child {
+        margin-bottom: 0;
+    }
+
+    .detail-empty-box {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 8px;
         padding: 10px 12px;
-        border: 1px dashed #d0d0d0;
-        border-radius: var(--detail-radius);
         background: #fafafa;
-        color: #737373;
-        font-size: 11px;
-        line-height: 1.7;
+        border: 1px dashed #dedede;
+        border-radius: 3px;
+        color: #858585;
+        font-size: 10px;
+        line-height: 1.5;
     }
 
-    .detail-alternative-empty i {
-        flex-shrink: 0;
-        margin-top: 2px;
-        font-size: 13px;
+    /* ========================================
+       CARD FOOTER
+    ======================================== */
+
+    .detail-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 9px 12px;
+        background: #fff;
+        border-top: 1px solid #e8e8e8;
+        color: #999;
+        font-size: 9px;
     }
 
-    /* =====================================
+    /* ========================================
        COPY TOAST
-    ===================================== */
+    ======================================== */
 
     .detail-copy-toast {
         position: fixed;
-        right: 20px;
-        bottom: 20px;
+        right: 16px;
+        bottom: 16px;
         z-index: 1090;
         display: flex;
         align-items: center;
-        gap: 9px;
-        max-width: calc(100vw - 40px);
-        padding: 12px 16px;
+        gap: 8px;
+        max-width: calc(100vw - 32px);
+        padding: 9px 13px;
         border: 1px solid #333;
-        border-radius: 4px;
-        background: #111;
+        border-radius: 3px;
+        background: #171717;
         color: #fff;
-        font-size: 12px;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-        animation: toastAppear 0.2s ease;
+        font-size: 11px;
+        animation: detailFadeIn .2s ease;
     }
 
-    @keyframes toastAppear {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    /* =====================================
-       DELETE MODAL
-    ===================================== */
+    /* ========================================
+       DELETE MODAL (UNIFIED)
+    ======================================== */
 
     #confirmDeleteModal .modal-content {
         overflow: hidden;
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
+        border: 1px solid #dedede !important;
+        border-radius: 3px !important;
         background: #fff;
     }
 
-    #confirmDeleteModal .modal-header,
-    #confirmDeleteModal .modal-footer {
-        border-color: #eee !important;
+    #confirmDeleteModal .modal-header {
+        padding: 11px 14px;
+        border-bottom: 1px solid #e8e8e8 !important;
     }
 
     #confirmDeleteModal .modal-title {
-        font-size: 18px;
-        letter-spacing: -0.3px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #171717;
     }
 
     #confirmDeleteModal .modal-body {
-        font-size: 13px;
-        line-height: 1.8;
+        padding: 14px;
+        font-size: 11px;
+        line-height: 1.65;
+        color: #555;
     }
 
-    #confirmDeleteModal .modal-body .bg-light {
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
-        background: #fff !important;
+    #confirmDeleteModal .detail-notice-box {
+        padding: 9px 12px;
+        background: #fafafa;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        color: #666;
+        font-size: 10px;
+    }
+
+    #confirmDeleteModal .modal-footer {
+        padding: 10px 14px;
+        border-top: 1px solid #e8e8e8 !important;
+        gap: 7px;
+    }
+
+    #confirmDeleteModal .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 7px 12px;
+        border: 1px solid #dedede !important;
+        border-radius: 3px !important;
+        background: #fff;
+        color: #333;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    #confirmDeleteModal .btn:hover {
+        background: #f5f5f5;
+        border-color: #bbb !important;
+        color: #171717;
     }
 
     #confirmDeleteModal .btn-dark {
-        background: #111 !important;
+        background: #171717 !important;
+        border-color: #171717 !important;
         color: #fff !important;
-        border-color: #111 !important;
     }
 
     #confirmDeleteModal .btn-dark:hover {
@@ -434,156 +608,135 @@
         border-color: #333 !important;
     }
 
-    /* =====================================
-       ANIMATIONS
-    ===================================== */
-
-    @keyframes itemSlideUp {
-        from {
-            opacity: 0;
-            transform: translateY(18px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .detail-anim-1 {
-        opacity: 0;
-        animation: itemSlideUp 0.4s ease 0.1s forwards;
-    }
-
-    .detail-anim-2 {
-        opacity: 0;
-        animation: itemSlideUp 0.4s ease 0.18s forwards;
-    }
-
-    .detail-anim-3 {
-        opacity: 0;
-        animation: itemSlideUp 0.4s ease 0.26s forwards;
-    }
-
-    .detail-anim-3-5 {
-        opacity: 0;
-        animation: itemSlideUp 0.4s ease 0.30s forwards;
-    }
-
-    .detail-anim-3-7 {
-        opacity: 0;
-        animation: itemSlideUp 0.4s ease 0.32s forwards;
-    }
-
-    .detail-anim-4 {
-        opacity: 0;
-        animation: itemSlideUp 0.4s ease 0.34s forwards;
-    }
-
-    .detail-anim-6 {
-        opacity: 0;
-        animation: itemSlideUp 0.4s ease 0.5s forwards;
-    }
-
-    /* =====================================
+    /* ========================================
        RESPONSIVE
-    ===================================== */
+    ======================================== */
 
     @media (max-width: 767.98px) {
-        .detail-epic-wrapper .row.g-5 {
-            --bs-gutter-y: 1.5rem;
+        .detail-page {
+            padding: 9px 10px 18px;
         }
 
-        .detail-epic-wrapper #itemTitle {
-            font-size: 27px;
+        .detail-toolbar {
+            align-items: stretch;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
         }
 
-        .detail-notes-box {
-            padding: 16px !important;
+        .detail-heading h1 {
+            font-size: 22px;
+        }
+
+        .detail-toolbar-actions {
+            width: 100%;
+            display: flex;
+        }
+
+        .detail-toolbar-actions .detail-btn {
+            flex: 1;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .detail-cover-img,
+        .detail-cover-empty {
+            width: 150px;
+            margin: 12px auto;
+            border: 1px solid #dedede;
+            border-radius: 2px;
+        }
+
+        .detail-sidebar-actions {
+            display: block;
         }
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 380px) {
+        .detail-page {
+            padding-right: 7px;
+            padding-left: 7px;
+        }
+
+        .detail-heading h1 {
+            font-size: 15px;
+        }
+
         .library-country-flag {
             top: 7px;
             right: 7px;
-            width: 29px;
-            height: 20px;
-        }
-
-        .detail-epic-wrapper .small.fw-bold {
-            font-size: 10px !important;
-        }
-
-        .detail-epic-wrapper #itemTitle {
-            font-size: 24px;
-            letter-spacing: -0.6px !important;
-        }
-
-        .detail-epic-wrapper .btn,
-        #confirmDeleteModal .btn {
-            font-size: 10px;
-            padding: 10px 12px;
-        }
-
-        .detail-copy-toast {
-            right: 12px;
-            bottom: 12px;
+            width: 28px;
+            height: 19px;
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .detail-epic-wrapper,
-        .detail-epic-wrapper *,
-        #confirmDeleteModal *,
-        .detail-copy-toast {
-            animation: none !important;
-            transition: none !important;
-        }
-
-        .detail-anim-1,
-        .detail-anim-2,
-        .detail-anim-3,
-        .detail-anim-3-5,
-        .detail-anim-3-7,
-        .detail-anim-4,
-        .detail-anim-6 {
-            opacity: 1 !important;
+    @media (min-width: 768px) {
+        .detail-grid > aside.detail-card {
+            position: sticky;
+            top: 80px;
+            align-self: start;
         }
     }
 </style>
 
-<div class="container py-2 detail-epic-wrapper">
+<div class="detail-page">
 
-    <!-- BREADCRUMB -->
-    <nav aria-label="breadcrumb" class="mb-4 detail-anim-1">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="{% url 'library' %}" class="text-decoration-none">
-                    Library
-                </a>
-            </li>
-            <li class="breadcrumb-item active fw-bold" aria-current="page">
-                {{ item.title }}
-            </li>
-        </ol>
+    <!-- Breadcrumb -->
+    <nav class="detail-breadcrumb" aria-label="breadcrumb">
+        <a href="{% url 'library' %}">Library</a>
+        <span class="sep">/</span>
+        <span class="current" aria-current="page">{{ item.title }}</span>
     </nav>
 
-    <div class="row g-5">
+    <!-- Compact Toolbar -->
+    <header class="detail-toolbar">
+        <div class="detail-heading">
+            <div class="detail-title-row">
+                <h1 id="itemTitle">{{ item.title }}</h1>
+                <button
+                    type="button"
+                    class="detail-btn-copy"
+                    onclick="copyTitle()"
+                    title="Copy Title"
+                    aria-label="Copy title"
+                >
+                    <i class="bi bi-files"></i>
+                </button>
+            </div>
+            <p>Library catalog entry and community statistics.</p>
+        </div>
 
-        <!-- COVER DAN TOMBOL -->
-        <div class="col-md-3 detail-anim-2">
+        <div class="detail-toolbar-actions">
+            <a href="{% url 'library' %}" class="detail-btn detail-btn-outline">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back to Library</span>
+            </a>
+        </div>
+    </header>
 
-            <div class="cover-container mb-3">
+    <!-- Main Grid -->
+    <div class="detail-grid">
 
+        <!-- LEFT COLUMN: COVER & ACTION -->
+        <aside class="detail-card">
+            <div class="detail-card-topline">
+                <h2>Cover</h2>
+                <span>#{{ item.id }}</span>
+            </div>
+
+            <div class="detail-cover-wrap">
                 {% if item.image %}
                     <img
                         src="{{ item.image.url }}"
-                        class="cover-image"
+                        class="detail-cover-img"
                         alt="{{ item.title }}"
                     >
                 {% else %}
-                    <div class="cover-image d-flex align-items-center justify-content-center">
-                        <span class="text-muted small">No Cover</span>
+                    <div class="detail-cover-empty">
+                        <span>No Cover</span>
                     </div>
                 {% endif %}
 
@@ -602,172 +755,193 @@
                         </div>
                     {% endif %}
                 {% endwith %}
-
             </div>
 
-            {% if is_already_added %}
-                <button
-                    type="button"
-                    class="btn w-100 mb-2"
-                    data-bs-toggle="modal"
-                    data-bs-target="#confirmDeleteModal"
-                >
-                    <span style="font-size: 1.1rem;">✓</span>
-                    <span>Added to Reading List</span>
-                </button>
-            {% else %}
-                <form action="{% url 'add_to_reading_list' item.pk %}" method="POST" class="mb-2">
-                    {% csrf_token %}
-                    <button type="submit" class="btn w-100">
-                        <span style="font-size: 1.1rem;">+</span>
-                        <span>Add to Reading List</span>
-                    </button>
-                </form>
-            {% endif %}
-
-        </div>
-
-        <!-- DETAIL ITEM -->
-        <div class="col-md-9">
-
-            <!-- TITLE AND METADATA -->
-            <div class="mb-4 pb-3 border-bottom detail-title-divider detail-anim-3">
-
-                <!-- JUDUL UTAMA -->
-                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                    <h1 class="fw-bold mb-0" id="itemTitle">
-                        {{ item.title }}
-                    </h1>
-
+            <div class="detail-sidebar-actions">
+                {% if is_already_added %}
                     <button
                         type="button"
-                        class="btn btn-copy-title"
-                        onclick="copyTitle()"
-                        title="Copy Title"
-                        aria-label="Copy title"
+                        class="detail-btn detail-btn-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal"
                     >
-                        <i class="bi bi-files" style="font-size: 1.15rem;"></i>
+                        <i class="bi bi-check2"></i>
+                        <span>Added to Reading List</span>
                     </button>
-                </div>
-
-                <!-- JUDUL ALTERNATIF -->
-                <div class="detail-alternative-title">
-                    <span class="detail-alternative-label">
-                        Alternative Titles
-                    </span>
-
-                    {% if alternative_titles %}
-                        <div class="detail-alternative-list">
-                            {% for alternative in alternative_titles %}
-                                {% if alternative %}
-                                    <span class="detail-alternative-item">
-                                        <span class="detail-alternative-text">{{ alternative }}</span>
-
-                                        <button
-                                            type="button"
-                                            class="detail-alternative-copy"
-                                            onclick="copyAlternativeTitle(this)"
-                                            data-title="{{ alternative }}"
-                                            title="Copy alternative title"
-                                            aria-label="Copy alternative title"
-                                        >
-                                            <i class="bi bi-copy"></i>
-                                        </button>
-                                    </span>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="detail-alternative-empty">
-                            <i class="bi bi-info-circle"></i>
-                            <span>No alternative titles available for this item.</span>
-                        </div>
-                    {% endif %}
-                </div>
-
-                <!-- STATUS, TYPE, SEASON, DAN ID -->
-                <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-
-                    {% if item.status and item.status.name %}
-                        <div class="border px-3 py-2 small fw-bold d-flex align-items-center gap-1 bg-light">
-                            <span>Status:</span>
-                            <span>{{ item.status.name }}</span>
-                        </div>
-                    {% endif %}
-
-                    {% if item.Type and item.Type.name %}
-                        <div class="border px-3 py-2 small fw-bold d-flex align-items-center gap-1 bg-light">
-                            <span>Type:</span>
-                            <span>{{ item.Type.name }}</span>
-                        </div>
-                    {% endif %}
-
-                    {% if item.season and item.season != "-" %}
-                        <div class="border px-3 py-2 small fw-bold d-flex align-items-center gap-1 bg-light">
-                            <span>Season:</span>
-                            <span>{{ item.season }}</span>
-                        </div>
-                    {% endif %}
-
-                    <div class="border px-3 py-2 small fw-bold font-monospace d-flex align-items-center gap-1 bg-light">
-                        <span>ID:</span>
-                        <span>#{{ item.id }}</span>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- STATISTICS -->
-            <div class="d-flex flex-wrap gap-2 mb-4 detail-anim-3-5">
-
-                <div class="border px-3 py-2 small fw-bold d-flex align-items-center gap-1 bg-light">
-                    <span>Active Readers:</span>
-                    <span>{{ item.total_users_enrolled|default:"0" }}</span>
-                </div>
-
-                {% for rating_val, count in item.rating_counts.items %}
-                    <div class="border px-3 py-2 small fw-bold d-flex align-items-center gap-1 bg-light">
-                        <span>{{ rating_val }}:</span>
-                        <span>{{ count }}</span>
-                    </div>
-                {% endfor %}
-
-            </div>
-
-            <!-- TAGS -->
-            {% if item.tags.all %}
-                <div class="d-flex flex-wrap gap-2 mb-4 detail-anim-3-7">
-                    {% for tag in item.tags.all %}
-                        <span class="badge">{{ tag.name }}</span>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            <!-- SYNOPSIS -->
-            <div class="mb-4 detail-anim-4">
-                <h6 class="detail-section-title">Synopsis</h6>
-
-                <div class="detail-synopsis">
-                    {% if item.synopsis and item.synopsis != '-' %}
-                        {{ item.synopsis|linebreaks }}
-                    {% else %}
-                        <p>No synopsis is currently available for this title.</p>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- NOTES -->
-            <div class="mb-5 detail-notes-box detail-anim-6">
-                <h6 class="detail-section-title">Notes</h6>
-
-                {% if item.notes and item.notes != "-" %}
-                    <p class="mb-0 text-dark">{{ item.notes|safe }}</p>
                 {% else %}
-                    <p class="mb-0 text-muted fst-italic">No additional notes.</p>
+                    <form action="{% url 'add_to_reading_list' item.pk %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="detail-btn detail-btn-dark">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Add to Reading List</span>
+                        </button>
+                    </form>
                 {% endif %}
             </div>
+        </aside>
 
-        </div>
+        <!-- RIGHT COLUMN: DETAILS -->
+        <main>
+
+            <!-- OVERVIEW, METADATA & ALTERNATIVE TITLES -->
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Overview</h2>
+                    <span>Metadata &amp; Tags</span>
+                </div>
+
+                <div class="detail-card-body">
+                    <!-- Status, Type, Season, ID -->
+                    <div class="detail-meta-row" style="margin-bottom: 12px;">
+                        {% if item.status and item.status.name %}
+                            <div class="detail-meta-badge">
+                                <span>Status:</span>
+                                <strong>{{ item.status.name }}</strong>
+                            </div>
+                        {% endif %}
+
+                        {% if item.Type and item.Type.name %}
+                            <div class="detail-meta-badge">
+                                <span>Type:</span>
+                                <strong>{{ item.Type.name }}</strong>
+                            </div>
+                        {% endif %}
+
+                        {% if item.season and item.season != "-" %}
+                            <div class="detail-meta-badge">
+                                <span>Season:</span>
+                                <strong>{{ item.season }}</strong>
+                            </div>
+                        {% endif %}
+
+                        <div class="detail-meta-badge font-monospace">
+                            <span>ID:</span>
+                            <strong>#{{ item.id }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- Alternative Titles -->
+                    <div style="margin-bottom: 12px;">
+                        <div style="font-size: 9px; font-weight: 700; color: #777; text-transform: uppercase; letter-spacing: .55px; margin-bottom: 6px;">
+                            Alternative Titles
+                        </div>
+
+                        {% if alternative_titles %}
+                            <div class="detail-alt-list">
+                                {% for alternative in alternative_titles %}
+                                    {% if alternative %}
+                                        <span class="detail-alt-item">
+                                            <span class="detail-alt-text">{{ alternative }}</span>
+                                            <button
+                                                type="button"
+                                                class="detail-alt-copy"
+                                                onclick="copyAlternativeTitle(this)"
+                                                data-title="{{ alternative }}"
+                                                title="Copy alternative title"
+                                                aria-label="Copy alternative title"
+                                            >
+                                                <i class="bi bi-copy"></i>
+                                            </button>
+                                        </span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="detail-empty-box">
+                                <i class="bi bi-info-circle"></i>
+                                <span>No alternative titles available for this item.</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Tags -->
+                    {% if item.tags.all %}
+                        <div>
+                            <div style="font-size: 9px; font-weight: 700; color: #777; text-transform: uppercase; letter-spacing: .55px; margin-bottom: 6px;">
+                                Tags
+                            </div>
+                            <div class="detail-meta-row">
+                                {% for tag in item.tags.all %}
+                                    <span class="detail-tag">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- STATISTICS -->
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Statistics</h2>
+                    <span>Readers &amp; Ratings</span>
+                </div>
+
+                <div class="detail-card-body">
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-badge">
+                            <span>Active Readers:</span>
+                            <strong>{{ item.total_users_enrolled|default:"0" }}</strong>
+                        </div>
+
+                        {% for rating_val, count in item.rating_counts.items %}
+                            <div class="detail-meta-badge">
+                                <span>{{ rating_val }}:</span>
+                                <strong>{{ count }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- SYNOPSIS -->
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Synopsis</h2>
+                    <span>Description</span>
+                </div>
+
+                <div class="detail-card-body">
+                    {% if item.synopsis and item.synopsis != '-' %}
+                        <div class="detail-text-content">
+                            {{ item.synopsis|linebreaks }}
+                        </div>
+                    {% else %}
+                        <div class="detail-empty-box">
+                            <i class="bi bi-file-text"></i>
+                            <span>No synopsis is currently available for this title.</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- NOTES -->
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Notes</h2>
+                    <span>Catalog Remarks</span>
+                </div>
+
+                <div class="detail-card-body">
+                    {% if item.notes and item.notes != "-" %}
+                        <div class="detail-text-content">
+                            {{ item.notes|safe }}
+                        </div>
+                    {% else %}
+                        <div class="detail-empty-box">
+                            <i class="bi bi-journal-text"></i>
+                            <span>No additional notes.</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="detail-card-footer">
+                    <span>Library Entry · #{{ item.id }}</span>
+                    <span>{% if is_already_added %}In Reading List{% else %}Not in Reading List{% endif %}</span>
+                </div>
+            </section>
+
+        </main>
     </div>
 </div>
 
@@ -777,8 +951,8 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
 
-            <div class="modal-header border-bottom-0">
-                <h5 class="modal-title fw-bold">Confirm Deletion</h5>
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Deletion</h5>
                 <button
                     type="button"
                     class="btn-close"
@@ -788,20 +962,18 @@
             </div>
 
             <div class="modal-body">
-                <p class="small text-muted mb-3">
+                <p class="mb-3">
                     Are you sure you want to remove
                     <strong>{{ item.title }}</strong>
                     from your reading list? All your progress will be lost:
                 </p>
 
-                <div class="p-3 mb-3 bg-light">
-                    <p class="small mb-0 text-muted">
-                        <em>Note: This action cannot be undone.</em>
-                    </p>
+                <div class="detail-notice-box">
+                    <strong>Note:</strong> This action cannot be undone.
                 </div>
             </div>
 
-            <div class="modal-footer border-top-0 d-flex gap-2 p-3">
+            <div class="modal-footer d-flex">
                 <button
                     type="button"
                     class="btn flex-grow-1"
@@ -813,7 +985,7 @@
                 <form
                     action="{% url 'remove_from_reading_list' item.pk %}"
                     method="POST"
-                    class="flex-grow-1"
+                    class="flex-grow-1 m-0"
                 >
                     {% csrf_token %}
                     <button type="submit" class="btn btn-dark w-100">
@@ -828,13 +1000,12 @@
 {% endif %}
 
 <script>
-    /* =====================================
+    /* ========================================
        COPY NOTIFICATION
-    ===================================== */
+    ======================================== */
 
     function showCopyToast(message) {
         const existingToast = document.querySelector('.detail-copy-toast');
-
         if (existingToast) {
             existingToast.remove();
         }
@@ -859,13 +1030,12 @@
         }, 2500);
     }
 
-    /* =====================================
+    /* ========================================
        COPY MAIN TITLE
-    ===================================== */
+    ======================================== */
 
     async function copyTitle() {
         const titleElement = document.getElementById('itemTitle');
-
         if (!titleElement) return;
 
         const titleText = titleElement.innerText.trim();
@@ -879,9 +1049,9 @@
         }
     }
 
-    /* =====================================
+    /* ========================================
        COPY ALTERNATIVE TITLE
-    ===================================== */
+    ======================================== */
 
     async function copyAlternativeTitle(button) {
         const titleText = button.dataset.title || '';
@@ -906,16 +1076,15 @@
                     button.setAttribute('title', 'Copy alternative title');
                 }
             }, 1200);
-
         } catch (error) {
             console.error('Gagal menyalin judul alternatif:', error);
             showCopyToast('Unable to copy alternative title.');
         }
     }
 
-    /* =====================================
+    /* ========================================
        CLIPBOARD HELPER
-    ===================================== */
+    ======================================== */
 
     async function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {

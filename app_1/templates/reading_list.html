@@ -22,8 +22,22 @@
     </form>
 </aside>
 
+<script>
+(function () {
+    const sb = document.getElementById('rlFilterSidebar');
+    const ov = document.getElementById('rlFilterOverlay');
+    const btn = document.getElementById('rlFilterButton');
+    if (sb) {
+        sb.classList.remove('active');
+        sb.setAttribute('aria-hidden', 'true');
+    }
+    if (ov) ov.classList.remove('active');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+})();
+</script>
+
 <link rel="stylesheet" href="{% static 'css/style_base.css' %}">
-<link rel="stylesheet" href="{% static 'css/style_reading_list.css' %}">
 
 <style>
 .reading-list-epic-wrapper,
@@ -372,11 +386,41 @@
 .rl-library-checkbox { position: absolute; top: 7px; left: 7px; z-index: 4; width: 14px; height: 14px; accent-color: var(--ink); cursor: pointer; }
 .rl-library-empty { padding: 38px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); color: #999; text-align: center; }
 
-/* Filter Sidebar (Slide) */
-.rl-filter-overlay { position: fixed; inset: 0; z-index: 1040; background: rgba(23,23,23,.36); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
-.rl-filter-overlay.active { opacity: 1; visibility: visible; }
-.rl-filter-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 1050; width: min(310px, 88vw); padding: 18px; overflow-y: auto; border-right: 1px solid var(--line); background: #fff; transform: translateX(-102%); visibility: hidden; transition: transform .28s ease, visibility .28s ease; }
-.rl-filter-sidebar.active { transform: translateX(0); visibility: visible; }
+/* Filter Sidebar (Slide) — dikunci tertutup kecuali .active */
+.rl-filter-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(23,23,23,.36);
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+.rl-filter-overlay.active {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto;
+}
+.rl-filter-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1050;
+    width: min(310px, 88vw);
+    padding: 18px;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    background: #fff;
+    transform: translateX(-105%) !important;
+    visibility: hidden !important;
+    transition: transform .28s ease, visibility .28s ease;
+}
+.rl-filter-sidebar.active {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+}
 .rl-filter-sidebar-header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .rl-filter-sidebar-header h4 { margin: 0; font-size: 14px; font-weight: 700; }
 .rl-filter-close { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 2px; background: var(--soft); cursor: pointer; }
@@ -769,17 +813,33 @@ function setReadingView(view) {
     document.getElementById('btn-grid-view')?.classList.toggle('active', isGrid);
 }
 
-document.body.addEventListener('htmx:afterSwap', (e) => {
-    if (e.target?.id !== 'tabel-body') return;
-    const tpl = e.target.querySelector('#rlGridSearchTemplate');
-    const gridView = document.getElementById('rlGridView');
-    if (tpl && gridView) {
-        gridView.innerHTML = '';
-        gridView.appendChild(tpl.content.cloneNode(true));
-        tpl.closest('tr')?.remove();
+function forceCloseReadingFilter() {
+    const sidebar = document.getElementById('rlFilterSidebar');
+    const overlay = document.getElementById('rlFilterOverlay');
+    const button = document.getElementById('rlFilterButton');
+
+    if (sidebar) {
+        sidebar.classList.remove('active');
+        sidebar.setAttribute('aria-hidden', 'true');
+        sidebar.style.transition = 'none';
     }
-    document.dispatchEvent(new Event('change'));
-});
+    if (overlay) {
+        overlay.classList.remove('active');
+        overlay.style.transition = 'none';
+    }
+    if (button) {
+        button.setAttribute('aria-expanded', 'false');
+    }
+    document.body.style.overflow = '';
+
+    requestAnimationFrame(() => {
+        if (sidebar) sidebar.style.transition = '';
+        if (overlay) overlay.style.transition = '';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', forceCloseReadingFilter);
+window.addEventListener('pageshow', forceCloseReadingFilter);
 </script>
 
 {% endblock %}

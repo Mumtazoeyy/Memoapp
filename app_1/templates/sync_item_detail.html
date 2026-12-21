@@ -861,6 +861,7 @@
                             <span class="visually-hidden">Select item</span>
                         </th>
                         <th>Item Title</th>
+                        <th>Alt. Title</th>
                         <th>Season</th>
                         <th>Status</th>
                         <th>Type</th>
@@ -909,8 +910,21 @@
                                         {{ item.title }}
                                     </a>
                                     <span class="sync-item-id">ID #{{ item.id }}</span>
+                                    {% if item.alternative_title %}
+                                        <span class="sync-item-id">{{ item.alternative_title|linebreaksbr }}</span>
+                                    {% endif %}
                                 </div>
                             </div>
+                        </td>
+
+                        <td>
+                            {% if item.alternative_title %}
+                                <span class="sync-synopsis" title="{{ item.alternative_title }}">
+                                    {{ item.alternative_title|linebreaksbr }}
+                                </span>
+                            {% else %}
+                                <span class="sync-muted">—</span>
+                            {% endif %}
                         </td>
 
                         <td><span class="sync-plain-value">{{ item.season|default:"—" }}</span></td>
@@ -962,7 +976,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="8">
+                        <td colspan="9">
                             <div class="sync-empty">
                                 <strong>No reading items found</strong>
                                 <span>This account does not have any entries in its reading collection.</span>

@@ -2810,6 +2810,19 @@ def library_item_detail(request, pk):
         'alternative_titles': alternative_titles,
     })
 
+from django.core.files.base import ContentFile
+
+def _clone_image_field(source_field, target_field, filename):
+    if not source_field:
+        return
+    try:
+        source_field.open("rb")
+        data = source_field.read()
+        source_field.close()
+        target_field.save(filename, ContentFile(data), save=False)
+    except (OSError, ValueError):
+        pass
+
 @login_required
 def add_to_reading_list(request, pk):
     item = get_object_or_404(Item, pk=pk)
@@ -2825,15 +2838,17 @@ def add_to_reading_list(request, pk):
             f'"{item.title}" sudah ada di Reading List Anda.'
         )
     else:
-        reading_item = ReadingItem.objects.create(
+        reading_item = ReadingItem(
             user=request.user,
             title=item.title,
             alternative_title=item.alternative_title,
             Type=item.Type,
-            image=item.image,
             status=item.status,
             synopsis=item.synopsis,
         )
+        _clone_image_field(item.image, reading_item.image, f"u{request.user.id}.webp")
+        reading_item.save()
+        reading_item.tags.set(item.tags.all())
 
         # Salin tag dari master
         reading_item.tags.set(item.tags.all())
@@ -2967,54 +2982,102 @@ from django.http import JsonResponse
 import json
 from .models import Item, ReadingItem
 
+def _merge_alternative_titles(existing_text, incoming_text):
+    raw = f"{existing_text or ''}\n{incoming_text or ''}"
+    parts = [
+        p.strip()
+        for p in raw.replace('\r\n', '\n').replace('\r', '\n').replace(',', '\n').split('\n')
+        if p.strip()
+    ]
+    return '\n'.join(dict.fromkeys(parts))
+
+
 def sync_item_detail(request, user_id):
     selected_user = get_object_or_404(User, id=user_id)
 
     if request.method == 'POST':
         try:
-            data = json.loads(request.body)
-            selected_ids = data.get('selected_ids', [])
+            data = json.loads(request.body or '{}')
+            raw_ids = data.get('selected_ids', [])
+            if not isinstance(raw_ids, list) or not raw_ids:
+                return JsonResponse(
+                    {'message': 'No items were selected.', 'status': 'error'},
+                    status=400,
+                )
+
+            selected_ids = [int(i) for i in raw_ids if str(i).isdigit()]
+            if not selected_ids:
+                return JsonResponse(
+                    {'message': 'Invalid item IDs.', 'status': 'error'},
+                    status=400,
+                )
+
             added_count = 0
+            updated_count = 0
+            skipped_count = 0
+            default_tag = Tag.objects.filter(id=1).first()
 
-            for reading_id in selected_ids:
-                # 1. Ambil data dari ReadingItem milik user
-                user_item = ReadingItem.objects.get(id=reading_id, user=selected_user)
-                
-                # 2. Cek apakah item dengan judul tersebut sudah ada di Master (Item)
-                exists = Item.objects.filter(title=user_item.title).exists()
+            with transaction.atomic():
+                user_items = ReadingItem.objects.filter(
+                    id__in=selected_ids,
+                    user=selected_user,
+                ).prefetch_related('tags')
 
-                if not exists:
-                    # 3. Tambahkan ke Database Master (Admin)
-                    new_master_item = Item.objects.create(
-                        title=user_item.title,
-                        chapters=user_item.chapters,
-                        season=user_item.season,
-                        status=user_item.status,
-                        Type=user_item.Type,
-                        synopsis=user_item.synopsis,
-                        image=user_item.image
+                for user_item in user_items:
+                    existing_item = Item.objects.filter(title=user_item.title).first()
+                    merged_alt = _merge_alternative_titles(
+                        existing_item.alternative_title if existing_item else '',
+                        user_item.alternative_title,
                     )
-                    
-                    # 4. Sinkronisasi Tags
-                    tags = user_item.tags.all()
-                    if tags.exists():
-                        new_master_item.tags.set(tags)
+
+                    if existing_item is None:
+                        master_item = Item.objects.create(
+                            title=user_item.title,
+                            alternative_title=merged_alt,
+                            chapters=user_item.chapters,
+                            season=user_item.season,
+                            status=user_item.status,
+                            Type=user_item.Type,
+                            synopsis=user_item.synopsis,
+                            image=user_item.image,
+                        )
+                        added_count += 1
                     else:
-                        # Jaring pengaman: jika user_item tidak punya tag, masukkan ID 1
-                        new_master_item.tags.add(1)
-                        
-                    added_count += 1
-                
-            return JsonResponse({'message': f'Berhasil mengirim {added_count} item ke database admin!', 'status': 'success'})
+                        existing_item.alternative_title = merged_alt
+                        # Optional: overwrite other fields if you want them synced too
+                        existing_item.chapters = user_item.chapters
+                        existing_item.season = user_item.season
+                        existing_item.status = user_item.status
+                        existing_item.Type = user_item.Type
+                        existing_item.synopsis = user_item.synopsis
+                        if user_item.image:
+                            existing_item.image = user_item.image
+                        existing_item.save()
+                        updated_count += 1
+                        master_item = existing_item
+
+                    tags = list(user_item.tags.all())
+                    if tags:
+                        master_item.tags.set(tags)
+                    elif default_tag and not master_item.tags.exists():
+                        master_item.tags.add(default_tag)
+
+            msg = (
+                f'Successfully synced {added_count} new item(s) and '
+                f'updated {updated_count} existing item(s) in the admin database!'
+            )
+            if skipped_count:
+                msg += f' ({skipped_count} skipped because the title already exists)'
+
+            return JsonResponse({'message': msg, 'status': 'success'})
         except Exception as e:
             return JsonResponse({'message': str(e), 'status': 'error'}, status=400)
 
-    # Menampilkan daftar ReadingItem milik user untuk dipilih
-    items = selected_user.reading_items.all()
-    
+    items = selected_user.reading_items.prefetch_related('tags').all()
+
     return render(request, 'sync_item_detail.html', {
         'selected_user': selected_user,
-        'items': items
+        'items': items,
     })
 
 from django.shortcuts import redirect

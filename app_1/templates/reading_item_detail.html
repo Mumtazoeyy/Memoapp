@@ -1,6 +1,8 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
+{% block title %}{{ item.title }} — Reading Detail{% endblock %}
+
 {% block content %}
 
 <link rel="stylesheet" href="{% static 'css/style_base.css' %}">
@@ -8,683 +10,330 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
 <style>
-    /* =====================================
-       READING ITEM DETAIL - UNIFIED DESIGN
-    ===================================== */
+    /* ========================================
+       READING ITEM DETAIL — UNIFIED WITH HISTORY
+    ======================================== */
 
-    .detail-epic-wrapper {
-        --detail-black: #111;
-        --detail-white: #fff;
-        --detail-muted: #737373;
-        --detail-border: #d0d0d0;
-        --detail-soft: #f8f8f8;
-        --detail-radius: 4px;
-
-        color: var(--detail-black);
-        animation: itemSlideUp .6s ease forwards;
-    }
-
-    .detail-epic-wrapper *,
-    .detail-epic-wrapper *::before,
-    .detail-epic-wrapper *::after {
+    .detail-page,
+    .detail-page *,
+    .detail-page *::before,
+    .detail-page *::after {
         box-sizing: border-box;
     }
 
-    /* =====================================
-       BREADCRUMB
-    ===================================== */
-
-    .mobile-breadcrumb {
-        min-width: 0;
-    }
-
-    .detail-epic-wrapper .breadcrumb {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow: hidden;
-        margin-bottom: 0;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .detail-epic-wrapper .breadcrumb-item {
-        min-width: 0;
-    }
-
-    .detail-epic-wrapper .breadcrumb-item a {
-        color: #737373 !important;
-        text-decoration: none;
-        transition: color .2s ease;
-    }
-
-    .detail-epic-wrapper .breadcrumb-item a:hover {
-        color: #111 !important;
-    }
-
-    .detail-epic-wrapper .breadcrumb-item.active {
-        overflow: hidden;
-        color: #111;
-        text-overflow: ellipsis;
-    }
-
-    /* =====================================
-       COVER
-    ===================================== */
-
-    .cover-container {
-        position: relative;
+    .detail-page {
         width: 100%;
-        overflow: hidden;
-        border: 1px solid var(--detail-border);
-        border-radius: var(--detail-radius);
-        background: var(--detail-soft);
-        transition: border-color .2s ease;
-    }
-
-    .cover-container:hover {
-        border-color: #999;
-    }
-
-    .mobile-cover-img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 3 / 4;
-        object-fit: cover;
-        border: 0 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-    }
-
-    /* =====================================
-       BUTTONS
-    ===================================== */
-
-    .detail-epic-wrapper .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-height: 40px;
-        padding: 9px 14px;
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
-        background: #fff;
-        color: #111;
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        padding: 12px 16px 24px;
+        color: #171717;
         font-family: inherit;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .35px;
-        line-height: 1.4;
-        text-align: center;
-        text-decoration: none;
-        transition: background-color .2s ease, color .2s ease,
-                    border-color .2s ease, transform .2s ease;
-    }
-
-    .detail-epic-wrapper .btn:hover {
-        border-color: #111 !important;
-        background: #111 !important;
-        color: #fff !important;
-    }
-
-    .detail-epic-wrapper .btn:active {
-        transform: scale(.985);
-    }
-
-    .detail-epic-wrapper .btn:focus-visible {
-        outline: 2px solid #111;
-        outline-offset: 3px;
-    }
-
-    .detail-epic-wrapper .btn-dark {
-        border-color: #111 !important;
-        background: #111 !important;
-        color: #fff !important;
-    }
-
-    .detail-epic-wrapper .btn-dark:hover {
-        border-color: #333 !important;
-        background: #333 !important;
-        color: #fff !important;
-    }
-
-    .detail-epic-wrapper .action-buttons-container {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .detail-epic-wrapper .action-buttons-container .btn {
-        width: 100%;
-        min-height: 40px;
-    }
-
-    .detail-epic-wrapper .btn-copy-title {
-        flex-shrink: 0;
-        min-height: 34px;
-        padding: 5px 8px;
-        border-color: transparent !important;
-        background: transparent;
-    }
-
-    .detail-epic-wrapper .btn-copy-title:hover {
-        border-color: #111 !important;
-        background: #111 !important;
-        color: #fff !important;
-    }
-
-    /* Favorite star */
-    .favorite-star {
-        color: #d4a000;
-        font-size: 17px;
-        line-height: 1;
-    }
-
-    /* =====================================
-       TITLE AND METADATA
-    ===================================== */
-
-    .detail-title-divider {
-        border-color: var(--detail-border) !important;
-    }
-
-    .detail-epic-wrapper #itemTitle {
-        min-width: 0;
-        color: #111;
-        font-size: clamp(24px, 3vw, 36px);
-        font-weight: 700;
-        line-height: 1.2;
-        letter-spacing: -.8px;
-        overflow-wrap: anywhere;
-    }
-
-    .detail-epic-wrapper .metadata-box {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        min-height: 32px;
-        padding: 6px 10px;
-        border: 1px solid var(--detail-border);
-        border-radius: var(--detail-radius);
-        background: #fff;
-        color: #111;
-        font-size: 11px;
-        font-weight: 600;
+        font-size: 12px;
         line-height: 1.5;
-        overflow-wrap: anywhere;
-        transition: border-color .2s ease;
+        animation: detailFadeIn .3s ease both;
     }
 
-    .detail-epic-wrapper .metadata-box:hover {
-        border-color: #999;
+    .detail-page button,
+    .detail-page input {
+        font-family: inherit;
     }
 
-    /* =====================================
-       ALTERNATIVE TITLES
-    ===================================== */
-
-    .detail-alternative-title {
-        margin-top: 12px;
-        color: #737373;
-        font-size: 13px;
-        line-height: 1.8;
-        overflow-wrap: anywhere;
-    }
-
-    .detail-alternative-label {
-        display: block;
-        margin-bottom: 7px;
-        color: #111;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: .8px;
-        text-transform: uppercase;
-    }
-
-    .detail-alternative-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .detail-alternative-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        max-width: 100%;
-        padding: 5px 9px;
-        border: 1px solid var(--detail-border);
-        border-radius: var(--detail-radius);
-        background: #fff;
-        color: #555;
-        font-size: 11px;
-        transition: background-color .2s ease, color .2s ease,
-                    border-color .2s ease;
-    }
-
-    .detail-alternative-item:hover {
-        border-color: #111;
-        background: #111;
-        color: #fff;
-    }
-
-    .detail-alternative-text {
-        min-width: 0;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    .detail-alternative-copy {
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2px;
-        border: 0;
-        background: transparent;
-        color: inherit;
-        cursor: pointer;
-    }
-
-    .detail-alternative-copy:hover {
-        opacity: .7;
-    }
-
-    .detail-alternative-copy:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 2px;
-    }
-
-    .detail-alternative-empty {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        padding: 10px 12px;
-        border: 1px dashed var(--detail-border);
-        border-radius: var(--detail-radius);
-        background: #fafafa;
-        color: #737373;
-        font-size: 11px;
-        line-height: 1.7;
-    }
-
-    .detail-alternative-empty i {
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-
-    /* =====================================
-       TAGS
-    ===================================== */
-
-    .detail-tag {
-        display: inline-flex;
-        align-items: center;
-        min-height: 28px;
-        padding: 6px 10px;
-        border: 1px solid var(--detail-border);
-        border-radius: var(--detail-radius);
-        background: #fff;
-        color: #111;
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: .2px;
-        overflow-wrap: anywhere;
-        transition: background-color .2s ease, color .2s ease,
-                    border-color .2s ease;
-    }
-
-    .detail-tag:hover {
-        border-color: #111;
-        background: #111;
-        color: #fff;
-    }
-
-    /* =====================================
-       SECTION TITLES AND SYNOPSIS
-    ===================================== */
-
-    .detail-section-title {
-        margin-bottom: 12px;
-        color: #111;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-    }
-
-    .detail-synopsis {
-        color: #737373;
-        font-size: 13px;
-        line-height: 1.9;
-    }
-
-    .detail-synopsis p {
-        margin-bottom: 10px;
-    }
-
-    /* =====================================
-       INFORMATION TABLE
-    ===================================== */
-
-    .detail-info-table {
-        width: 100%;
-        margin-bottom: 0;
-        border: 1px solid var(--detail-border);
-        border-collapse: collapse;
-        table-layout: fixed;
-        color: #111;
-        font-size: 12px;
-    }
-
-    .detail-info-table th,
-    .detail-info-table td {
-        padding: 12px 14px;
-        border: 1px solid var(--detail-border);
-        vertical-align: top;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        white-space: normal;
-    }
-
-    .detail-info-table th {
-        width: 200px;
-        background: #f8f8f8;
-        font-weight: 600;
-    }
-
-    .detail-info-table td {
-        background: #fff;
-    }
-
-    /* =====================================
-       NOTES
-    ===================================== */
-
-    .detail-notes-box {
-        padding: 20px !important;
-        border: 1px solid var(--detail-border) !important;
-        border-radius: var(--detail-radius) !important;
-        background: #fff !important;
-        transition: border-color .2s ease;
-    }
-
-    .detail-notes-box:hover {
-        border-color: #999 !important;
-    }
-
-    .detail-notes-content {
-        color: #333;
-        font-size: 13px;
-        line-height: 1.8;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-    }
-
-    .detail-notes-content p:last-child {
-        margin-bottom: 0;
-    }
-
-    /* =====================================
-       COPY NOTIFICATION
-    ===================================== */
-
-    .detail-copy-toast {
-        position: fixed;
-        right: 20px;
-        bottom: 20px;
-        z-index: 1090;
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        max-width: calc(100vw - 40px);
-        padding: 12px 16px;
-        border: 1px solid #333;
-        border-radius: 4px;
-        background: #111;
-        color: #fff;
-        font-size: 12px;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, .15);
-        animation: toastAppear .2s ease;
-    }
-
-    @keyframes toastAppear {
+    @keyframes detailFadeIn {
         from {
             opacity: 0;
-            transform: translateY(8px);
+            transform: translateY(4px);
         }
         to {
             opacity: 1;
             transform: translateY(0);
-        }
-    }
-
-    /* =====================================
-       ANIMATIONS
-    ===================================== */
-
-    @keyframes itemSlideUp {
-        from {
-            opacity: 0;
-            transform: translateY(18px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .detail-anim-1 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .1s forwards;
-    }
-
-    .detail-anim-2 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .18s forwards;
-    }
-
-    .detail-anim-3 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .26s forwards;
-    }
-
-    .detail-anim-3-5 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .30s forwards;
-    }
-
-    .detail-anim-4 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .34s forwards;
-    }
-
-    .detail-anim-5 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .42s forwards;
-    }
-
-    .detail-anim-6 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .50s forwards;
-    }
-
-    .detail-anim-7 {
-        opacity: 0;
-        animation: itemSlideUp .4s ease .58s forwards;
-    }
-
-    /* =====================================
-       RESPONSIVE
-    ===================================== */
-
-    @media (max-width: 767.98px) {
-        .detail-epic-wrapper {
-            margin-top: 0 !important;
-            padding-top: 0 !important;
-        }
-
-        .mobile-breadcrumb {
-            padding-top: 4px !important;
-            margin-top: 0 !important;
-            margin-bottom: .5rem !important;
-        }
-
-        .detail-epic-wrapper .row.g-4 {
-            --bs-gutter-y: 1rem;
-        }
-
-        .detail-epic-wrapper .cover-container {
-            margin-bottom: 10px !important;
-        }
-
-        .mobile-cover-img {
-            width: 150px !important;
-            max-width: 100%;
-            margin-right: auto;
-            margin-left: auto;
-        }
-
-        /* Tombol horizontal khusus mobile */
-        .detail-epic-wrapper .action-buttons-container {
-            display: flex;
-            flex-direction: row;
-            align-items: stretch;
-            gap: 8px;
-            width: 100%;
-            margin-bottom: .5rem !important;
-        }
-
-        .detail-epic-wrapper .action-buttons-container form,
-        .detail-epic-wrapper .action-buttons-container > a {
-            flex: 1 1 0;
-            min-width: 0;
-            margin: 0;
-        }
-
-        .detail-epic-wrapper .action-buttons-container .btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            width: 100%;
-            min-height: 38px;
-            padding: 6px 8px;
-            font-size: 11px;
-            white-space: nowrap;
-        }
-
-        /* Beri jarak setelah Alternative Titles di mobile */
-        #mobileActionButtonsTarget .action-buttons-container {
-            margin-top: 12px;
-            margin-bottom: 16px !important;
-        }
-
-        .detail-epic-wrapper #itemTitle {
-            font-size: 27px;
-        }
-
-        .detail-epic-wrapper .detail-title-divider {
-            margin-top: 0 !important;
-            margin-bottom: 1.25rem !important;
-        }
-
-        .detail-info-table th {
-            width: 36%;
-        }
-
-        .detail-info-table th,
-        .detail-info-table td {
-            padding: 10px;
-            font-size: 11px;
-        }
-
-        .detail-notes-box {
-            padding: 16px !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .detail-epic-wrapper #itemTitle {
-            font-size: 24px;
-            letter-spacing: -.6px;
-        }
-
-        .detail-epic-wrapper .metadata-box {
-            padding: 6px 8px;
-            font-size: 10px;
-        }
-
-        .detail-info-table th,
-        .detail-info-table td {
-            padding: 9px 8px;
-            font-size: 10px;
-        }
-
-        .detail-alternative-item {
-            font-size: 10px;
-        }
-
-        .detail-copy-toast {
-            right: 12px;
-            bottom: 12px;
-        }
-
-        .detail-epic-wrapper .detail-bottom-actions {
-            gap: 8px !important;
-        }
-
-        .detail-epic-wrapper .detail-bottom-actions .btn {
-            flex: 1;
-            padding-right: 10px;
-            padding-left: 10px;
-        }
-
-        .library-country-flag {
-            top: 7px;
-            right: 7px;
-            width: 29px;
-            height: 20px;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .detail-epic-wrapper,
-        .detail-epic-wrapper *,
+        .detail-page,
+        .detail-page *,
         .detail-copy-toast {
-            animation: none !important;
-            transition: none !important;
-        }
-
-        .detail-anim-1,
-        .detail-anim-2,
-        .detail-anim-3,
-        .detail-anim-3-5,
-        .detail-anim-4,
-        .detail-anim-5,
-        .detail-anim-6,
-        .detail-anim-7 {
-            opacity: 1 !important;
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
         }
     }
 
-    /* =====================================
-    COUNTRY FLAG - TOP RIGHT COVER
-    ===================================== */
+    /* ========================================
+       BREADCRUMB
+    ======================================== */
+
+    .detail-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 10px;
+        padding: 0;
+        font-size: 10px;
+        color: #858585;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .detail-breadcrumb a {
+        color: #777;
+        text-decoration: none;
+        transition: color .2s ease;
+    }
+
+    .detail-breadcrumb a:hover {
+        color: #171717;
+    }
+
+    .detail-breadcrumb .sep {
+        color: #ccc;
+    }
+
+    .detail-breadcrumb .current {
+        color: #171717;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ========================================
+       TOOLBAR HEADER
+    ======================================== */
+
+    .detail-toolbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        margin: 0 0 14px;
+        padding: 0 0 12px;
+        border-bottom: 1px solid #dedede;
+    }
+
+    .detail-heading {
+        min-width: 0;
+        flex: 1 1 300px;
+    }
+
+    .detail-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .detail-heading h1 {
+        margin: 0;
+        padding: 0;
+        color: #171717;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -.4px;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-heading p {
+        margin: 4px 0 0;
+        padding: 0;
+        color: #858585;
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .detail-toolbar-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    /* ========================================
+       BUTTONS (SAMA DENGAN .history-btn)
+    ======================================== */
+
+    .detail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 34px;
+        margin: 0;
+        padding: 7px 10px;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            background .2s ease,
+            border-color .2s ease,
+            color .2s ease;
+    }
+
+    .detail-btn i {
+        font-size: 12px;
+        line-height: 1;
+    }
+
+    .detail-btn-dark {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    .detail-btn-dark:hover {
+        background: #333;
+        border-color: #333;
+        color: #fff;
+    }
+
+    .detail-btn-outline {
+        background: #fff;
+        border-color: #dedede;
+        color: #333;
+    }
+
+    .detail-btn-outline:hover {
+        background: #f5f5f5;
+        border-color: #bbb;
+        color: #171717;
+    }
+
+    .detail-btn-copy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        padding: 0;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        color: #555;
+        font-size: 12px;
+        cursor: pointer;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .detail-btn-copy:hover {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    .favorite-star {
+        color: #d4a000;
+        font-size: 13px;
+        line-height: 1;
+    }
+
+    /* ========================================
+       LAYOUT GRID
+    ======================================== */
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+        width: 100%;
+    }
+
+    /* ========================================
+       CARD (SAMA DENGAN .history-table-card)
+    ======================================== */
+
+    .detail-card {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+    }
+
+    .detail-card + .detail-card {
+        margin-top: 12px;
+    }
+
+    .detail-card-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #e8e8e8;
+        background: #fff;
+    }
+
+    .detail-card-topline h2 {
+        margin: 0;
+        padding: 0;
+        color: #333;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .detail-card-topline span {
+        color: #999;
+        font-size: 9px;
+    }
+
+    .detail-card-body {
+        padding: 12px;
+    }
+
+    /* ========================================
+       COVER
+    ======================================== */
+
+    .detail-cover-wrap {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        background: #fafafa;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    .detail-cover-img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+    }
+
+    .detail-cover-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        color: #999;
+        font-size: 10px;
+    }
 
     .library-country-flag {
         position: absolute;
-        top: 9px;
-        right: 9px;
+        top: 8px;
+        right: 8px;
         z-index: 2;
         display: flex;
-        width: 34px;
-        height: 23px;
+        width: 30px;
+        height: 20px;
         overflow: hidden;
-        border: 1px solid rgba(0, 0, 0, 0.12);
-        border-radius: 3px;
+        border: 1px solid rgba(0, 0, 0, 0.14);
+        border-radius: 2px;
         background: #fff;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     }
 
     .library-country-flag img {
@@ -693,348 +342,612 @@
         height: 100%;
         object-fit: cover;
     }
+
+    .detail-sidebar-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 10px 12px 12px;
+    }
+
+    .detail-sidebar-actions form,
+    .detail-sidebar-actions .detail-btn {
+        width: 100%;
+        margin: 0;
+    }
+
+    /* ========================================
+       METADATA & TAGS
+    ======================================== */
+
+    .detail-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .detail-meta-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 26px;
+        padding: 4px 8px;
+        background: #fafafa;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        color: #444;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .detail-meta-badge strong {
+        color: #171717;
+    }
+
+    .detail-tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 8px;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        color: #444;
+        font-size: 10px;
+        font-weight: 600;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .detail-tag:hover {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    /* ========================================
+       ALTERNATIVE TITLES
+    ======================================== */
+
+    .detail-alt-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .detail-alt-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        padding: 4px 8px;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        color: #555;
+        font-size: 10px;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .detail-alt-item:hover {
+        background: #fafafa;
+        border-color: #bbb;
+        color: #171717;
+    }
+
+    .detail-alt-text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-alt-copy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1px 2px;
+        border: 0;
+        background: transparent;
+        color: #777;
+        cursor: pointer;
+    }
+
+    .detail-alt-copy:hover {
+        color: #171717;
+    }
+
+    /* ========================================
+       SYNOPSIS & NOTES
+    ======================================== */
+
+    .detail-text-content {
+        color: #555;
+        font-size: 11px;
+        line-height: 1.75;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .detail-text-content p:last-child {
+        margin-bottom: 0;
+    }
+
+    .detail-empty-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        background: #fafafa;
+        border: 1px dashed #dedede;
+        border-radius: 3px;
+        color: #858585;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    /* ========================================
+       INFORMATION TABLE (SAMA DENGAN .history-table)
+    ======================================== */
+
+    .detail-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        border-spacing: 0;
+        color: #444;
+        font-size: 11px;
+    }
+
+    .detail-table th,
+    .detail-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #ededed;
+        line-height: 1.5;
+        vertical-align: middle;
+        text-align: left;
+    }
+
+    .detail-table tr:last-child th,
+    .detail-table tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .detail-table th {
+        width: 170px;
+        background: #fafafa;
+        color: #777;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .55px;
+        text-transform: uppercase;
+        border-right: 1px solid #ededed;
+    }
+
+    .detail-table td {
+        background: #fff;
+        color: #333;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ========================================
+       CARD FOOTER
+    ======================================== */
+
+    .detail-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 9px 12px;
+        background: #fff;
+        border-top: 1px solid #e8e8e8;
+        color: #999;
+        font-size: 9px;
+    }
+
+    /* ========================================
+       COPY TOAST
+    ======================================== */
+
+    .detail-copy-toast {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 1090;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: calc(100vw - 32px);
+        padding: 9px 13px;
+        border: 1px solid #333;
+        border-radius: 3px;
+        background: #171717;
+        color: #fff;
+        font-size: 11px;
+        animation: detailFadeIn .2s ease;
+    }
+
+    /* ========================================
+       RESPONSIVE
+    ======================================== */
+
+    @media (max-width: 767.98px) {
+        .detail-page {
+            padding: 9px 10px 18px;
+        }
+
+        .detail-toolbar {
+            align-items: stretch;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+        }
+
+        .detail-heading h1 {
+            font-size: 22px;
+        }
+
+        .detail-toolbar-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .detail-cover-img,
+        .detail-cover-empty {
+            width: 150px;
+            margin: 12px auto;
+            border: 1px solid #dedede;
+            border-radius: 2px;
+        }
+
+        .detail-sidebar-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .detail-table th {
+            width: 38%;
+        }
+
+        .detail-table th,
+        .detail-table td {
+            padding: 9px 10px;
+            font-size: 10px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .detail-page {
+            padding-right: 7px;
+            padding-left: 7px;
+        }
+
+        .detail-heading h1 {
+            font-size: 15px;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .detail-grid > aside.detail-card {
+            position: sticky;
+            top: 80px;
+            align-self: start;
+        }
+    }
 </style>
 
-<div class="container-fluid px-3 px-md-4 pt-0 mt-0 detail-epic-wrapper">
+<div class="detail-page">
 
-    <!-- BREADCRUMB -->
-    <nav aria-label="breadcrumb" class="mb-3 detail-anim-1 pt-2 mobile-breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item flex-shrink-0">
-                <a href="{% url 'reading_list' %}">Reading List</a>
-            </li>
-            <li class="breadcrumb-item active fw-bold" aria-current="page">
-                {{ item.title }}
-            </li>
-        </ol>
+    <!-- Breadcrumb -->
+    <nav class="detail-breadcrumb" aria-label="breadcrumb">
+        <a href="{% url 'reading_list' %}">Reading List</a>
+        <span class="sep">/</span>
+        <span class="current" aria-current="page">{{ item.title }}</span>
     </nav>
 
-    <div class="row g-4">
+    <!-- Compact Toolbar -->
+    <header class="detail-toolbar">
+        <div class="detail-heading">
+            <div class="detail-title-row">
+                <h1 id="itemTitle">{{ item.title }}</h1>
+                <button
+                    type="button"
+                    class="detail-btn-copy"
+                    onclick="copyTitle()"
+                    title="Copy Title"
+                    aria-label="Copy title"
+                >
+                    <i class="bi bi-files"></i>
+                </button>
+            </div>
+            <p>Reading entry details and personal tracking information.</p>
+        </div>
 
-        <!-- COVER DAN TOMBOL -->
-        <div class="col-12 col-md-3 detail-anim-2" id="coverColumn">
+        <div class="detail-toolbar-actions">
+            <a href="{% url 'reading_list' %}" class="detail-btn detail-btn-outline">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back</span>
+            </a>
 
-            <div class="cover-container mb-3 text-center">
+            <a href="{% url 'reading_edit' item.id %}" class="detail-btn detail-btn-dark">
+                <i class="bi bi-pencil-square"></i>
+                <span>Edit Entry</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="detail-grid">
+
+        <!-- LEFT COLUMN: COVER & QUICK ACTIONS -->
+        <aside class="detail-card">
+            <div class="detail-card-topline">
+                <h2>Cover</h2>
+                <span>#{{ item.id }}</span>
+            </div>
+
+            <div class="detail-cover-wrap">
                 {% if item.image %}
                     <img
                         src="{{ item.image.url }}"
-                        class="mobile-cover-img"
+                        class="detail-cover-img"
                         alt="{{ item.title }}"
                     >
                 {% else %}
-                    <div class="mobile-cover-img d-flex align-items-center justify-content-center">
-                        <span class="text-muted small">No Cover Available</span>
+                    <div class="detail-cover-empty">
+                        <span>No Cover Available</span>
                     </div>
                 {% endif %}
 
                 {% with item_type=item.Type.name|lower %}
                     {% if item_type == "manga" %}
                         <div class="library-country-flag">
-                            <img
-                                src="https://flagcdn.com/w80/jp.png"
-                                alt="Japan"
-                                title="Japan"
-                            >
+                            <img src="https://flagcdn.com/w80/jp.png" alt="Japan" title="Japan">
                         </div>
                     {% elif item_type == "manhua" %}
                         <div class="library-country-flag">
-                            <img
-                                src="https://flagcdn.com/w80/cn.png"
-                                alt="China"
-                                title="China"
-                            >
+                            <img src="https://flagcdn.com/w80/cn.png" alt="China" title="China">
                         </div>
                     {% elif item_type == "manhwa" %}
                         <div class="library-country-flag">
-                            <img
-                                src="https://flagcdn.com/w80/kr.png"
-                                alt="South Korea"
-                                title="South Korea"
-                            >
+                            <img src="https://flagcdn.com/w80/kr.png" alt="South Korea" title="South Korea">
                         </div>
                     {% endif %}
                 {% endwith %}
             </div>
 
-            <!-- ACTION BUTTONS -->
-            <div class="action-buttons-container mb-1" id="actionButtons">
-
-                <form action="{% url 'toggle_favorite' item.id %}" method="POST" class="m-0 p-0">
+            <div class="detail-sidebar-actions">
+                <form action="{% url 'toggle_favorite' item.id %}" method="POST">
                     {% csrf_token %}
-
-                    <button type="submit" class="btn btn-outline-dark w-100">
+                    <button type="submit" class="detail-btn detail-btn-outline">
                         {% if item.favorit %}
                             <span class="favorite-star">★</span>
                             <span>Favorited</span>
                         {% else %}
-                            <span style="font-size:17px;line-height:1;">☆</span>
+                            <span style="font-size:13px;line-height:1;">☆</span>
                             <span>Favorite</span>
                         {% endif %}
                     </button>
                 </form>
 
-                <a href="{% url 'dashboard' %}" class="btn btn-dark w-100">
+                <a href="{% url 'dashboard' %}" class="detail-btn detail-btn-dark">
                     <i class="bi bi-speedometer2"></i>
                     <span>Dashboard</span>
                 </a>
-
             </div>
-        </div>
+        </aside>
 
-        <!-- ITEM DETAILS -->
-        <div class="col-12 col-md-9">
+        <!-- RIGHT COLUMN: DETAILS -->
+        <main>
 
-            <!-- TITLE, ALTERNATIVE TITLES, METADATA -->
-            <div class="mb-4 pb-3 border-bottom detail-title-divider detail-anim-3">
-
-                <!-- MAIN TITLE -->
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <h1 class="mb-0" id="itemTitle">{{ item.title }}</h1>
-
-                    <button
-                        type="button"
-                        class="btn btn-copy-title"
-                        onclick="copyTitle()"
-                        title="Copy Title"
-                        aria-label="Copy title"
-                    >
-                        <i class="bi bi-files" style="font-size:1.15rem;"></i>
-                    </button>
+            <!-- OVERVIEW & ALTERNATIVE TITLES -->
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Overview</h2>
+                    <span>Metadata &amp; Tags</span>
                 </div>
 
-                <!-- ALTERNATIVE TITLES -->
-                <div class="detail-alternative-title">
+                <div class="detail-card-body">
+                    <!-- Status, Type, ID -->
+                    <div class="detail-meta-row" style="margin-bottom: 12px;">
+                        {% if item.status and item.status.name %}
+                            <div class="detail-meta-badge">
+                                <span>Status:</span>
+                                <strong>{{ item.status.name }}</strong>
+                            </div>
+                        {% endif %}
 
-                    <span class="detail-alternative-label">
-                        Alternative Titles
-                    </span>
+                        {% if item.Type and item.Type.name %}
+                            <div class="detail-meta-badge">
+                                <span>Type:</span>
+                                <strong>{{ item.Type.name }}</strong>
+                            </div>
+                        {% endif %}
 
-                    {% if alternative_titles %}
-                        <div class="detail-alternative-list">
-                            {% for alternative in alternative_titles %}
-                                {% if alternative %}
-                                    <span class="detail-alternative-item">
-                                        <span class="detail-alternative-text">{{ alternative }}</span>
-
-                                        <button
-                                            type="button"
-                                            class="detail-alternative-copy"
-                                            onclick="copyAlternativeTitle(this)"
-                                            data-title="{{ alternative }}"
-                                            title="Copy alternative title"
-                                            aria-label="Copy alternative title"
-                                        >
-                                            <i class="bi bi-copy"></i>
-                                        </button>
-                                    </span>
-                                {% endif %}
-                            {% endfor %}
+                        <div class="detail-meta-badge font-monospace">
+                            <span>ID:</span>
+                            <strong>#{{ item.id }}</strong>
                         </div>
-                    {% else %}
-                        <div class="detail-alternative-empty">
-                            <i class="bi bi-info-circle"></i>
-                            <span>No alternative titles available for this item.</span>
-                        </div>
-                    {% endif %}
-
-                </div>
-
-                <!-- TARGET KHUSUS PEMINDAHAN TOMBOL DI MOBILE -->
-                <div id="mobileActionButtonsTarget"></div>
-
-                <!-- STATUS, TYPE, ID -->
-                <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-
-                    {% if item.status and item.status.name %}
-                        <div class="metadata-box">
-                            <span>Status:</span>
-                            <span>{{ item.status.name }}</span>
-                        </div>
-                    {% endif %}
-
-                    {% if item.Type and item.Type.name %}
-                        <div class="metadata-box">
-                            <span>Type:</span>
-                            <span>{{ item.Type.name }}</span>
-                        </div>
-                    {% endif %}
-
-                    <div class="metadata-box font-monospace">
-                        <span>ID:</span>
-                        <span>#{{ item.id }}</span>
                     </div>
 
-                </div>
-            </div>
+                    <!-- Alternative Titles -->
+                    <div style="margin-bottom: 12px;">
+                        <div style="font-size: 9px; font-weight: 700; color: #777; text-transform: uppercase; letter-spacing: .55px; margin-bottom: 6px;">
+                            Alternative Titles
+                        </div>
 
-            <!-- TAGS -->
-            {% if item.tags.all %}
-                <div class="d-flex flex-wrap gap-2 mb-4 detail-anim-3-5">
-                    {% for tag in item.tags.all %}
-                        <span class="detail-tag">{{ tag.name }}</span>
-                    {% endfor %}
+                        {% if alternative_titles %}
+                            <div class="detail-alt-list">
+                                {% for alternative in alternative_titles %}
+                                    {% if alternative %}
+                                        <span class="detail-alt-item">
+                                            <span class="detail-alt-text">{{ alternative }}</span>
+                                            <button
+                                                type="button"
+                                                class="detail-alt-copy"
+                                                onclick="copyAlternativeTitle(this)"
+                                                data-title="{{ alternative }}"
+                                                title="Copy alternative title"
+                                                aria-label="Copy alternative title"
+                                            >
+                                                <i class="bi bi-copy"></i>
+                                            </button>
+                                        </span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="detail-empty-box">
+                                <i class="bi bi-info-circle"></i>
+                                <span>No alternative titles available for this item.</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Tags -->
+                    {% if item.tags.all %}
+                        <div>
+                            <div style="font-size: 9px; font-weight: 700; color: #777; text-transform: uppercase; letter-spacing: .55px; margin-bottom: 6px;">
+                                Tags
+                            </div>
+                            <div class="detail-meta-row">
+                                {% for tag in item.tags.all %}
+                                    <span class="detail-tag">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
-            {% endif %}
+            </section>
 
             <!-- SYNOPSIS -->
-            <div class="mb-4 detail-anim-4">
-                <h6 class="detail-section-title">Synopsis</h6>
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Synopsis</h2>
+                    <span>Description</span>
+                </div>
 
-                <div class="detail-synopsis">
+                <div class="detail-card-body">
                     {% if item.synopsis and item.synopsis != '-' %}
-                        {{ item.synopsis|linebreaks }}
+                        <div class="detail-text-content">
+                            {{ item.synopsis|linebreaks }}
+                        </div>
                     {% else %}
-                        <p>No synopsis is currently available for this title.</p>
+                        <div class="detail-empty-box">
+                            <i class="bi bi-file-text"></i>
+                            <span>No synopsis is currently available for this title.</span>
+                        </div>
                     {% endif %}
                 </div>
-            </div>
+            </section>
 
-            <!-- PERSONAL READING INFORMATION -->
-            <div class="row mb-5 detail-anim-5">
-                <div class="col-12">
-                    <div class="table-responsive">
-                        <table class="detail-info-table">
-                            <tbody>
-                                <tr>
-                                    <th scope="row">Chapters</th>
-                                    <td>
-                                        {% if item.chapters != None %}
-                                            {{ item.chapters }}
-                                        {% else %}
-                                            Not specified
-                                        {% endif %}
-                                    </td>
-                                </tr>
-
-                                {% if item.season and item.season != "-" %}
-                                    <tr>
-                                        <th scope="row">Season</th>
-                                        <td>{{ item.season }}</td>
-                                    </tr>
-                                {% endif %}
-
-                                <tr>
-                                    <th scope="row">Rating</th>
-                                    <td class="fw-bold">
-                                        {% if item.rating and item.rating != "-" %}
-                                            {{ item.rating }}
-                                        {% else %}
-                                            Not rated
-                                        {% endif %}
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <th scope="row">Added</th>
-                                    <td>
-                                        {% if item.created_at %}
-                                            {{ item.created_at|date:"d M Y" }}
-                                        {% else %}
-                                            Not available
-                                        {% endif %}
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <th scope="row">Last Edited</th>
-                                    <td>
-                                        {% if item.last_edited_at %}
-                                            {{ item.last_edited_at|date:"d M Y, H:i" }}
-                                        {% else %}
-                                            Never edited
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+            <!-- PERSONAL READING INFORMATION TABLE -->
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Reading Information</h2>
+                    <span>Record Details</span>
                 </div>
-            </div>
+
+                <table class="detail-table">
+                    <tbody>
+                        <tr>
+                            <th scope="row">Chapters</th>
+                            <td>
+                                {% if item.chapters != None %}
+                                    {{ item.chapters }}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% if item.season and item.season != "-" %}
+                            <tr>
+                                <th scope="row">Season</th>
+                                <td>{{ item.season }}</td>
+                            </tr>
+                        {% endif %}
+
+                        <tr>
+                            <th scope="row">Rating</th>
+                            <td style="font-weight: 600;">
+                                {% if item.rating and item.rating != "-" %}
+                                    {{ item.rating }}
+                                {% else %}
+                                    Not rated
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">Added</th>
+                            <td>
+                                {% if item.created_at %}
+                                    {{ item.created_at|date:"d M Y" }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">Last Edited</th>
+                            <td>
+                                {% if item.last_edited_at %}
+                                    {{ item.last_edited_at|date:"d M Y, H:i" }}
+                                {% else %}
+                                    Never edited
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="detail-card-footer">
+                    <span>Reading Entry · #{{ item.id }}</span>
+                    <span>{% if item.last_edited_at %}Updated {{ item.last_edited_at|date:"d M Y" }}{% else %}No edits yet{% endif %}</span>
+                </div>
+            </section>
 
             <!-- NOTES -->
-            <div class="mb-5 detail-notes-box detail-anim-6">
-                <h6 class="detail-section-title">Notes</h6>
+            <section class="detail-card">
+                <div class="detail-card-topline">
+                    <h2>Notes</h2>
+                    <span>Personal Remarks</span>
+                </div>
 
-                {% if item.notes and item.notes != "-" %}
-                    <div class="detail-notes-content">{{ item.notes|safe }}</div>
-                {% else %}
-                    <div class="detail-alternative-empty">
-                        <i class="bi bi-journal-text"></i>
-                        <span>No additional notes have been added to this entry.</span>
-                    </div>
-                {% endif %}
-            </div>
+                <div class="detail-card-body">
+                    {% if item.notes and item.notes != "-" %}
+                        <div class="detail-text-content">
+                            {{ item.notes|safe }}
+                        </div>
+                    {% else %}
+                        <div class="detail-empty-box">
+                            <i class="bi bi-journal-text"></i>
+                            <span>No additional notes have been added to this entry.</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
 
-            <!-- BOTTOM ACTIONS -->
-            <div class="d-flex flex-wrap gap-2 detail-bottom-actions detail-anim-7 pb-4">
-
-                <a
-                    href="{% url 'reading_list' %}"
-                    class="btn"
-                >
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Back</span>
-                </a>
-
-                <a
-                    href="{% url 'reading_edit' item.id %}"
-                    class="btn btn-dark"
-                >
-                    <i class="bi bi-pencil-square"></i>
-                    <span>Edit Entry</span>
-                </a>
-
-            </div>
-
-        </div>
+        </main>
     </div>
 </div>
 
 <script>
-    /* =====================================
-       PINDAHKAN ACTION BUTTONS KHUSUS MOBILE
-    ===================================== */
-
-    document.addEventListener('DOMContentLoaded', function () {
-        const actionButtons = document.getElementById('actionButtons');
-        const mobileTarget = document.getElementById('mobileActionButtonsTarget');
-        const coverColumn = document.getElementById('coverColumn');
-
-        if (!actionButtons || !mobileTarget || !coverColumn) return;
-
-        // Simpan posisi awal agar tombol dapat dikembalikan ke desktop.
-        const originalParent = coverColumn;
-        const originalNextSibling = actionButtons.nextSibling;
-        const mobileQuery = window.matchMedia('(max-width: 767.98px)');
-
-        function moveActionButtons() {
-            if (mobileQuery.matches) {
-                // Mobile: letakkan setelah Alternative Titles.
-                mobileTarget.appendChild(actionButtons);
-            } else if (actionButtons.parentElement !== originalParent) {
-                // Desktop: kembalikan tombol ke bawah cover.
-                if (
-                    originalNextSibling &&
-                    originalNextSibling.parentNode === originalParent
-                ) {
-                    originalParent.insertBefore(actionButtons, originalNextSibling);
-                } else {
-                    originalParent.appendChild(actionButtons);
-                }
-            }
-        }
-
-        moveActionButtons();
-        mobileQuery.addEventListener('change', moveActionButtons);
-    });
-
-    /* =====================================
+    /* ========================================
        COPY NOTIFICATION
-    ===================================== */
+    ======================================== */
 
     function showCopyToast(message) {
         const oldToast = document.querySelector('.detail-copy-toast');
-
         if (oldToast) {
             oldToast.remove();
         }
@@ -1059,9 +972,9 @@
         }, 2500);
     }
 
-    /* =====================================
+    /* ========================================
        CLIPBOARD HELPER
-    ===================================== */
+    ======================================== */
 
     async function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {
@@ -1086,13 +999,12 @@
         }
     }
 
-    /* =====================================
+    /* ========================================
        COPY MAIN TITLE
-    ===================================== */
+    ======================================== */
 
     async function copyTitle() {
         const titleElement = document.getElementById('itemTitle');
-
         if (!titleElement) return;
 
         try {
@@ -1104,9 +1016,9 @@
         }
     }
 
-    /* =====================================
+    /* ========================================
        COPY ALTERNATIVE TITLE
-    ===================================== */
+    ======================================== */
 
     async function copyAlternativeTitle(button) {
         const titleText = button.dataset.title || '';
@@ -1129,7 +1041,6 @@
                     button.innerHTML = originalIcon;
                 }
             }, 1200);
-
         } catch (error) {
             console.error('Gagal menyalin judul alternatif:', error);
             showCopyToast('Unable to copy alternative title.');

@@ -1,4 +1,3 @@
-
 {% extends 'base/base.html' %}
 {% load static %}
 
@@ -11,748 +10,601 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
 <style>
-    /* =====================================
-       EDIT READING ITEM - UNIFIED DESIGN
-       Mengikuti desain Reading Item Detail
-    ===================================== */
+.edit-reading-epic-wrapper,
+.edit-reading-epic-wrapper *,
+.edit-reading-epic-wrapper *::before,
+.edit-reading-epic-wrapper *::after {
+    box-sizing: border-box;
+}
 
+.edit-reading-epic-wrapper {
+    --ink: #171717;
+    --muted: #777;
+    --line: #dedede;
+    --soft: #fafafa;
+    --r: 3px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 16px 28px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: clip;
+    animation: editFadeIn .3s ease both;
+}
+
+@keyframes editFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.edit-reading-epic-wrapper .row > * {
+    min-width: 0;
+}
+
+.edit-eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    color: #858585;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* Header (flat monochrome like add & history) */
+.edit-reading-epic-wrapper .mobile-breadcrumb {
+    min-width: 0;
+    margin-bottom: 8px !important;
+}
+
+.edit-reading-epic-wrapper .breadcrumb {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    margin-bottom: 0;
+    font-size: 10.5px;
+    white-space: nowrap;
+}
+
+.edit-reading-epic-wrapper .breadcrumb-item {
+    min-width: 0;
+}
+
+.edit-reading-epic-wrapper .breadcrumb-item a {
+    color: var(--muted) !important;
+    text-decoration: none;
+}
+
+.edit-reading-epic-wrapper .breadcrumb-item a:hover {
+    color: var(--ink) !important;
+}
+
+.edit-reading-epic-wrapper .breadcrumb-item.active {
+    overflow: hidden;
+    color: var(--ink);
+    text-overflow: ellipsis;
+}
+
+.edit-reading-epic-wrapper .page-heading {
+    margin: 0 0 12px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.edit-reading-epic-wrapper .page-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.4px;
+    overflow-wrap: anywhere;
+}
+
+.edit-reading-epic-wrapper .page-description {
+    margin: 3px 0 0;
+    color: #858585;
+    font-size: 10px;
+}
+
+/* Panels */
+.edit-reading-epic-wrapper .cover-panel,
+.edit-reading-epic-wrapper .form-panel {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: #fff;
+}
+
+.edit-reading-epic-wrapper .panel-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.edit-reading-epic-wrapper .panel-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.edit-reading-epic-wrapper .panel-heading h2 {
+    margin: 0 0 2px;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.edit-reading-epic-wrapper .panel-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* Cover */
+.edit-reading-epic-wrapper .cover-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--soft);
+}
+
+.edit-reading-epic-wrapper .mobile-cover-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.edit-reading-epic-wrapper .no-cover-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.edit-reading-epic-wrapper .cover-upload-field {
+    margin-top: 14px;
+}
+
+/* Labels & Fields */
+.edit-reading-epic-wrapper .form-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--ink) !important;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .55px;
+    text-transform: uppercase;
+}
+
+.edit-reading-epic-wrapper .form-label i {
+    margin-right: 4px;
+    font-size: 11px;
+}
+
+.edit-reading-epic-wrapper .form-control,
+.edit-reading-epic-wrapper .form-select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r) !important;
+    background: #fff;
+    color: var(--ink);
+    font-size: 11px;
+    line-height: 1.5;
+    box-shadow: none !important;
+    transition: border-color .2s ease;
+}
+
+.edit-reading-epic-wrapper .form-control::placeholder {
+    color: #999;
+    opacity: 1;
+}
+
+.edit-reading-epic-wrapper .form-control:focus,
+.edit-reading-epic-wrapper .form-select:focus {
+    border-color: #777 !important;
+    outline: none;
+}
+
+.edit-reading-epic-wrapper textarea.form-control {
+    min-height: 92px;
+    resize: vertical;
+}
+
+.edit-reading-epic-wrapper input[type="file"].form-control {
+    padding: 4px;
+    font-size: 10.5px;
+}
+
+.edit-reading-epic-wrapper input[type="file"]::file-selector-button {
+    margin-right: 8px;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-reading-epic-wrapper input[type="file"]::file-selector-button:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+}
+
+.edit-reading-epic-wrapper .break-long-text {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.edit-reading-epic-wrapper .edit-field {
+    min-width: 0;
+    margin-bottom: 15px;
+}
+
+.edit-reading-epic-wrapper .edit-field:last-child {
+    margin-bottom: 0;
+}
+
+.edit-reading-epic-wrapper .field-help {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 9.5px;
+    line-height: 1.5;
+}
+
+/* Alternative Titles */
+.edit-reading-epic-wrapper .alternative-title-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.edit-reading-epic-wrapper .alternative-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.edit-reading-epic-wrapper .alternative-title-row .form-control {
+    flex: 1;
+    min-width: 0;
+}
+
+.edit-reading-epic-wrapper .alternative-title-row .remove-alternative-title {
+    flex-shrink: 0;
+}
+
+/* Chapter Control */
+.edit-reading-epic-wrapper .chapter-control {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+}
+
+.edit-reading-epic-wrapper .chapter-input-wrap {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: #fff;
+}
+
+.edit-reading-epic-wrapper .chapter-input-wrap:focus-within {
+    border-color: #777;
+}
+
+.edit-reading-epic-wrapper .chapter-prefix {
+    flex-shrink: 0;
+    margin-right: 6px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+}
+
+.edit-reading-epic-wrapper .chapter-input {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+
+/* Buttons */
+.edit-reading-epic-wrapper .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r) !important;
+    background: #fff;
+    color: #333;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-decoration: none;
+    box-shadow: none !important;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.edit-reading-epic-wrapper .btn:hover {
+    border-color: var(--ink) !important;
+    background: var(--ink) !important;
+    color: #fff !important;
+}
+
+.edit-reading-epic-wrapper .btn-dark {
+    border-color: var(--ink) !important;
+    background: var(--ink) !important;
+    color: #fff !important;
+}
+
+.edit-reading-epic-wrapper .btn-dark:hover {
+    border-color: #333 !important;
+    background: #333 !important;
+}
+
+.edit-reading-epic-wrapper .square-btn {
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    font-size: 13px;
+}
+
+/* Rating Control */
+.edit-reading-epic-wrapper .rating-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.edit-reading-epic-wrapper .rating-arrow-group,
+.edit-reading-epic-wrapper .rating-value-group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.edit-reading-epic-wrapper .rating-divider {
+    flex: 1 1 auto;
+    min-width: 10px;
+    height: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.edit-reading-epic-wrapper .type-arrow-btn.is-selected {
+    border-color: var(--ink) !important;
+    background: var(--ink) !important;
+    color: #fff !important;
+}
+
+.edit-reading-epic-wrapper #rating-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 68px;
+    width: 68px;
+    min-width: 48px;
+    height: 34px;
+    padding: 2px 4px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Tags Dropdown */
+.edit-reading-epic-wrapper .tags-dropdown {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: #fff;
+}
+
+.edit-reading-epic-wrapper .tags-dropdown > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 36px;
+    padding: 8px 11px;
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.edit-reading-epic-wrapper .tags-dropdown > summary::-webkit-details-marker {
+    display: none;
+}
+
+.edit-reading-epic-wrapper .tags-dropdown-content {
+    max-height: 175px;
+    padding: 10px;
+    overflow-y: auto;
+    border-top: 1px solid var(--line);
+    background: #fff;
+}
+
+.edit-reading-epic-wrapper .tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.edit-reading-epic-wrapper .tag-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: #fff;
+    color: var(--ink);
+    font-size: 10.5px;
+    cursor: pointer;
+}
+
+.edit-reading-epic-wrapper .tag-option:has(input:checked) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+}
+
+.edit-reading-epic-wrapper .tag-option input {
+    margin: 0;
+    accent-color: var(--ink);
+}
+
+.edit-reading-epic-wrapper .empty-message {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 10.5px;
+}
+
+/* Form Footer */
+.edit-reading-epic-wrapper .edit-form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 14px;
+    margin-top: 18px;
+    border-top: 1px solid #e8e8e8;
+}
+
+.edit-reading-epic-wrapper .edit-form-footer .btn {
+    flex: 1 1 130px;
+    text-transform: uppercase;
+}
+
+/* Mobile */
+@media (max-width: 767.98px) {
     .edit-reading-epic-wrapper {
-        --edit-black: #111;
-        --edit-white: #fff;
-        --edit-muted: #737373;
-        --edit-border: #d0d0d0;
-        --edit-soft: #f8f8f8;
-        --edit-radius: 4px;
-
-        width: 100%;
-        color: var(--edit-black);
-        animation: editSlideUp .4s ease forwards;
+        padding: 9px 10px 22px;
     }
 
-    .edit-reading-epic-wrapper *,
-    .edit-reading-epic-wrapper *::before,
-    .edit-reading-epic-wrapper *::after {
-        box-sizing: border-box;
+    .edit-reading-epic-wrapper .page-title {
+        font-size: 22px;
     }
 
-    .edit-reading-epic-wrapper .row > * {
-        min-width: 0;
+    .edit-reading-epic-wrapper .cover-panel,
+    .edit-reading-epic-wrapper .form-panel {
+        padding: 13px;
     }
-
-    /* =====================================
-       BREADCRUMB
-    ===================================== */
-
-    .edit-reading-epic-wrapper .mobile-breadcrumb {
-        min-width: 0;
-        padding-top: 8px;
-        margin-bottom: 16px !important;
-    }
-
-    .edit-reading-epic-wrapper .breadcrumb {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow: hidden;
-        margin-bottom: 0;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .edit-reading-epic-wrapper .breadcrumb-item {
-        min-width: 0;
-    }
-
-    .edit-reading-epic-wrapper .breadcrumb-item a {
-        color: var(--edit-muted) !important;
-        text-decoration: none;
-        transition: color .2s ease;
-    }
-
-    .edit-reading-epic-wrapper .breadcrumb-item a:hover {
-        color: var(--edit-black) !important;
-    }
-
-    .edit-reading-epic-wrapper .breadcrumb-item.active {
-        overflow: hidden;
-        color: var(--edit-black);
-        text-overflow: ellipsis;
-    }
-
-    /* =====================================
-       COVER
-    ===================================== */
 
     .edit-reading-epic-wrapper .cover-container {
-        position: relative;
-        width: 100%;
-        overflow: hidden;
-        border: 1px solid var(--edit-border);
-        border-radius: var(--edit-radius);
-        background: var(--edit-soft);
-        transition: border-color .2s ease;
-    }
-
-    .edit-reading-epic-wrapper .cover-container:hover {
-        border-color: #999;
-    }
-
-    .edit-reading-epic-wrapper .mobile-cover-img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 3 / 4;
-        object-fit: cover;
-        border: 0 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-    }
-
-    .edit-reading-epic-wrapper .no-cover-placeholder {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--edit-soft);
-        color: var(--edit-muted);
-        font-size: 12px;
-    }
-
-    /* =====================================
-       FIELD LABELS
-    ===================================== */
-
-    .edit-reading-epic-wrapper .form-label {
-        display: block;
-        margin-bottom: 8px;
-        color: var(--edit-black) !important;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: .8px;
-        line-height: 1.5;
-        text-transform: uppercase;
-    }
-
-    .edit-reading-epic-wrapper .form-label i {
-        margin-right: 5px;
-        font-size: 12px;
-    }
-
-    /* =====================================
-       INPUT, SELECT, TEXTAREA
-    ===================================== */
-
-    .edit-reading-epic-wrapper .form-control,
-    .edit-reading-epic-wrapper .form-select {
-        width: 100%;
-        min-width: 0;
-        min-height: 40px;
-        padding: 9px 12px;
-        border: 1px solid var(--edit-border) !important;
-        border-radius: var(--edit-radius) !important;
-        background-color: var(--edit-white);
-        color: var(--edit-black);
-        font-family: inherit;
-        font-size: 12px;
-        line-height: 1.5;
-        box-shadow: none;
-        transition: border-color .2s ease,
-                    background-color .2s ease,
-                    box-shadow .2s ease;
-    }
-
-    .edit-reading-epic-wrapper .form-control::placeholder {
-        color: #999;
-        opacity: 1;
-    }
-
-    .edit-reading-epic-wrapper .form-control:hover,
-    .edit-reading-epic-wrapper .form-select:hover {
-        border-color: #999 !important;
-    }
-
-    .edit-reading-epic-wrapper .form-control:focus,
-    .edit-reading-epic-wrapper .form-select:focus {
-        border-color: var(--edit-black) !important;
-        background-color: var(--edit-white);
-        color: var(--edit-black);
-        box-shadow: 0 0 0 2px rgba(17, 17, 17, .08) !important;
-        outline: none;
-    }
-
-    .edit-reading-epic-wrapper textarea.form-control {
-        min-height: 110px;
-        resize: vertical;
-        line-height: 1.8;
-    }
-
-    .edit-reading-epic-wrapper input[type="file"].form-control {
-        min-height: 40px;
-        padding: 6px;
-        font-size: 11px;
-    }
-
-    .edit-reading-epic-wrapper input[type="file"]::file-selector-button {
-        margin: -2px 10px -2px -2px;
-        padding: 7px 10px;
-        border: 1px solid var(--edit-border);
-        border-radius: 2px;
-        background: var(--edit-soft);
-        color: var(--edit-black);
-        font-size: 10px;
-        cursor: pointer;
-    }
-
-    .edit-reading-epic-wrapper input[type="file"]::file-selector-button:hover {
-        border-color: var(--edit-black);
-        background: var(--edit-black);
-        color: var(--edit-white);
-    }
-
-    .edit-reading-epic-wrapper .break-long-text {
+        width: 150px;
         max-width: 100%;
-        overflow-wrap: anywhere;
-        word-break: break-word;
+        margin: 0 auto;
     }
-
-    /* =====================================
-       FIELD GROUP SPACING
-    ===================================== */
-
-    .edit-reading-epic-wrapper .edit-field {
-        margin-bottom: 22px;
-    }
-
-    .edit-reading-epic-wrapper .edit-field:last-child {
-        margin-bottom: 0;
-    }
-
-    .edit-reading-epic-wrapper .cover-upload-field {
-        margin-top: 16px;
-    }
-
-    .edit-reading-epic-wrapper .field-help {
-        display: block;
-        margin-top: 7px;
-        color: var(--edit-muted);
-        font-size: 10px;
-        line-height: 1.7;
-    }
-
-    /* =====================================
-    ALTERNATIVE TITLES
-    ===================================== */
-
-    .edit-reading-epic-wrapper .alternative-title-container {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-    }
-
-    .edit-reading-epic-wrapper .alternative-title-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-    }
-
-    .edit-reading-epic-wrapper .alternative-title-row .form-control {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .edit-reading-epic-wrapper .alternative-title-row .remove-alternative-title {
-        flex-shrink: 0;
-    }
-
-    .edit-reading-epic-wrapper .add-alternative-title-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        width: fit-content;
-        min-height: 34px;
-        padding: 6px 11px;
-        border: 1px dashed var(--edit-border) !important;
-        background: #fff;
-        color: #555;
-        font-size: 10px;
-    }
-
-    .edit-reading-epic-wrapper .add-alternative-title-btn:hover {
-        border-style: solid !important;
-        border-color: var(--edit-black) !important;
-        background: var(--edit-black) !important;
-        color: #fff !important;
-    }
-
-    /* =====================================
-       CHAPTER CONTROL
-    ===================================== */
-
-    .edit-reading-epic-wrapper .chapter-control {
-        display: flex;
-        align-items: stretch;
-        gap: 8px;
-        width: 100%;
-    }
-
-    .edit-reading-epic-wrapper .chapter-input-wrap {
-        display: flex;
-        align-items: center;
-        flex: 1 1 auto;
-        min-width: 0;
-        min-height: 40px;
-        padding: 0 10px;
-        border: 1px solid var(--edit-border);
-        border-radius: var(--edit-radius);
-        background: var(--edit-white);
-        transition: border-color .2s ease,
-                    box-shadow .2s ease;
-    }
-
-    .edit-reading-epic-wrapper .chapter-input-wrap:focus-within {
-        border-color: var(--edit-black);
-        box-shadow: 0 0 0 2px rgba(17, 17, 17, .08);
-    }
-
-    .edit-reading-epic-wrapper .chapter-prefix {
-        flex-shrink: 0;
-        margin-right: 7px;
-        color: var(--edit-muted);
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .edit-reading-epic-wrapper .chapter-input {
-        width: 100%;
-        min-width: 0;
-        padding: 5px 0;
-        border: 0;
-        outline: none;
-        background: transparent;
-        color: var(--edit-black);
-        font-size: 12px;
-        font-weight: 600;
-        box-shadow: none !important;
-    }
-
-    /* =====================================
-       BUTTONS
-    ===================================== */
-
-    .edit-reading-epic-wrapper .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 40px;
-        padding: 9px 14px;
-        border: 1px solid var(--edit-border) !important;
-        border-radius: var(--edit-radius) !important;
-        background: var(--edit-white);
-        color: var(--edit-black);
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .25px;
-        line-height: 1.4;
-        text-align: center;
-        text-decoration: none;
-        box-shadow: none;
-        transition: background-color .2s ease,
-                    color .2s ease,
-                    border-color .2s ease,
-                    transform .2s ease;
-    }
-
-    .edit-reading-epic-wrapper .btn:hover {
-        border-color: var(--edit-black) !important;
-        background: var(--edit-black) !important;
-        color: var(--edit-white) !important;
-        box-shadow: none;
-        transform: none;
-    }
-
-    .edit-reading-epic-wrapper .btn:active {
-        transform: scale(.985);
-    }
-
-    .edit-reading-epic-wrapper .btn:focus-visible {
-        outline: 2px solid var(--edit-black);
-        outline-offset: 3px;
-    }
-
-    .edit-reading-epic-wrapper .btn-dark {
-        border-color: var(--edit-black) !important;
-        background: var(--edit-black) !important;
-        color: var(--edit-white) !important;
-    }
-
-    .edit-reading-epic-wrapper .btn-dark:hover {
-        border-color: #333 !important;
-        background: #333 !important;
-        color: var(--edit-white) !important;
-    }
-
-    .edit-reading-epic-wrapper .square-btn {
-        flex: 0 0 40px;
-        width: 40px;
-        min-width: 40px;
-        height: 40px;
-        min-height: 40px;
-        padding: 0;
-        font-size: 15px;
-    }
-
-    /* =====================================
-       RATING CONTROL
-    ===================================== */
 
     .edit-reading-epic-wrapper .rating-container {
-        display: flex;
+        flex-wrap: nowrap;
         align-items: center;
-        gap: 8px;
-        width: 100%;
-        min-width: 0;
+        gap: 6px;
     }
 
     .edit-reading-epic-wrapper .rating-arrow-group,
     .edit-reading-epic-wrapper .rating-value-group {
-        display: flex;
-        align-items: center;
         flex-shrink: 0;
-        gap: 5px;
     }
 
     .edit-reading-epic-wrapper .rating-divider {
+        display: block;
         flex: 1 1 auto;
-        min-width: 12px;
-        height: 0;
-        border-bottom: 1px solid var(--edit-border);
-    }
-
-    .edit-reading-epic-wrapper .type-arrow-btn.is-selected {
-        border-color: var(--edit-black) !important;
-        background: var(--edit-black) !important;
-        color: var(--edit-white) !important;
-    }
-
-    .edit-reading-epic-wrapper #rating-display {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 0 1 76px;
-        width: 76px;
-        min-width: 52px;
-        height: 40px;
-        padding: 4px;
-        overflow: hidden;
-        border: 1px solid var(--edit-border);
-        border-radius: var(--edit-radius);
-        background: var(--edit-soft);
-        color: var(--edit-black);
-        font-size: 12px;
-        font-weight: 700;
-        overflow-wrap: anywhere;
-        word-break: break-all;
-    }
-
-    /* =====================================
-       TAGS / TOPICS
-    ===================================== */
-
-    .edit-reading-epic-wrapper .tags-dropdown {
-        width: 100%;
-        overflow: hidden;
-        border: 1px solid var(--edit-border);
-        border-radius: var(--edit-radius);
-        background: var(--edit-white);
-        transition: border-color .2s ease;
-    }
-
-    .edit-reading-epic-wrapper .tags-dropdown:hover {
-        border-color: #999;
-    }
-
-    .edit-reading-epic-wrapper .tags-dropdown > summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        min-height: 42px;
-        padding: 10px 12px;
-        background: var(--edit-soft);
-        color: var(--edit-black);
-        font-size: 11px;
-        font-weight: 600;
-        cursor: pointer;
-        list-style: none;
-        user-select: none;
-    }
-
-    .edit-reading-epic-wrapper .tags-dropdown > summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .edit-reading-epic-wrapper .tags-dropdown > summary::after {
-        content: "+";
-        flex-shrink: 0;
-        font-size: 17px;
-        font-weight: 400;
-    }
-
-    .edit-reading-epic-wrapper .tags-dropdown[open] > summary::after {
-        content: "−";
-    }
-
-    .edit-reading-epic-wrapper .tags-dropdown > summary:hover {
-        background: #f0f0f0;
-    }
-
-    .edit-reading-epic-wrapper .tags-dropdown-content {
-        max-height: 190px;
-        padding: 12px;
-        overflow-y: auto;
-        border-top: 1px solid var(--edit-border);
-        background: var(--edit-white);
-    }
-
-    .edit-reading-epic-wrapper .tags-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-    }
-
-    .edit-reading-epic-wrapper .tag-option {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        max-width: 100%;
-        padding: 7px 9px;
-        border: 1px solid var(--edit-border);
-        border-radius: var(--edit-radius);
-        background: var(--edit-white);
-        color: var(--edit-black);
-        font-size: 11px;
-        line-height: 1.5;
-        cursor: pointer;
-        transition: background-color .2s ease,
-                    color .2s ease,
-                    border-color .2s ease;
-    }
-
-    .edit-reading-epic-wrapper .tag-option:hover {
-        border-color: var(--edit-black);
-    }
-
-    .edit-reading-epic-wrapper .tag-option:has(input:checked) {
-        border-color: var(--edit-black);
-        background: var(--edit-black);
-        color: var(--edit-white);
-    }
-
-    .edit-reading-epic-wrapper .tag-option input {
-        flex-shrink: 0;
-        margin: 0;
-        accent-color: var(--edit-black);
-        cursor: pointer;
-    }
-
-    .edit-reading-epic-wrapper .tag-option input:checked {
-        accent-color: var(--edit-white);
-    }
-
-    /* =====================================
-       FORM FOOTER
-    ===================================== */
-
-    .edit-reading-epic-wrapper .edit-form-footer {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-top: 18px;
-        margin-top: 28px;
-        border-top: 1px solid var(--edit-border);
+        min-width: 10px;
     }
 
     .edit-reading-epic-wrapper .edit-form-footer .btn {
-        flex: 1 1 140px;
-        min-width: 0;
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .edit-reading-epic-wrapper,
+    .edit-reading-epic-wrapper * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .edit-reading-epic-wrapper .cover-column {
+        align-self: stretch;
     }
 
-    /* =====================================
-       ANIMATIONS
-    ===================================== */
-
-    @keyframes editSlideUp {
-        from {
-            opacity: 0;
-            transform: translateY(12px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    .edit-reading-epic-wrapper .cover-panel {
+        position: sticky;
+        top: 80px;
     }
-
-    .edit-reading-epic-wrapper .edit-anim-1,
-    .edit-reading-epic-wrapper .edit-anim-2,
-    .edit-reading-epic-wrapper .edit-anim-3,
-    .edit-reading-epic-wrapper .edit-anim-4 {
-        opacity: 0;
-        animation: editSlideUp .35s ease forwards;
-    }
-
-    .edit-reading-epic-wrapper .edit-anim-1 { animation-delay: .04s; }
-    .edit-reading-epic-wrapper .edit-anim-2 { animation-delay: .08s; }
-    .edit-reading-epic-wrapper .edit-anim-3 { animation-delay: .12s; }
-    .edit-reading-epic-wrapper .edit-anim-4 { animation-delay: .16s; }
-
-    /* =====================================
-       RESPONSIVE - TABLET & MOBILE
-    ===================================== */
-
-    @media (max-width: 767.98px) {
-        .edit-reading-epic-wrapper {
-            margin-top: 0 !important;
-            padding-top: 0 !important;
-        }
-
-        .edit-reading-epic-wrapper .mobile-breadcrumb {
-            padding-top: 4px;
-            margin-top: 0 !important;
-            margin-bottom: 12px !important;
-        }
-
-        .edit-reading-epic-wrapper .row.g-4 {
-            --bs-gutter-y: 1rem;
-        }
-
-        .edit-reading-epic-wrapper .cover-column {
-            margin-bottom: 2px;
-        }
-
-        .edit-reading-epic-wrapper .cover-container {
-            width: 150px;
-            max-width: 100%;
-            margin-right: auto;
-            margin-left: auto;
-        }
-
-        .edit-reading-epic-wrapper .mobile-cover-img {
-            width: 100%;
-        }
-
-        .edit-reading-epic-wrapper .cover-upload-field {
-            max-width: 100%;
-            margin-top: 12px;
-        }
-
-        .edit-reading-epic-wrapper .edit-field {
-            margin-bottom: 19px;
-        }
-
-        .edit-reading-epic-wrapper .form-label {
-            margin-bottom: 7px;
-        }
-
-        .edit-reading-epic-wrapper .form-control,
-        .edit-reading-epic-wrapper .form-select {
-            min-height: 40px;
-        }
-
-        .edit-reading-epic-wrapper .rating-container {
-            flex-wrap: wrap;
-            justify-content: space-between;
-            row-gap: 9px;
-        }
-
-        .edit-reading-epic-wrapper .rating-divider {
-            display: none;
-        }
-
-        .edit-reading-epic-wrapper .rating-arrow-group,
-        .edit-reading-epic-wrapper .rating-value-group {
-            gap: 5px;
-        }
-
-        .edit-reading-epic-wrapper .rating-arrow-group .square-btn,
-        .edit-reading-epic-wrapper .rating-value-group .square-btn {
-            width: 38px;
-            min-width: 38px;
-            flex-basis: 38px;
-            height: 38px;
-            min-height: 38px;
-        }
-
-        .edit-reading-epic-wrapper #rating-display {
-            height: 38px;
-        }
-
-        .edit-reading-epic-wrapper .edit-form-footer {
-            margin-top: 24px;
-            padding-bottom: 24px;
-        }
-    }
-
-    @media (max-width: 380px) {
-        .edit-reading-epic-wrapper .container-fluid {
-            padding-right: 12px;
-            padding-left: 12px;
-        }
-
-        .edit-reading-epic-wrapper .rating-container {
-            justify-content: flex-start;
-            gap: 8px;
-        }
-
-        .edit-reading-epic-wrapper .rating-arrow-group,
-        .edit-reading-epic-wrapper .rating-value-group {
-            gap: 4px;
-        }
-
-        .edit-reading-epic-wrapper .rating-arrow-group .square-btn,
-        .edit-reading-epic-wrapper .rating-value-group .square-btn {
-            width: 34px;
-            min-width: 34px;
-            flex-basis: 34px;
-            height: 36px;
-            min-height: 36px;
-        }
-
-        .edit-reading-epic-wrapper #rating-display {
-            width: 54px;
-            min-width: 44px;
-            height: 36px;
-            flex-basis: 54px;
-            font-size: 10px;
-        }
-
-        .edit-reading-epic-wrapper .edit-form-footer .btn {
-            flex-basis: 100%;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .edit-reading-epic-wrapper,
-        .edit-reading-epic-wrapper *,
-        .edit-reading-epic-wrapper *::before,
-        .edit-reading-epic-wrapper *::after {
-            animation: none !important;
-            transition: none !important;
-        }
-
-        .edit-reading-epic-wrapper .edit-anim-1,
-        .edit-reading-epic-wrapper .edit-anim-2,
-        .edit-reading-epic-wrapper .edit-anim-3,
-        .edit-reading-epic-wrapper .edit-anim-4 {
-            opacity: 1 !important;
-        }
-    }
+}
 </style>
 
-<div class="container-fluid px-3 px-md-4 pt-0 mt-0 edit-reading-epic-wrapper">
+<div class="container-fluid px-0 pt-0 mt-0 edit-reading-epic-wrapper">
 
     <!-- BREADCRUMB -->
-    <nav aria-label="breadcrumb" class="mobile-breadcrumb edit-anim-1">
+    <nav aria-label="breadcrumb" class="mobile-breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item flex-shrink-0">
                 <a href="{% url 'reading_list' %}">Reading List</a>
@@ -763,492 +615,424 @@
         </ol>
     </nav>
 
+    <!-- PAGE HEADER -->
+    <header class="page-heading">
+        <span class="edit-eyebrow">Library / Edit Entry</span>
+        <h1 class="page-title">Editing: {{ item.title }}</h1>
+        <p class="page-description">
+            Update cover, progress, rating, tags, or notes for this reading entry.
+        </p>
+    </header>
+
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
 
-        <div class="row g-4">
+        <div class="row g-3">
 
-            <!-- =====================================
-                 LEFT COLUMN: COVER & UPLOAD
-            ====================================== -->
-
-            <div class="col-12 col-md-3 cover-column edit-anim-2">
-
-                <div class="cover-container text-center">
-                    {% if item.image %}
-                        <img
-                            id="img-preview"
-                            src="{{ item.image.url }}"
-                            class="mobile-cover-img"
-                            alt="{{ item.title }}"
-                        >
-                    {% else %}
-                        <img
-                            id="img-preview"
-                            src="#"
-                            class="mobile-cover-img d-none"
-                            alt="Cover preview"
-                        >
-
-                        <div
-                            id="no-img-placeholder"
-                            class="mobile-cover-img no-cover-placeholder"
-                        >
-                            <div class="d-flex flex-column align-items-center gap-2">
-                                <i class="bi bi-image" style="font-size: 25px;"></i>
-                                <span>No Cover Available</span>
+            <!-- LEFT COLUMN: COVER & UPLOAD -->
+            <div class="col-12 col-md-3 cover-column">
+                <div class="cover-panel">
+                    <div class="cover-container text-center">
+                        {% if item.image %}
+                            <img
+                                id="img-preview"
+                                src="{{ item.image.url }}"
+                                class="mobile-cover-img"
+                                alt="{{ item.title }}"
+                            >
+                        {% else %}
+                            <img
+                                id="img-preview"
+                                src="#"
+                                class="mobile-cover-img d-none"
+                                alt="Cover preview"
+                            >
+                            <div
+                                id="no-img-placeholder"
+                                class="mobile-cover-img no-cover-placeholder"
+                            >
+                                <div class="d-flex flex-column align-items-center gap-2">
+                                    <i class="bi bi-image" style="font-size: 22px;"></i>
+                                    <span>No Cover Available</span>
+                                </div>
                             </div>
-                        </div>
-                    {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <div class="cover-upload-field">
+                        <label for="image-input" class="form-label">
+                            <i class="bi bi-image"></i> Cover Image
+                        </label>
+                        <input
+                            type="file"
+                            id="image-input"
+                            name="image"
+                            class="form-control"
+                            accept="image/*"
+                        >
+                        <span class="field-help">
+                            Select a new image to replace the current cover.
+                        </span>
+                    </div>
                 </div>
-
-                <div class="cover-upload-field">
-                    <label for="image-input" class="form-label">
-                        <i class="bi bi-image"></i> Cover Image
-                    </label>
-
-                    <input
-                        type="file"
-                        id="image-input"
-                        name="image"
-                        class="form-control"
-                        accept="image/*"
-                    >
-
-                    <span class="field-help">
-                        Select a new image to replace the current cover.
-                    </span>
-                </div>
-
             </div>
 
-            <!-- =====================================
-                 RIGHT COLUMN: EDIT FORM
-            ====================================== -->
-
+            <!-- RIGHT COLUMN: EDIT FORM -->
             <div class="col-12 col-md-9">
+                <div class="form-panel">
 
-                <!-- TITLE -->
-                <div class="edit-field edit-anim-1">
-                    <label for="title" class="form-label">
-                        <i class="bi bi-type"></i> Title
-                    </label>
+                    <div class="panel-heading">
+                        <div class="panel-heading-icon">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <div>
+                            <h2>Reading Information</h2>
+                            <p>Update the details of this comic or manga entry.</p>
+                        </div>
+                    </div>
 
-                    <input
-                        type="text"
-                        class="form-control break-long-text"
-                        id="title"
-                        name="title"
-                        value="{{ item.title|default_if_none:'' }}"
-                        placeholder="Enter title here..."
-                        required
-                    >
-                </div>
+                    <!-- TITLE -->
+                    <div class="edit-field">
+                        <label for="title" class="form-label">
+                            <i class="bi bi-type"></i> Title
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control break-long-text"
+                            id="title"
+                            name="title"
+                            value="{{ item.title|default_if_none:'' }}"
+                            placeholder="Enter title here..."
+                            required
+                        >
+                    </div>
 
-                <!-- ALTERNATIVE TITLES -->
-                <div class="edit-field edit-anim-2">
-
-                    <label class="form-label">
-                        <i class="bi bi-translate"></i> Alternative Titles
-                    </label>
-
-                    <div
-                        id="alternative-title-container"
-                        class="alternative-title-container"
-                    >
-
-                        {% if alternative_titles %}
-                            {% for alternative in alternative_titles %}
+                    <!-- ALTERNATIVE TITLES -->
+                    <div class="edit-field">
+                        <label class="form-label">
+                            <i class="bi bi-translate"></i> Alternative Titles
+                        </label>
+                        <div id="alternative-title-container" class="alternative-title-container">
+                            {% if alternative_titles %}
+                                {% for alternative in alternative_titles %}
+                                    <div class="alternative-title-row">
+                                        <input
+                                            type="text"
+                                            name="alternative_title"
+                                            class="form-control break-long-text"
+                                            value="{{ alternative }}"
+                                            placeholder="Enter alternative title..."
+                                        >
+                                        <button
+                                            type="button"
+                                            class="btn square-btn remove-alternative-title"
+                                            title="Remove alternative title"
+                                            aria-label="Remove alternative title"
+                                        >
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
                                 <div class="alternative-title-row">
-
                                     <input
                                         type="text"
                                         name="alternative_title"
                                         class="form-control break-long-text"
-                                        value="{{ alternative }}"
                                         placeholder="Enter alternative title..."
                                     >
-
-                                    <button
-                                        type="button"
-                                        class="btn square-btn remove-alternative-title"
-                                        title="Remove alternative title"
-                                        aria-label="Remove alternative title"
-                                    >
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-
                                 </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="alternative-title-row">
+                            {% endif %}
+                        </div>
 
+                        <button
+                            type="button"
+                            id="add-alternative-title"
+                            class="btn mt-2"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Add Alternative Title</span>
+                        </button>
+                        <span class="field-help">
+                            Add multiple alternative titles if available. This field is optional.
+                        </span>
+                    </div>
+
+                    <!-- CHAPTERS -->
+                    <div class="edit-field">
+                        <label for="chapters" class="form-label">
+                            <i class="bi bi-journal-bookmark"></i> Chapters
+                        </label>
+                        <div class="chapter-control">
+                            <div class="chapter-input-wrap">
+                                <span class="chapter-prefix">Ch.</span>
                                 <input
-                                    type="text"
-                                    name="alternative_title"
-                                    class="form-control break-long-text"
-                                    placeholder="Enter alternative title..."
+                                    type="number"
+                                    id="chapters"
+                                    name="chapters"
+                                    class="chapter-input"
+                                    value="{{ item.chapters|default:'0' }}"
+                                    min="0"
+                                    required
                                 >
-
                             </div>
-                        {% endif %}
-
-                    </div>
-
-                    <button
-                        type="button"
-                        id="add-alternative-title"
-                        class="btn add-alternative-title-btn mt-2"
-                    >
-                        <i class="bi bi-plus-lg"></i>
-                        <span>Add Alternative Title</span>
-                    </button>
-
-                    <span class="field-help">
-                        Add multiple alternative titles, translations, or other known names for this entry.
-                    </span>
-
-                </div>
-
-                <!-- CHAPTERS -->
-                <div class="edit-field edit-anim-2">
-                    <label for="chapters" class="form-label">
-                        <i class="bi bi-journal-bookmark"></i> Chapters
-                    </label>
-
-                    <div class="chapter-control">
-
-                        <div class="chapter-input-wrap">
-                            <span class="chapter-prefix">Ch.</span>
-
-                            <input
-                                type="number"
-                                id="chapters"
-                                name="chapters"
-                                class="chapter-input"
-                                value="{{ item.chapters|default:'0' }}"
-                                min="0"
-                                required
-                            >
-                        </div>
-
-                        <button
-                            type="button"
-                            id="btn-chapter-minus"
-                            class="btn square-btn"
-                            aria-label="Decrease chapters"
-                            title="Decrease chapters"
-                        >
-                            <i class="bi bi-dash"></i>
-                        </button>
-
-                        <button
-                            type="button"
-                            id="btn-chapter-plus"
-                            class="btn square-btn"
-                            aria-label="Increase chapters"
-                            title="Increase chapters"
-                        >
-                            <i class="bi bi-plus"></i>
-                        </button>
-
-                    </div>
-                </div>
-
-                <!-- SEASON / VOLUME -->
-                <div class="edit-field edit-anim-2">
-                    <label for="season" class="form-label">
-                        <i class="bi bi-collection"></i> Season / Volume
-                    </label>
-
-                    <input
-                        type="text"
-                        class="form-control break-long-text"
-                        id="season"
-                        name="season"
-                        value="{{ item.season|default:'' }}"
-                        placeholder="Enter season or volume..."
-                    >
-                </div>
-
-                <!-- STATUS -->
-                <div class="edit-field edit-anim-3">
-                    <label for="status" class="form-label">
-                        <i class="bi bi-bookmark"></i> Status
-                    </label>
-
-                    <select
-                        class="form-select"
-                        id="status"
-                        name="status"
-                    >
-                        {% for stat in statuses %}
-                            <option
-                                value="{{ stat.id }}"
-                                {% if item.status.id == stat.id %}selected{% endif %}
-                            >
-                                {{ stat.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <!-- RATING -->
-                <div class="edit-field edit-anim-3">
-                    <label class="form-label">
-                        <i class="bi bi-star"></i> Rating
-                    </label>
-
-                    <input
-                        type="hidden"
-                        id="rating"
-                        name="rating"
-                        value="{{ item.rating|default:'-' }}"
-                    >
-
-                    <div class="rating-container">
-
-                        <!-- Rating arrows -->
-                        <div class="rating-arrow-group">
                             <button
                                 type="button"
-                                class="btn square-btn type-arrow-btn"
-                                data-arrow="↑"
-                                aria-label="Set upward rating"
-                                title="Upward rating"
-                            >↑</button>
-
-                            <button
-                                type="button"
-                                class="btn square-btn type-arrow-btn"
-                                data-arrow="↓"
-                                aria-label="Set downward rating"
-                                title="Downward rating"
-                            >↓</button>
-
-                            <button
-                                type="button"
-                                class="btn square-btn type-arrow-btn"
-                                data-arrow="→"
-                                aria-label="Set neutral rating"
-                                title="Neutral rating"
-                            >→</button>
-                        </div>
-
-                        <div class="rating-divider"></div>
-
-                        <!-- Rating count -->
-                        <div class="rating-value-group">
-                            <button
-                                type="button"
-                                id="btn-rating-minus"
+                                id="btn-chapter-minus"
                                 class="btn square-btn"
-                                aria-label="Decrease rating"
-                                title="Decrease rating"
+                                aria-label="Decrease chapters"
+                                title="Decrease chapters"
                             >
                                 <i class="bi bi-dash"></i>
                             </button>
-
-                            <div id="rating-display">
-                                {{ item.rating|default:"-" }}
-                            </div>
-
                             <button
                                 type="button"
-                                id="btn-rating-plus"
+                                id="btn-chapter-plus"
                                 class="btn square-btn"
-                                aria-label="Increase rating"
-                                title="Increase rating"
+                                aria-label="Increase chapters"
+                                title="Increase chapters"
                             >
                                 <i class="bi bi-plus"></i>
                             </button>
                         </div>
-
                     </div>
 
-                    <span class="field-help">
-                        Choose a rating direction, then adjust its count.
-                    </span>
-                </div>
+                    <!-- SEASON / VOLUME -->
+                    <div class="edit-field">
+                        <label for="season" class="form-label">
+                            <i class="bi bi-collection"></i> Season / Volume
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control break-long-text"
+                            id="season"
+                            name="season"
+                            value="{{ item.season|default:'' }}"
+                            placeholder="Enter season or volume..."
+                        >
+                    </div>
 
-                <!-- TYPE -->
-                <div class="edit-field edit-anim-3">
-                    <label for="Type" class="form-label">
-                        <i class="bi bi-grid"></i> Type
-                    </label>
+                    <!-- STATUS -->
+                    <div class="edit-field">
+                        <label for="status" class="form-label">
+                            <i class="bi bi-bookmark"></i> Status
+                        </label>
+                        <select class="form-select" id="status" name="status">
+                            {% for stat in statuses %}
+                                <option
+                                    value="{{ stat.id }}"
+                                    {% if item.status.id == stat.id %}selected{% endif %}
+                                >
+                                    {{ stat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
 
-                    <select
-                        class="form-select"
-                        id="Type"
-                        name="Type"
-                    >
-                        {% for cat in categories %}
-                            <option
-                                value="{{ cat.id }}"
-                                {% if item.Type.id == cat.id %}selected{% endif %}
-                            >
-                                {{ cat.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <!-- TAGS / TOPICS -->
-                <div class="edit-field edit-anim-4">
-                    <label class="form-label">
-                        <i class="bi bi-tags"></i> Tags / Topics
-                    </label>
-
-                    <details class="tags-dropdown">
-                        <summary>
-                            <span>Select Tags / Topics</span>
-                            <span id="selected-tags-count" class="text-muted">
-                                Selected: 0
-                            </span>
-                        </summary>
-
-                        <div class="tags-dropdown-content">
-                            {% if tags %}
-                                <div class="tags-list">
-
-                                    {% for tag in tags %}
-                                        {% if tag.id != 1 %}
-                                            <label
-                                                class="tag-option"
-                                                for="tag_{{ tag.id }}"
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    name="tags"
-                                                    value="{{ tag.id }}"
-                                                    id="tag_{{ tag.id }}"
-                                                    {% if tag in item.tags.all %}checked{% endif %}
-                                                >
-
-                                                <span>{{ tag.name }}</span>
-                                            </label>
-                                        {% endif %}
-                                    {% endfor %}
-
-                                </div>
-                            {% else %}
-                                <div class="detail-alternative-empty">
-                                    <i class="bi bi-info-circle"></i>
-                                    <span>No tags available.</span>
-                                </div>
-                            {% endif %}
+                    <!-- RATING -->
+                    <div class="edit-field">
+                        <label class="form-label" for="rating-display">
+                            <i class="bi bi-star"></i> Rating
+                        </label>
+                        <input
+                            type="hidden"
+                            id="rating"
+                            name="rating"
+                            value="{{ item.rating|default:'-' }}"
+                        >
+                        <div class="rating-container">
+                            <div class="rating-arrow-group">
+                                <button type="button" class="btn square-btn type-arrow-btn" data-arrow="↑"
+                                        aria-label="Set upward rating" aria-pressed="false" title="Upward rating">↑</button>
+                                <button type="button" class="btn square-btn type-arrow-btn" data-arrow="↓"
+                                        aria-label="Set downward rating" aria-pressed="false" title="Downward rating">↓</button>
+                                <button type="button" class="btn square-btn type-arrow-btn" data-arrow="→"
+                                        aria-label="Set neutral rating" aria-pressed="false" title="Neutral rating">→</button>
+                            </div>
+                            <div class="rating-divider"></div>
+                            <div class="rating-value-group">
+                                <button type="button" id="btn-rating-minus" class="btn square-btn"
+                                        aria-label="Decrease rating" title="Decrease rating">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <div id="rating-display">{{ item.rating|default:"-" }}</div>
+                                <button type="button" id="btn-rating-plus" class="btn square-btn"
+                                        aria-label="Increase rating" title="Increase rating">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
                         </div>
-                    </details>
+                        <span class="field-help">
+                            Choose a rating direction, then adjust its count.
+                        </span>
+                    </div>
+
+                    <!-- TYPE -->
+                    <div class="edit-field">
+                        <label for="Type" class="form-label">
+                            <i class="bi bi-grid"></i> Type
+                        </label>
+                        <select class="form-select" id="Type" name="Type">
+                            {% for cat in categories %}
+                                <option
+                                    value="{{ cat.id }}"
+                                    {% if item.Type.id == cat.id %}selected{% endif %}
+                                >
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- TAGS / TOPICS -->
+                    <div class="edit-field">
+                        <label class="form-label">
+                            <i class="bi bi-tags"></i> Tags / Topics
+                        </label>
+                        <details class="tags-dropdown">
+                            <summary>
+                                <span>Select Tags / Topics</span>
+                                <span id="selected-tags-count" class="text-muted">Selected: 0</span>
+                            </summary>
+                            <div class="tags-dropdown-content">
+                                {% if tags %}
+                                    <div class="tags-list">
+                                        {% for tag in tags %}
+                                            {% if tag.id != 1 %}
+                                                <label class="tag-option" for="tag_{{ tag.id }}">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="tags"
+                                                        value="{{ tag.id }}"
+                                                        id="tag_{{ tag.id }}"
+                                                        {% if tag in item.tags.all %}checked{% endif %}
+                                                    >
+                                                    <span>{{ tag.name }}</span>
+                                                </label>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="empty-message">
+                                        <i class="bi bi-info-circle"></i>
+                                        <span>No tags available.</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- SYNOPSIS -->
+                    <div class="edit-field">
+                        <label for="synopsis" class="form-label">
+                            <i class="bi bi-text-paragraph"></i> Synopsis
+                        </label>
+                        <textarea
+                            class="form-control break-long-text"
+                            id="synopsis"
+                            name="synopsis"
+                            rows="4"
+                            placeholder="Enter synopsis..."
+                        >{{ item.synopsis|default_if_none:"" }}</textarea>
+                    </div>
+
+                    <!-- NOTES -->
+                    <div class="edit-field">
+                        <label for="notes" class="form-label">
+                            <i class="bi bi-journal-text"></i> Notes
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control break-long-text"
+                            id="notes"
+                            name="notes"
+                            value="{{ item.notes|default_if_none:'' }}"
+                            placeholder="Short notes..."
+                        >
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+                    <div class="edit-form-footer">
+                        <button type="submit" class="btn btn-dark">
+                            <i class="bi bi-check2"></i>
+                            <span>Save Changes</span>
+                        </button>
+                        <a href="{% url 'reading_item_detail' item.id %}" class="btn">
+                            <i class="bi bi-x-lg"></i>
+                            <span>Cancel</span>
+                        </a>
+                    </div>
+
                 </div>
-
-                <!-- SYNOPSIS -->
-                <div class="edit-field edit-anim-4">
-                    <label for="synopsis" class="form-label">
-                        <i class="bi bi-text-paragraph"></i> Synopsis
-                    </label>
-
-                    <textarea
-                        class="form-control break-long-text"
-                        id="synopsis"
-                        name="synopsis"
-                        rows="4"
-                        placeholder="Enter synopsis..."
-                    >{{ item.synopsis|default_if_none:"" }}</textarea>
-                </div>
-
-                <!-- NOTES -->
-                <div class="edit-field edit-anim-4">
-                    <label for="notes" class="form-label">
-                        <i class="bi bi-journal-text"></i> Notes
-                    </label>
-
-                    <input
-                        type="text"
-                        class="form-control break-long-text"
-                        id="notes"
-                        name="notes"
-                        value="{{ item.notes|default_if_none:'' }}"
-                        placeholder="Short notes..."
-                    >
-                </div>
-
-                <!-- FORM ACTIONS -->
-                <div class="edit-form-footer">
-
-                    <button type="submit" class="btn btn-dark">
-                        <i class="bi bi-check2"></i>
-                        <span>Save Changes</span>
-                    </button>
-
-                    <a
-                        href="{% url 'reading_item_detail' item.id %}"
-                        class="btn"
-                    >
-                        <i class="bi bi-x-lg"></i>
-                        <span>Cancel</span>
-                    </a>
-
-                </div>
-
             </div>
+
         </div>
     </form>
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
+    const imageInput = document.getElementById("image-input");
+    const imgPreview = document.getElementById("img-preview");
+    const noImgPlaceholder = document.getElementById("no-img-placeholder");
 
-        /* =====================================
-           COVER IMAGE PREVIEW
-        ===================================== */
+    if (imageInput && imgPreview) {
+        imageInput.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
 
-        const imageInput = document.getElementById("image-input");
-        const imgPreview = document.getElementById("img-preview");
-        const noImgPlaceholder = document.getElementById("no-img-placeholder");
+            if (!file.type.startsWith("image/")) {
+                this.value = "";
+                return;
+            }
 
-        if (imageInput && imgPreview) {
-            imageInput.addEventListener("change", function () {
-                const file = this.files && this.files[0];
-
-                if (!file) return;
-
-                if (!file.type.startsWith("image/")) {
-                    this.value = "";
-                    return;
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                imgPreview.src = event.target.result;
+                imgPreview.classList.remove("d-none");
+                if (noImgPlaceholder) {
+                    noImgPlaceholder.classList.add("d-none");
                 }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 
-                const reader = new FileReader();
+    const alternativeContainer = document.getElementById("alternative-title-container");
+    const addAlternativeButton = document.getElementById("add-alternative-title");
 
-                reader.onload = function (event) {
-                    imgPreview.src = event.target.result;
-                    imgPreview.classList.remove("d-none");
+    if (alternativeContainer && addAlternativeButton) {
+        addAlternativeButton.addEventListener("click", function () {
+            const row = document.createElement("div");
+            row.className = "alternative-title-row";
 
-                    if (noImgPlaceholder) {
-                        noImgPlaceholder.classList.add("d-none");
-                    }
-                };
+            const input = document.createElement("input");
+            input.type = "text";
+            input.name = "alternative_title";
+            input.className = "form-control break-long-text";
+            input.placeholder = "Enter another alternative title...";
 
-                reader.readAsDataURL(file);
-            });
-        }
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "btn square-btn remove-alternative-title";
+            removeButton.title = "Remove alternative title";
+            removeButton.setAttribute("aria-label", "Remove alternative title");
+            removeButton.innerHTML = '<i class="bi bi-trash"></i>';
 
-        /* =====================================
-        ALTERNATIVE TITLES
-        ===================================== */
+            row.appendChild(input);
+            row.appendChild(removeButton);
+            alternativeContainer.appendChild(row);
+            input.focus();
+        });
 
-        const alternativeContainer = document.getElementById(
-            "alternative-title-container"
-        );
+        alternativeContainer.addEventListener("click", function (event) {
+            const removeButton = event.target.closest(".remove-alternative-title");
+            if (!removeButton) return;
 
-        const addAlternativeButton = document.getElementById(
-            "add-alternative-title"
-        );
+            const row = removeButton.closest(".alternative-title-row");
+            if (row) row.remove();
 
-        if (alternativeContainer && addAlternativeButton) {
-
-            // Tambah kolom alternative title.
-            addAlternativeButton.addEventListener("click", function () {
-
+            if (alternativeContainer.querySelectorAll(".alternative-title-row").length === 0) {
                 const row = document.createElement("div");
                 row.className = "alternative-title-row";
 
@@ -1256,221 +1040,113 @@
                 input.type = "text";
                 input.name = "alternative_title";
                 input.className = "form-control break-long-text";
-                input.placeholder = "Enter another alternative title...";
-
-                const removeButton = document.createElement("button");
-                removeButton.type = "button";
-                removeButton.className =
-                    "btn square-btn remove-alternative-title";
-                removeButton.title = "Remove alternative title";
-                removeButton.setAttribute(
-                    "aria-label",
-                    "Remove alternative title"
-                );
-
-                const icon = document.createElement("i");
-                icon.className = "bi bi-trash";
-
-                removeButton.appendChild(icon);
+                input.placeholder = "Enter alternative title...";
 
                 row.appendChild(input);
-                row.appendChild(removeButton);
-
                 alternativeContainer.appendChild(row);
-
-                input.focus();
-            });
-
-            // Hapus kolom alternative title.
-            alternativeContainer.addEventListener("click", function (event) {
-
-                const removeButton = event.target.closest(
-                    ".remove-alternative-title"
-                );
-
-                if (!removeButton) return;
-
-                const row = removeButton.closest(".alternative-title-row");
-
-                if (row) {
-                    row.remove();
-                }
-
-                // Pastikan minimal satu kolom tetap tersedia.
-                if (
-                    alternativeContainer.querySelectorAll(
-                        ".alternative-title-row"
-                    ).length === 0
-                ) {
-                    const row = document.createElement("div");
-                    row.className = "alternative-title-row";
-
-                    const input = document.createElement("input");
-                    input.type = "text";
-                    input.name = "alternative_title";
-                    input.className = "form-control break-long-text";
-                    input.placeholder = "Enter alternative title...";
-
-                    row.appendChild(input);
-                    alternativeContainer.appendChild(row);
-                }
-            });
-        }
-
-        /* =====================================
-           RATING CONTROL
-        ===================================== */
-
-        const hiddenInput = document.getElementById("rating");
-        const displayBox = document.getElementById("rating-display");
-        const arrowButtons = document.querySelectorAll(".type-arrow-btn");
-        const btnRatingMinus = document.getElementById("btn-rating-minus");
-        const btnRatingPlus = document.getElementById("btn-rating-plus");
-
-        if (
-            hiddenInput &&
-            displayBox &&
-            btnRatingMinus &&
-            btnRatingPlus
-        ) {
-            const initialValue = hiddenInput.value || "-";
-
-            let currentArrow = initialValue.includes("↑")
-                ? "↑"
-                : initialValue.includes("↓")
-                    ? "↓"
-                    : initialValue.includes("→")
-                        ? "→"
-                        : "-";
-
-            let count = currentArrow !== "-"
-                ? Array.from(initialValue).filter(
-                    character => character === currentArrow
-                ).length
-                : 0;
-
-            function updateRating() {
-                const displayValue = currentArrow === "-"
-                    ? "-"
-                    : currentArrow.repeat(count);
-
-                displayBox.textContent = displayValue;
-                hiddenInput.value = displayValue;
-
-                arrowButtons.forEach(function (button) {
-                    const selected =
-                        button.getAttribute("data-arrow") === currentArrow;
-
-                    button.classList.toggle("is-selected", selected);
-                    button.setAttribute("aria-pressed", String(selected));
-                });
             }
+        });
+    }
+
+    const hiddenInput = document.getElementById("rating");
+    const displayBox = document.getElementById("rating-display");
+    const arrowButtons = document.querySelectorAll(".type-arrow-btn");
+    const btnRatingMinus = document.getElementById("btn-rating-minus");
+    const btnRatingPlus = document.getElementById("btn-rating-plus");
+
+    if (hiddenInput && displayBox && btnRatingMinus && btnRatingPlus) {
+        const initialValue = hiddenInput.value || "-";
+        let currentArrow = initialValue.includes("↑")
+            ? "↑"
+            : initialValue.includes("↓")
+                ? "↓"
+                : initialValue.includes("→")
+                    ? "→"
+                    : "-";
+
+        let count = currentArrow !== "-"
+            ? Array.from(initialValue).filter(character => character === currentArrow).length
+            : 0;
+
+        function updateRating() {
+            const displayValue = currentArrow === "-" ? "-" : currentArrow.repeat(count);
+            displayBox.textContent = displayValue;
+            hiddenInput.value = displayValue;
 
             arrowButtons.forEach(function (button) {
-                button.addEventListener("click", function () {
-                    currentArrow = button.getAttribute("data-arrow");
-
-                    if (currentArrow === "→") {
-                        count = 1;
-                    } else {
-                        count = count || 1;
-                    }
-
-                    updateRating();
-                });
+                const selected = button.getAttribute("data-arrow") === currentArrow;
+                button.classList.toggle("is-selected", selected);
+                button.setAttribute("aria-pressed", String(selected));
             });
+        }
 
-            btnRatingPlus.addEventListener("click", function () {
-                if (currentArrow === "→") return;
-
-                if (currentArrow === "-") {
-                    currentArrow = "↑";
-                    count = 1;
-                } else if (count < 5) {
-                    count++;
-                }
-
+        arrowButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                currentArrow = button.getAttribute("data-arrow");
+                count = currentArrow === "→" ? 1 : (count || 1);
                 updateRating();
-            });
-
-            btnRatingMinus.addEventListener("click", function () {
-                if (count > 1) {
-                    count--;
-                } else {
-                    currentArrow = "-";
-                    count = 0;
-                }
-
-                updateRating();
-            });
-
-            updateRating();
-        }
-
-        /* =====================================
-           CHAPTER COUNTER
-        ===================================== */
-
-        const chapterInput = document.getElementById("chapters");
-        const btnChapterMinus = document.getElementById("btn-chapter-minus");
-        const btnChapterPlus = document.getElementById("btn-chapter-plus");
-
-        if (chapterInput && btnChapterMinus && btnChapterPlus) {
-
-            btnChapterMinus.addEventListener("click", function () {
-                const currentValue = parseInt(chapterInput.value, 10) || 0;
-
-                chapterInput.value = Math.max(0, currentValue - 1);
-                chapterInput.dispatchEvent(new Event("change", {
-                    bubbles: true
-                }));
-            });
-
-            btnChapterPlus.addEventListener("click", function () {
-                const currentValue = parseInt(chapterInput.value, 10) || 0;
-
-                chapterInput.value = currentValue + 1;
-                chapterInput.dispatchEvent(new Event("change", {
-                    bubbles: true
-                }));
-            });
-        }
-
-        /* =====================================
-        TAG SELECTION
-        ===================================== */
-
-        const tagCheckboxes = Array.from(
-            document.querySelectorAll(
-                '.edit-reading-epic-wrapper input[name="tags"]'
-            )
-        );
-
-        const selectedTagsCount = document.getElementById(
-            "selected-tags-count"
-        );
-
-        function updateSelectedTagsCount() {
-            if (!selectedTagsCount) return;
-
-            const selectedCount = tagCheckboxes.filter(
-                checkbox => checkbox.checked
-            ).length;
-
-            selectedTagsCount.textContent = "Selected: " + selectedCount;
-        }
-
-        // Dengarkan perubahan setiap checkbox.
-        tagCheckboxes.forEach(function (checkbox) {
-            checkbox.addEventListener("change", function () {
-                updateSelectedTagsCount();
             });
         });
 
-        // Hitung kondisi awal ketika halaman dibuka.
-        updateSelectedTagsCount();
+        btnRatingPlus.addEventListener("click", function () {
+            if (currentArrow === "→") return;
+            if (currentArrow === "-") {
+                currentArrow = "↑";
+                count = 1;
+            } else if (count < 5) {
+                count++;
+            }
+            updateRating();
+        });
 
+        btnRatingMinus.addEventListener("click", function () {
+            if (count > 1) {
+                count--;
+            } else {
+                currentArrow = "-";
+                count = 0;
+            }
+            updateRating();
+        });
+
+        updateRating();
+    }
+
+    const chapterInput = document.getElementById("chapters");
+    const btnChapterMinus = document.getElementById("btn-chapter-minus");
+    const btnChapterPlus = document.getElementById("btn-chapter-plus");
+
+    if (chapterInput && btnChapterMinus && btnChapterPlus) {
+        btnChapterMinus.addEventListener("click", function () {
+            const currentValue = parseInt(chapterInput.value, 10) || 0;
+            chapterInput.value = Math.max(0, currentValue - 1);
+            chapterInput.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+
+        btnChapterPlus.addEventListener("click", function () {
+            const currentValue = parseInt(chapterInput.value, 10) || 0;
+            chapterInput.value = currentValue + 1;
+            chapterInput.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    }
+
+    const tagCheckboxes = Array.from(
+        document.querySelectorAll('.edit-reading-epic-wrapper input[name="tags"]')
+    );
+    const selectedTagsCount = document.getElementById("selected-tags-count");
+
+    function updateSelectedTagsCount() {
+        if (!selectedTagsCount) return;
+        const selectedCount = tagCheckboxes.filter(checkbox => checkbox.checked && checkbox.value !== "1").length;
+        selectedTagsCount.textContent = "Selected: " + selectedCount;
+    }
+
+    tagCheckboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", updateSelectedTagsCount);
     });
+
+    updateSelectedTagsCount();
+});
 </script>
 
 {% endblock %}
