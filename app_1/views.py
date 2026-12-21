@@ -1058,39 +1058,54 @@ from django.core.serializers.json import DjangoJSONEncoder
 
 
 def estimate_zip_size(user):
-    """
-    Estimasi ukuran backup tanpa membuat ZIP setiap kali halaman dibuka.
-    Baca ukuran file langsung dari MEDIA_ROOT biar tidak memicu storage/path hang.
-    """
     items = list(
-        ReadingItem.objects.filter(user=user).select_related("status", "Type")
+        ReadingItem.objects.filter(user=user)
+        .select_related("status", "Type")
+        .order_by("title")
     )
 
-    payloads = [_item_to_backup_dict(item) for item in items]
-    json_bytes = len(
-        json.dumps(
-            payloads,
-            ensure_ascii=False,
-            cls=DjangoJSONEncoder,
-        ).encode("utf-8")
-    )
-
-    image_bytes = 0
     media_root = getattr(settings, "MEDIA_ROOT", "")
-    if media_root:
-        for item in items:
-            name = getattr(item.image, "name", None)
-            if not name:
-                continue
-            full_path = os.path.join(media_root, name)
-            try:
-                if os.path.isfile(full_path):
-                    image_bytes += os.path.getsize(full_path)
-            except OSError:
-                continue
+    total_bytes = 0
+    manifest_items = []
+    skipped_images = []
 
-    estimated_bytes = int(json_bytes * 0.5) + image_bytes
-    return f"{estimated_bytes / (1024 * 1024):.2f} MB"
+    for index, item in enumerate(items, start=1):
+        image_archive_path = None
+        image_bytes, resolved_name = _read_image_bytes(item, media_root)
+
+        if image_bytes is not None:
+            safe_name = resolved_name or f"reading_{item.pk}.webp"
+            image_archive_path = f"images/item_{index}_{safe_name}"
+            total_bytes += len(image_bytes)
+        elif item.image:
+            skipped_images.append({
+                "id": item.pk,
+                "title": item.title,
+                "name": item.image.name,
+            })
+
+        manifest_items.append(
+            _item_to_backup_dict(item, image_archive_path=image_archive_path)
+        )
+
+    manifest = {
+        "format": "reading-list-backup",
+        "version": BACKUP_FORMAT_VERSION,
+        "created_at": timezone.now().isoformat(),
+        "items": manifest_items,
+        "skipped_images": skipped_images,
+        "remote_images_skipped": len(skipped_images),
+    }
+
+    json_bytes = json.dumps(
+        manifest,
+        ensure_ascii=False,
+        indent=2,
+        cls=DjangoJSONEncoder,
+    ).encode("utf-8")
+    total_bytes += len(json_bytes)
+
+    return f"{total_bytes / (1024 * 1024):.2f} MB"
 
 from django.core.cache import cache
 
