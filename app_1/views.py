@@ -900,14 +900,14 @@ import urllib.request
 
 
 def _fallback_cloudinary_url(image_name):
+    clean_name = (image_name or "").lstrip("/\\")
+    if not clean_name:
+        return None
     cloud_name = (
         os.environ.get("CLOUDINARY_CLOUD_NAME")
         or getattr(settings, "CLOUDINARY_CLOUD_NAME", "")
         or "q1pfuljk"
     ).strip()
-    if not cloud_name or not image_name:
-        return None
-    clean_name = image_name.lstrip("/")
     return f"https://res.cloudinary.com/{cloud_name}/image/upload/{clean_name}"
 
 
@@ -930,7 +930,7 @@ def _read_image_bytes(item, media_root):
     try:
         with item.image.open("rb") as remote_file:
             return remote_file.read(), base_name
-    except Exception as exc_storage:
+    except Exception:
         url = None
         try:
             url = item.image.url
@@ -939,17 +939,16 @@ def _read_image_bytes(item, media_root):
 
         if url:
             try:
-                with urllib.request.urlopen(url, timeout=15) as resp:
+                req = urllib.request.Request(
+                    url,
+                    headers={"User-Agent": "Mozilla/5.0"},
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
                     if resp.status == 200:
                         ext = os.path.splitext(base_name)[1] or ".webp"
                         return resp.read(), f"reading_{item.pk}{ext}"
             except Exception as exc_url:
-                print(
-                    f"[export_full] gagal ambil gambar item={item.pk} "
-                    f"(storage={exc_storage}, url={exc_url})"
-                )
-        else:
-            print(f"[export_full] gagal buka storage item={item.pk}: {exc_storage}")
+                print(f"[export_full] gagal ambil item={item.pk} url={url}: {exc_url}")
 
     return None, None
 
@@ -1015,7 +1014,7 @@ def generate_zip_logic(user, zip_path):
             ),
             compress_type=zipfile.ZIP_DEFLATED,
         )
-        
+
 @login_required
 def export_full(request):
     temp_dir = tempfile.mkdtemp(prefix="reading_backup_")
