@@ -28,6 +28,8 @@ urlpatterns = [
     path('history/download/<int:history_id>/', views.download_history, name='download_history'),
     path('history/delete/', views.delete_history, name='delete_history'),
 
+    path("reading/export-sizes/", views.reading_export_sizes, name="reading_export_sizes"),
+
     path('manage/', views.manage_view, name='manage'),  
     path('sync-item-detail/<int:user_id>/', views.sync_item_detail, name='sync_item_detail'),
 

@@ -9,11 +9,18 @@ from django.utils.text import slugify
 
 from .image_utils import to_webp_content
 
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
+
 
 def _ext_or_default(filename, default=".webp"):
     ext = os.path.splitext(filename or "")[1].lower()
     return ext if ext else default
 
+backup_storage = FileSystemStorage(
+    location=os.path.join(settings.MEDIA_ROOT, "import_backups"),
+    base_url=f"{settings.MEDIA_URL.rstrip('/')}/import_backups/",
+)
 
 def avatar_upload_to(instance, filename):
     username = slugify(getattr(instance.user, "username", "") or f"user_{instance.user_id}")
@@ -39,7 +46,7 @@ def backup_upload_to(instance, filename):
     username = slugify(getattr(instance.user, "username", "") or f"user_{instance.user_id}")
     date_str = timezone.localdate().strftime("%Y%m%d")
     ext = _ext_or_default(filename, ".zip")
-    return f"import_backups/backup_{username}_{date_str}{ext}"
+    return f"backup_{username}_{date_str}{ext}"
 
 
 def _apply_webp_if_needed(instance, field_name, size, quality):
@@ -137,7 +144,7 @@ class Status(models.Model):
 class ImportHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, db_index=True)
     filename = models.CharField(max_length=255)
-    file = models.FileField(upload_to=backup_upload_to, null=True, blank=True)
+    file = models.FileField(storage=backup_storage,upload_to=backup_upload_to,null=True,blank=True,)
     imported_at = models.DateTimeField(auto_now_add=True)
     total_items = models.IntegerField()
     status = models.CharField(max_length=50, default="Success")

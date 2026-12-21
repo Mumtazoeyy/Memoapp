@@ -1,20 +1,23 @@
+﻿import os
 from pathlib import Path
 from django.contrib.messages import constants as messages
 
-# Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# --- EDIT BAGIAN INI ---
-# 1. Pastikan SECRET_KEY aman (jangan pernah share di GitHub publik jika memungkinkan)
+# Baca file .env di D:\Memo\.env kalau ada
+env_path = BASE_DIR / ".env"
+if env_path.exists():
+    for line in env_path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
 SECRET_KEY = 'django-insecure-(bb@92zfquvn7j*510%cqnsj5nsx4=cmb3+waz%zbq+fsfpp&b'
-
-# 2. Ubah DEBUG menjadi False untuk produksi
 DEBUG = True
-ALLOWED_HOSTS = ['*']  # Ini lebih mudah untuk development
-##ALLOWED_HOSTS = ['MintChocolatte.pythonanywhere.com', '127.0.0.1']
-# -----------------------
+ALLOWED_HOSTS = ['*']
 
-# Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -25,6 +28,8 @@ INSTALLED_APPS = [
     'app_1',
     'django.contrib.sites',
     'django.contrib.sitemaps',
+    'cloudinary_storage',
+    'cloudinary',
 ]
 
 SITE_ID = 1
@@ -58,7 +63,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'mysite.wsgi.application'
 
-# Database
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -66,33 +70,24 @@ DATABASES = {
     }
 }
 
-# Password validation
 AUTH_PASSWORD_VALIDATORS = []
-
-# Internationalization
 LANGUAGE_CODE = 'id-ID'
 TIME_ZONE = 'Asia/Jakarta'
 USE_I18N = True
 USE_TZ = True
 
-# Static & Media files
 STATIC_URL = 'static/'
-# --- TAMBAHKAN INI ---
 STATIC_ROOT = BASE_DIR / 'static'
-# ---------------------
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Configuration settings
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 5000
 
-# Authentication Redirects
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'reading_list'
 LOGOUT_REDIRECT_URL = 'login'
 
-# Bootstrap-friendly message tags
 MESSAGE_TAGS = {
     messages.SUCCESS: 'success',
     messages.ERROR: 'danger',
@@ -100,7 +95,6 @@ MESSAGE_TAGS = {
     messages.INFO: 'info',
 }
 
-# Email Configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
@@ -108,3 +102,18 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'mintcc002@gmail.com'
 EMAIL_HOST_PASSWORD = 'jlke msqh irfx pqur'
 DEFAULT_FROM_EMAIL = 'kagataudah <mintcc002@gmail.com>'
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME", ""),
+    "API_KEY": os.environ.get("CLOUDINARY_API_KEY", ""),
+    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET", ""),
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}

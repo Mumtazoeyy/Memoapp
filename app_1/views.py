@@ -12,6 +12,7 @@ from django import forms
 import datetime, os
 from django.conf import settings
 from .forms import RegisterForm
+from django.db.models.functions import Lower
 
 from .models import ReadingItem, Type, Status
 
@@ -441,7 +442,6 @@ def _create_item_from_payload(user, payload, archive=None, zip_file=None):
 
 MAX_IMPORT_HISTORY_PER_USER = 5
 
-
 def _prune_old_import_histories(user, keep=MAX_IMPORT_HISTORY_PER_USER):
     histories = list(
         ImportHistory.objects.filter(user=user).order_by("-imported_at", "-id")
@@ -619,7 +619,6 @@ def import_data(request):
         )
 
     return redirect("reading_list")
-
 
 # =========================================================
 # IMPORT ZIP
@@ -822,85 +821,54 @@ def import_full(request):
 
 def get_export_txt_content(user):
     """
-    Membuat TXT yang tetap menampilkan ringkasan manusiawi,
-    lalu menyertakan JSON lengkap untuk proses restore.
+    Membuat TXT ringkas dengan laporan di paling atas (bahasa Inggris)
+    dan daftar item berformat:
+    » Title | Ch. X | Rating | Type
     """
-    items = ReadingItem.objects.filter(user=user).select_related(
-        "status", "Type"
-    ).order_by("title")
-
-    lines = []
-    last_char = None
-
-    total_titles = items.count()
-    total_chapters = (
-        items.aggregate(total=Sum("chapters"))["total"] or 0
+    items = list(
+        ReadingItem.objects.filter(user=user)
+        .select_related("Type")
+        .order_by(Lower("title"), "title")
     )
 
+    total_titles = len(items)
+    total_chapters = sum((item.chapters or 0) for item in items)
+
+    lines = [
+        "=" * 30,
+        f"Report as of: {datetime.date.today():%d %B %Y}",
+        f"Total Recorded Titles: {total_titles}",
+        f"Total Chapters: {total_chapters}",
+        "=" * 30,
+    ]
+
+    last_char = None
+
     for item in items:
-        current_char = item.title[0].upper() if item.title else "#"
+        title = (item.title or "").strip()
+        current_char = title[0].upper() if title else "#"
 
         if current_char != last_char:
             lines.append(f"\n{current_char} | ••••")
             last_char = current_char
 
-        parts = [item.title] if item.title else []
+        parts = []
+        if title:
+            parts.append(title)
 
         if item.chapters and item.chapters > 0:
             parts.append(f"Ch. {item.chapters}")
 
-        if item.season and item.season != "-":
-            parts.append(item.season)
+        rating = (getattr(item, "rating", "") or "").strip()
+        if rating and rating != "-":
+            parts.append(rating)
 
-        if item.status and item.status.id != 1:
-            parts.append(item.status.name)
+        type_name = item.Type.name.strip() if (item.Type and item.Type.name) else ""
+        if type_name and type_name != "-":
+            parts.append(type_name)
 
-        if item.rating and item.rating != "-":
-            parts.append(item.rating)
-
-        if item.Type and item.Type.id != 1:
-            parts.append(item.Type.name)
-
-        if item.notes and item.notes != "-":
-            parts.append(item.notes)
-
-        if getattr(item, "alternative_title", ""):
-            parts.append(
-                f"Alternative Title: {item.alternative_title}"
-            )
-
-        if getattr(item, "synopsis", ""):
-            parts.append(f"Synopsis: {item.synopsis}")
-
-        if getattr(item, "tags", ""):
-            parts.append(f"Tags: {item.tags}")
-
-        if getattr(item, "favorit", False):
-            parts.append("Favorite")
-
-        lines.append(" » " + " | ".join(parts))
-
-    lines.extend([
-        "",
-        "=" * 30,
-        f"Laporan Per: {datetime.date.today():%d %B %Y}",
-        f"Total Judul Terdata: {total_titles}",
-        f"Total Seluruh Chapter: {total_chapters}",
-        "=" * 30,
-        "",
-        "# DATA_JSON_BEGIN",
-    ])
-
-    # Data lengkap untuk restore TXT.
-    payloads = [_item_to_backup_dict(item) for item in items]
-
-    lines.append(
-        json.dumps(
-            payloads,
-            ensure_ascii=False,
-            cls=DjangoJSONEncoder,
-        )
-    )
+        if parts:
+            lines.append(" » " + " | ".join(parts))
 
     return "\n".join(lines) + "\n"
 
@@ -925,13 +893,14 @@ def export_data(request):
 
 def generate_zip_logic(user, zip_path):
     """
-    Membuat ZIP versi baru.
-    Seluruh field ReadingItem disimpan dalam backup.json,
-    sedangkan semua file gambar disimpan dalam folder images/.
+    Membuat ZIP backup dari file lokal di MEDIA_ROOT saja agar tidak
+    nyangkut/reset koneksi saat storage remote bermasalah.
     """
-    items = ReadingItem.objects.filter(user=user).select_related(
-        "status", "Type"
-    ).order_by("title")
+    items = list(
+        ReadingItem.objects.filter(user=user)
+        .select_related("status", "Type")
+        .order_by("title")
+    )
 
     manifest = {
         "format": "reading-list-backup",
@@ -940,18 +909,37 @@ def generate_zip_logic(user, zip_path):
         "items": [],
     }
 
+    media_root = getattr(settings, "MEDIA_ROOT", "")
+    remote_skipped = 0
+
     with zipfile.ZipFile(
         zip_path,
         "w",
-        compression=zipfile.ZIP_DEFLATED,
+        compression=zipfile.ZIP_STORED,
     ) as archive:
         for index, item in enumerate(items, start=1):
             image_archive_path = None
+            image_bytes = None
 
             if item.image:
-                image_archive_path = (
-                    f"images/item_{index}_{os.path.basename(item.image.name)}"
+                image_name = (item.image.name or "").lstrip("/\\")
+                base_name = os.path.basename(image_name)
+                local_path = (
+                    os.path.join(media_root, image_name)
+                    if media_root and image_name
+                    else ""
                 )
+
+                if local_path and os.path.isfile(local_path):
+                    try:
+                        with open(local_path, "rb") as f:
+                            image_bytes = f.read()
+                        image_archive_path = f"images/item_{index}_{base_name}"
+                    except OSError:
+                        image_bytes = None
+                        image_archive_path = None
+                else:
+                    remote_skipped += 1
 
             payload = _item_to_backup_dict(
                 item,
@@ -959,22 +947,14 @@ def generate_zip_logic(user, zip_path):
             )
             manifest["items"].append(payload)
 
-            if item.image:
-                try:
-                    item.image.open("rb")
-                    image_bytes = item.image.read()
-                    item.image.close()
+            if image_archive_path and image_bytes is not None:
+                archive.writestr(
+                    image_archive_path,
+                    image_bytes,
+                    compress_type=zipfile.ZIP_STORED,
+                )
 
-                    archive.writestr(image_archive_path, image_bytes)
-
-                except (OSError, ValueError) as exc:
-                    print(
-                        f"Gagal memasukkan gambar item {item.pk}: {exc}"
-                    )
-
-                    # Jika gambar gagal dibaca, jangan menyimpan referensi
-                    # ke file yang tidak ikut dimasukkan ke ZIP.
-                    payload["image"] = ""
+        manifest["remote_images_skipped"] = remote_skipped
 
         archive.writestr(
             BACKUP_JSON_NAME,
@@ -984,6 +964,7 @@ def generate_zip_logic(user, zip_path):
                 indent=2,
                 cls=DjangoJSONEncoder,
             ),
+            compress_type=zipfile.ZIP_DEFLATED,
         )
 
 
@@ -1019,17 +1000,26 @@ def export_full(request):
 # READING LIST PAGE
 # =========================================================
 
+import os
+import json
+from django.core.serializers.json import DjangoJSONEncoder
+
+import json
+import os
+from django.conf import settings
+from django.core.serializers.json import DjangoJSONEncoder
+
+
 def estimate_zip_size(user):
     """
     Estimasi ukuran backup tanpa membuat ZIP setiap kali halaman dibuka.
-    Ukuran akhir ZIP bisa berbeda tergantung kompresi.
+    Baca ukuran file langsung dari MEDIA_ROOT biar tidak memicu storage/path hang.
     """
-    items = ReadingItem.objects.filter(user=user).select_related(
-        "status", "Type"
+    items = list(
+        ReadingItem.objects.filter(user=user).select_related("status", "Type")
     )
 
     payloads = [_item_to_backup_dict(item) for item in items]
-
     json_bytes = len(
         json.dumps(
             payloads,
@@ -1039,115 +1029,100 @@ def estimate_zip_size(user):
     )
 
     image_bytes = 0
-
-    for item in items:
-        if item.image:
+    media_root = getattr(settings, "MEDIA_ROOT", "")
+    if media_root:
+        for item in items:
+            name = getattr(item.image, "name", None)
+            if not name:
+                continue
+            full_path = os.path.join(media_root, name)
             try:
-                image_bytes += item.image.size
-            except (OSError, ValueError):
-                pass
+                if os.path.isfile(full_path):
+                    image_bytes += os.path.getsize(full_path)
+            except OSError:
+                continue
 
-    # JSON umumnya terkompresi cukup baik, gambar biasanya tidak.
     estimated_bytes = int(json_bytes * 0.5) + image_bytes
     return f"{estimated_bytes / (1024 * 1024):.2f} MB"
 
+from django.core.cache import cache
 
 @login_required
 def reading_list(request):
-    # Ambil data ReadingItem milik user
     items = ReadingItem.objects.select_related(
         "Type", "status"
     ).filter(user=request.user)
 
-    # ==========================================
-    # FILTER TYPE / KATEGORI
-    # ==========================================
     type_id = request.GET.get("Type")
-
     if type_id:
         items = items.filter(Type_id=type_id)
 
-    # ==========================================
-    # FILTER STATUS
-    # ==========================================
     status_name = request.GET.get("status")
-
     if status_name:
         items = items.filter(status__name__iexact=status_name)
 
-    # ==========================================
-    # FILTER TAG / GENRE
-    # ==========================================
     tag_ids = [
         tag_id for tag_id in request.GET.getlist("tag")
         if tag_id.isdigit()
     ]
-
     active_tags = [int(tag_id) for tag_id in tag_ids]
-
     if tag_ids:
-        items = items.filter(
-            tags__id__in=tag_ids
-        ).distinct()
+        items = items.filter(tags__id__in=tag_ids).distinct()
 
-    # ==========================================
-    # SORTING
-    # ==========================================
     sort = request.GET.get("sort", "az")
-
     sort_options = [
         ("relevance", "Relevance"),
         ("latest", "Latest"),
         ("az", "A-Z"),
         ("new", "New"),
     ]
-
     if sort == "az":
-        items = items.order_by("title", "id")
-
+        items = items.order_by(Lower("title"), "title", "id")
     elif sort in ["latest", "new"]:
         items = items.order_by("-created_at")
-
     elif sort == "relevance":
-        items = items.order_by("title", "id")
-
+        items = items.order_by(Lower("title"), "title", "id")
     else:
         sort = "az"
-        items = items.order_by("title", "id")
+        items = items.order_by(Lower("title"), "title", "id")
 
-    # ==========================================
-    # EXPORT DATA
-    # ==========================================
-    txt_content = get_export_txt_content(request.user)
-    txt_size = f"{len(txt_content.encode('utf-8')) / 1024:.1f} KB"
-
-    # ==========================================
-    # CONTEXT
-    # ==========================================
     context = {
         "reading_items": items,
-
         "categories": Type.objects.exclude(id=1),
         "statuses": Status.objects.exclude(id=1),
-
-        # Data untuk filter tag
         "tags": Tag.objects.exclude(id=1),
         "active_tags": active_tags,
-
-        # Data untuk sorting
         "sort_options": sort_options,
-
-        # Nilai filter yang sedang aktif
         "selected_type": type_id,
         "selected_status": status_name,
         "selected_sort": sort,
-
-        # Export
-        "txt_size": txt_size,
-        "zip_size": estimate_zip_size(request.user),
     }
 
     return render(request, "reading_list.html", context)
+
+from django.http import JsonResponse
+
+@login_required
+def reading_export_sizes(request):
+    cache_key = f"reading_export_sizes:{request.user.id}"
+    sizes = cache.get(cache_key)
+    if sizes is not None:
+        return JsonResponse(sizes)
+
+    try:
+        txt_content = get_export_txt_content(request.user)
+        txt_size = f"{len(txt_content.encode('utf-8')) / 1024:.1f} KB"
+    except Exception:
+        txt_size = "Cek saat download"
+
+    try:
+        zip_size = estimate_zip_size(request.user)
+    except Exception:
+        zip_size = "Cek saat download"
+
+    sizes = {"txt_size": txt_size, "zip_size": zip_size}
+    cache.set(cache_key, sizes, timeout=300)
+    return JsonResponse(sizes)
 
 @login_required
 def reading_add(request):
@@ -1181,7 +1156,7 @@ def reading_add(request):
 
         new_item = ReadingItem.objects.create(
             user=request.user,
-            title=request.POST.get('title'),
+            title=(request.POST.get('title') or '').strip(),
             alternative_title=alternative_title_text,
             chapters=chapters_val,
             season=request.POST.get('season', '-'),
@@ -1201,6 +1176,7 @@ def reading_add(request):
         else:
             new_item.tags.set([1])
 
+        cache.delete(f"reading_export_sizes:{request.user.id}")
         messages.success(request, 'Data berhasil ditambahkan!')
         return redirect('reading_list')
 
@@ -1219,7 +1195,7 @@ def reading_edit(request, pk):
     next_url = request.POST.get('next') or request.GET.get('next')
 
     if request.method == 'POST':
-        item.title = request.POST.get('title')
+        item.title = (request.POST.get('title') or '').strip()
 
         # --- VALIDASI & AMANKAN FIELD CHAPTERS ---
         raw_chapters = request.POST.get('chapters', '0')
@@ -1266,6 +1242,7 @@ def reading_edit(request, pk):
             # Jika user tidak mencentang apa pun, otomatis set ke Tag ID 1 (No Tag)
             item.tags.set([1])
 
+        cache.delete(f"reading_export_sizes:{request.user.id}")
         messages.success(request, 'Perubahan berhasil disimpan!')
         return redirect('reading_item_detail', item_id=item.id)
 
@@ -1292,6 +1269,7 @@ def reading_delete(request, pk):
     item = get_object_or_404(ReadingItem, pk=pk)
     item_title = item.title  # Simpan judul sebelum dihapus
     item.delete()
+    cache.delete(f"reading_export_sizes:{request.user.id}")
     messages.warning(request, f'Item "{item_title}" berhasil dihapus.')
     return redirect('reading_list')
 
@@ -1376,6 +1354,7 @@ def reading_edit_bulk(request):
 
                 item.save()
 
+        cache.delete(f"reading_export_sizes:{request.user.id}")
         messages.success(request, f"Berhasil mengupdate {items.count()} item!")
         return redirect('reading_list')
 

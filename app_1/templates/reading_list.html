@@ -661,11 +661,11 @@
             </div>
             <div id="selection-area" class="modal-body">
                 <p class="small text-muted mb-3">Select the file format you want to export.</p>
-                <button type="button" class="export-option" onclick="showDetails('TXT','{% url 'export_data' %}','{{ txt_size|escapejs }}')">
+                <button type="button" class="export-option" onclick="openExportDetails('TXT','{% url 'export_data' %}')">
                     <span><span class="export-option-title">Export Data</span><span class="export-option-description">.TXT · Reading list information</span></span>
                     <span>View details →</span>
                 </button>
-                <button type="button" class="export-option" onclick="showDetails('ZIP','{% url 'export_full' %}','{{ zip_size|escapejs }}')">
+                <button type="button" class="export-option" onclick="openExportDetails('ZIP','{% url 'export_full' %}')">
                     <span><span class="export-option-title">Full Backup</span><span class="export-option-description">.ZIP · Database and media files</span></span>
                     <span>View details →</span>
                 </button>
@@ -721,6 +721,34 @@ function goBack() {
     document.getElementById('selection-area')?.classList.remove('is-hidden');
 }
 document.getElementById('exportModal')?.addEventListener('hidden.bs.modal', goBack);
+
+let exportSizes = { txt_size: 'Menghitung...', zip_size: 'Menghitung...' };
+let currentExport = null;
+
+function openExportDetails(type, url) {
+    currentExport = { type, url };
+    const size = type === 'TXT' ? exportSizes.txt_size : exportSizes.zip_size;
+    showDetails(type, url, size);
+}
+
+document.getElementById('exportModal')?.addEventListener('show.bs.modal', async () => {
+    goBack();
+    currentExport = null;
+    exportSizes = { txt_size: 'Menghitung...', zip_size: 'Menghitung...' };
+    try {
+        const res = await fetch("{% url 'reading_export_sizes' %}", {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!res.ok) return;
+        exportSizes = await res.json();
+        if (currentExport) {
+            const size = currentExport.type === 'TXT' ? exportSizes.txt_size : exportSizes.zip_size;
+            document.getElementById('file-size').textContent = size || '-';
+        }
+    } catch (e) {
+        exportSizes = { txt_size: '-', zip_size: '-' };
+    }
+});
 
 document.addEventListener('DOMContentLoaded', () => {
     const btnDelete = document.getElementById('btn-delete-bulk'), btnEdit = document.getElementById('btn-edit-bulk'), selectAll = document.getElementById('select-all');
