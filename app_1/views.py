@@ -899,6 +899,18 @@ def export_data(request):
 import urllib.request
 
 
+def _fallback_cloudinary_url(image_name):
+    cloud_name = (
+        os.environ.get("CLOUDINARY_CLOUD_NAME")
+        or getattr(settings, "CLOUDINARY_CLOUD_NAME", "")
+        or "q1pfuljk"
+    ).strip()
+    if not cloud_name or not image_name:
+        return None
+    clean_name = image_name.lstrip("/")
+    return f"https://res.cloudinary.com/{cloud_name}/image/upload/{clean_name}"
+
+
 def _read_image_bytes(item, media_root):
     if not item.image:
         return None, None
@@ -906,7 +918,6 @@ def _read_image_bytes(item, media_root):
     image_name = (item.image.name or "").lstrip("/\\")
     base_name = os.path.basename(image_name) or f"reading_{item.pk}.webp"
 
-    # 1. Coba baca file lokal jika ada (untuk dev / cache lokal)
     if media_root and image_name:
         local_path = os.path.join(media_root, image_name)
         if os.path.isfile(local_path):
@@ -916,13 +927,16 @@ def _read_image_bytes(item, media_root):
             except OSError:
                 pass
 
-    # 2. Coba baca lewat storage aktif (Cloudinary)
     try:
         with item.image.open("rb") as remote_file:
             return remote_file.read(), base_name
     except Exception as exc_storage:
-        # 3. Fallback ke URL publik jika storage.open() gagal
-        url = getattr(item.image, "url", None)
+        url = None
+        try:
+            url = item.image.url
+        except Exception:
+            url = _fallback_cloudinary_url(image_name)
+
         if url:
             try:
                 with urllib.request.urlopen(url, timeout=15) as resp:
@@ -941,10 +955,6 @@ def _read_image_bytes(item, media_root):
 
 
 def generate_zip_logic(user, zip_path):
-    """
-    Membuat ZIP backup beserta gambar dari lokal, storage (Cloudinary),
-    atau fallback URL publik jika storage.open() gagal.
-    """
     items = list(
         ReadingItem.objects.filter(user=user)
         .select_related("status", "Type")
@@ -1005,7 +1015,7 @@ def generate_zip_logic(user, zip_path):
             ),
             compress_type=zipfile.ZIP_DEFLATED,
         )
-
+        
 @login_required
 def export_full(request):
     temp_dir = tempfile.mkdtemp(prefix="reading_backup_")
