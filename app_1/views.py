@@ -15,6 +15,7 @@ from .forms import RegisterForm
 from django.db.models.functions import Lower
 
 from .models import ReadingItem, Type, Status
+from .image_utils import to_webp_content
 
 def login_view(request):
     if request.method == 'POST':
@@ -428,11 +429,15 @@ def _create_item_from_payload(user, payload, archive=None, zip_file=None):
 
             image_bytes = archive.read(safe_path)
             original_name = os.path.basename(safe_path)
-            filename = f"restored_{item.pk}_{original_name}"
+            temp_file = ContentFile(image_bytes, name=original_name)
 
+            converted = to_webp_content(temp_file, max_size=(600, 900), quality=78)
+            upload_bytes = converted[1] if converted else ContentFile(image_bytes)
+
+            item._skip_webp_convert = True
             item.image.save(
-                filename,
-                ContentFile(image_bytes),
+                f"reading_{item.pk}.webp",
+                upload_bytes,
                 save=True,
             )
         except (KeyError, OSError, ValueError, zipfile.BadZipFile):

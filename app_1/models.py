@@ -38,9 +38,9 @@ def item_cover_upload_to(instance, filename):
 
 
 def reading_cover_upload_to(instance, filename):
-    title_slug = slugify(instance.title or "") or f"reading_{instance.pk or 'new'}"
-    return f"reading_covers/u{instance.user_id}_{title_slug}.webp"
-
+    title_slug = slugify(instance.title or "") or "reading"
+    pk_part = f"_{instance.pk}" if instance.pk else ""
+    return f"reading_covers/u{instance.user_id}_{title_slug}{pk_part}.webp"
 
 def backup_upload_to(instance, filename):
     username = slugify(getattr(instance.user, "username", "") or f"user_{instance.user_id}")
@@ -50,8 +50,15 @@ def backup_upload_to(instance, filename):
 
 
 def _apply_webp_if_needed(instance, field_name, size, quality):
+    if getattr(instance, "_skip_webp_convert", False):
+        return
+
     field = getattr(instance, field_name, None)
     if not field:
+        return
+
+    current_name = (field.name or "").strip()
+    if current_name.lower().endswith(".webp"):
         return
 
     should_convert = False
@@ -64,7 +71,7 @@ def _apply_webp_if_needed(instance, field_name, size, quality):
             .values_list(field_name, flat=True)
             .first()
         )
-        if old_name != field.name or not (field.name or "").lower().endswith(".webp"):
+        if old_name != current_name:
             should_convert = True
 
     if should_convert:
