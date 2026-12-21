@@ -963,4 +963,275 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<div id="importProgressModal" class="import-modal-backdrop" hidden aria-live="polite">
+  <div class="import-modal-card" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="import-modal-head">
+      <div>
+        <span class="import-eyebrow">Reading List / Import</span>
+        <h3 id="importModalTitle">Mengimpor ZIP...</h3>
+      </div>
+      <div class="import-head-actions">
+        <span id="importElapsedText" class="import-elapsed">00:00</span>
+        <button type="button" id="importStopBtn" class="import-stop-btn">Stop</button>
+      </div>
+    </div>
+
+    <p id="importStageText" class="import-stage">Menyiapkan file backup...</p>
+
+    <div class="import-bar-track">
+      <div id="importBarFill" class="import-bar-fill" style="width: 8%;"></div>
+    </div>
+
+    <div class="import-meta-row">
+      <span id="importPercentText">8%</span>
+      <span id="importFileName" class="import-filename">-</span>
+    </div>
+
+    <ul class="import-steps">
+      <li data-step="0" class="is-active">1. Membaca isi ZIP &amp; manifest</li>
+      <li data-step="1">2. Konversi cover ke WebP</li>
+      <li data-step="2">3. Menyimpan item &amp; upload cover</li>
+      <li data-step="3">4. Finalisasi &amp; riwayat impor</li>
+    </ul>
+
+    <p class="import-note">
+      Jangan tutup tab ini. Jika file sangat besar, pecah ke batch kecil agar tidak timeout.
+    </p>
+  </div>
+</div>
+
+<style>
+.import-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(23, 23, 23, 0.48);
+  backdrop-filter: blur(2px);
+}
+.import-modal-backdrop[hidden] { display: none; }
+.import-modal-card {
+  width: min(440px, 100%);
+  background: #fff;
+  color: #171717;
+  border: 1px solid #dedede;
+  border-radius: 3px;
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(23, 23, 23, 0.16);
+}
+.import-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  color: #858585;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.import-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dedede;
+}
+.import-modal-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.import-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.import-elapsed {
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #444;
+  background: #fafafa;
+  border: 1px solid #dedede;
+  padding: 4px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.import-stop-btn {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid #171717;
+  border-radius: 3px;
+  background: #fff;
+  color: #171717;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.import-stop-btn:hover {
+  background: #171717;
+  color: #fff;
+}
+.import-stage {
+  margin: 12px 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #171717;
+}
+.import-bar-track {
+  width: 100%;
+  height: 6px;
+  background: #fafafa;
+  border: 1px solid #dedede;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.import-bar-fill {
+  height: 100%;
+  background: #171717;
+  transition: width 0.35s ease;
+}
+.import-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 10px;
+  color: #777;
+}
+.import-filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 75%;
+}
+.import-steps {
+  list-style: none;
+  padding: 10px 12px;
+  margin: 12px 0;
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  color: #777;
+  background: #fafafa;
+  border: 1px solid #dedede;
+  border-radius: 3px;
+}
+.import-steps li.is-done {
+  color: #444;
+  text-decoration: line-through;
+  text-decoration-color: #999;
+}
+.import-steps li.is-active {
+  color: #171717;
+  font-weight: 700;
+}
+.import-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #ededed;
+  font-size: 10px;
+  color: #777;
+}
+</style>
+
+<script>
+(() => {
+  const fileInputGlobal =
+    document.querySelector('input[name="import_file"][accept*=".zip"]') ||
+    document.querySelector('input[type="file"][accept*=".zip"]');
+  const form =
+    document.getElementById("importZipForm") ||
+    document.querySelector('form[action*="import_full"], form[action*="import/full"]') ||
+    fileInputGlobal?.closest("form");
+  if (!form) return;
+
+  const modal = document.getElementById("importProgressModal");
+  const barFill = document.getElementById("importBarFill");
+  const pctText = document.getElementById("importPercentText");
+  const stageText = document.getElementById("importStageText");
+  const elapsedText = document.getElementById("importElapsedText");
+  const fileNameText = document.getElementById("importFileName");
+  const stopBtn = document.getElementById("importStopBtn");
+  const stepEls = [...modal.querySelectorAll(".import-steps li")];
+
+  const stages = [
+    { pct: 18, step: 0, text: "Membaca ZIP & memvalidasi backup.json..." },
+    { pct: 45, step: 1, text: "Mengonversi gambar cover ke WebP..." },
+    { pct: 78, step: 2, text: "Menyimpan record & mengunggah cover..." },
+    { pct: 92, step: 3, text: "Menyimpan riwayat impor & menunggu respons server..." },
+  ];
+
+  let stageTimer = null;
+  let elapsedTimer = null;
+
+  const clearTimers = () => {
+    clearInterval(stageTimer);
+    clearInterval(elapsedTimer);
+    stageTimer = null;
+    elapsedTimer = null;
+  };
+
+  form.addEventListener("submit", () => {
+    clearTimers();
+
+    const fileInput =
+      form.querySelector('input[name="import_file"]') ||
+      form.querySelector('input[type="file"]');
+    const file = fileInput?.files?.[0];
+    fileNameText.textContent = file ? file.name : "backup.zip";
+
+    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    modal.hidden = false;
+    const startTime = Date.now();
+    let stageIdx = 0;
+
+    const applyStage = (idx) => {
+      const s = stages[Math.min(idx, stages.length - 1)];
+      barFill.style.width = `${s.pct}%`;
+      pctText.textContent = `${s.pct}%`;
+      stageText.textContent = s.text;
+      stepEls.forEach((el, i) => {
+        el.classList.toggle("is-done", i < s.step);
+        el.classList.toggle("is-active", i === s.step);
+      });
+    };
+
+    applyStage(0);
+
+    stageTimer = setInterval(() => {
+      stageIdx += 1;
+      if (stageIdx < stages.length) {
+        applyStage(stageIdx);
+      } else {
+        clearInterval(stageTimer);
+        stageTimer = null;
+      }
+    }, 3500);
+
+    elapsedTimer = setInterval(() => {
+      const sec = Math.floor((Date.now() - startTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      elapsedText.textContent = `${mm}:${ss}`;
+    }, 1000);
+  });
+
+  if (stopBtn) {
+    stopBtn.addEventListener("click", () => {
+      clearTimers();
+      modal.hidden = true;
+      const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+      if (submitBtn) submitBtn.disabled = false;
+      stageText.textContent = "Preview dihentikan (server mungkin masih memproses).";
+    });
+  }
+})();
+</script>
 {% endblock %}

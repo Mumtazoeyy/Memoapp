@@ -896,10 +896,54 @@ def export_data(request):
 # EXPORT ZIP
 # =========================================================
 
+import urllib.request
+
+
+def _read_image_bytes(item, media_root):
+    if not item.image:
+        return None, None
+
+    image_name = (item.image.name or "").lstrip("/\\")
+    base_name = os.path.basename(image_name) or f"reading_{item.pk}.webp"
+
+    # 1. Coba baca file lokal jika ada (untuk dev / cache lokal)
+    if media_root and image_name:
+        local_path = os.path.join(media_root, image_name)
+        if os.path.isfile(local_path):
+            try:
+                with open(local_path, "rb") as f:
+                    return f.read(), base_name
+            except OSError:
+                pass
+
+    # 2. Coba baca lewat storage aktif (Cloudinary)
+    try:
+        with item.image.open("rb") as remote_file:
+            return remote_file.read(), base_name
+    except Exception as exc_storage:
+        # 3. Fallback ke URL publik jika storage.open() gagal
+        url = getattr(item.image, "url", None)
+        if url:
+            try:
+                with urllib.request.urlopen(url, timeout=15) as resp:
+                    if resp.status == 200:
+                        ext = os.path.splitext(base_name)[1] or ".webp"
+                        return resp.read(), f"reading_{item.pk}{ext}"
+            except Exception as exc_url:
+                print(
+                    f"[export_full] gagal ambil gambar item={item.pk} "
+                    f"(storage={exc_storage}, url={exc_url})"
+                )
+        else:
+            print(f"[export_full] gagal buka storage item={item.pk}: {exc_storage}")
+
+    return None, None
+
+
 def generate_zip_logic(user, zip_path):
     """
-    Membuat ZIP backup dari file lokal di MEDIA_ROOT saja agar tidak
-    nyangkut/reset koneksi saat storage remote bermasalah.
+    Membuat ZIP backup beserta gambar dari lokal, storage (Cloudinary),
+    atau fallback URL publik jika storage.open() gagal.
     """
     items = list(
         ReadingItem.objects.filter(user=user)
@@ -912,6 +956,7 @@ def generate_zip_logic(user, zip_path):
         "version": BACKUP_FORMAT_VERSION,
         "created_at": timezone.now().isoformat(),
         "items": [],
+        "skipped_images": [],
     }
 
     media_root = getattr(settings, "MEDIA_ROOT", "")
@@ -924,40 +969,29 @@ def generate_zip_logic(user, zip_path):
     ) as archive:
         for index, item in enumerate(items, start=1):
             image_archive_path = None
-            image_bytes = None
+            image_bytes, resolved_name = _read_image_bytes(item, media_root)
 
-            if item.image:
-                image_name = (item.image.name or "").lstrip("/\\")
-                base_name = os.path.basename(image_name)
-                local_path = (
-                    os.path.join(media_root, image_name)
-                    if media_root and image_name
-                    else ""
+            if image_bytes is not None:
+                safe_name = resolved_name or f"reading_{item.pk}.webp"
+                image_archive_path = f"images/item_{index}_{safe_name}"
+                archive.writestr(
+                    image_archive_path,
+                    image_bytes,
+                    compress_type=zipfile.ZIP_STORED,
                 )
-
-                if local_path and os.path.isfile(local_path):
-                    try:
-                        with open(local_path, "rb") as f:
-                            image_bytes = f.read()
-                        image_archive_path = f"images/item_{index}_{base_name}"
-                    except OSError:
-                        image_bytes = None
-                        image_archive_path = None
-                else:
-                    remote_skipped += 1
+            elif item.image:
+                remote_skipped += 1
+                manifest["skipped_images"].append({
+                    "id": item.pk,
+                    "title": item.title,
+                    "name": item.image.name,
+                })
 
             payload = _item_to_backup_dict(
                 item,
                 image_archive_path=image_archive_path,
             )
             manifest["items"].append(payload)
-
-            if image_archive_path and image_bytes is not None:
-                archive.writestr(
-                    image_archive_path,
-                    image_bytes,
-                    compress_type=zipfile.ZIP_STORED,
-                )
 
         manifest["remote_images_skipped"] = remote_skipped
 
@@ -971,7 +1005,6 @@ def generate_zip_logic(user, zip_path):
             ),
             compress_type=zipfile.ZIP_DEFLATED,
         )
-
 
 @login_required
 def export_full(request):
