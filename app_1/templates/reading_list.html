@@ -870,4 +870,179 @@ document.addEventListener('DOMContentLoaded', forceCloseReadingFilter);
 window.addEventListener('pageshow', forceCloseReadingFilter);
 </script>
 
+<div id="importProgressModal" class="import-modal-backdrop" hidden aria-live="polite">
+  <div class="import-modal-card" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="import-modal-head">
+      <h3 id="importModalTitle">Mengimpor ZIP...</h3>
+      <span id="importElapsedText" class="import-elapsed">00:00</span>
+    </div>
+
+    <p id="importStageText" class="import-stage">Menyiapkan file backup...</p>
+
+    <div class="import-bar-track">
+      <div id="importBarFill" class="import-bar-fill" style="width: 8%;"></div>
+    </div>
+
+    <div class="import-meta-row">
+      <span id="importPercentText">8%</span>
+      <span id="importFileName" class="import-filename">-</span>
+    </div>
+
+    <ul class="import-steps">
+      <li data-step="0" class="is-active">1. Membaca isi ZIP &amp; manifest</li>
+      <li data-step="1">2. Konversi cover ke WebP</li>
+      <li data-step="2">3. Menyimpan item &amp; upload cover</li>
+      <li data-step="3">4. Finalisasi &amp; riwayat impor</li>
+    </ul>
+
+    <p class="import-note">
+      Jangan tutup tab ini. Jika file sangat besar, pecah ke batch kecil agar tidak timeout.
+    </p>
+  </div>
+</div>
+
+<style>
+.import-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(2px);
+}
+.import-modal-backdrop[hidden] { display: none; }
+.import-modal-card {
+  width: min(460px, 100%);
+  background: #fff;
+  color: #0f172a;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+.import-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.import-modal-head h3 { margin: 0; font-size: 18px; }
+.import-elapsed {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.import-stage { margin: 10px 0 12px; font-size: 14px; color: #334155; }
+.import-bar-track {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.import-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #0ea5e9);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.import-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+.import-filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 75%;
+}
+.import-steps {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 10px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #64748b;
+}
+.import-steps li.is-done { color: #047857; font-weight: 600; }
+.import-steps li.is-active { color: #1d4ed8; font-weight: 700; }
+.import-note { margin: 0; font-size: 12px; color: #64748b; }
+</style>
+
+<script>
+(() => {
+  const form =
+    document.getElementById("importZipForm") ||
+    document.querySelector('form[action*="import_full"], form[action*="import/full"]');
+  if (!form) return;
+
+  const modal = document.getElementById("importProgressModal");
+  const barFill = document.getElementById("importBarFill");
+  const pctText = document.getElementById("importPercentText");
+  const stageText = document.getElementById("importStageText");
+  const elapsedText = document.getElementById("importElapsedText");
+  const fileNameText = document.getElementById("importFileName");
+  const stepEls = [...modal.querySelectorAll(".import-steps li")];
+
+  const stages = [
+    { pct: 18, step: 0, text: "Membaca ZIP & memvalidasi backup.json..." },
+    { pct: 45, step: 1, text: "Mengonversi gambar cover ke WebP..." },
+    { pct: 78, step: 2, text: "Menyimpan record & mengunggah cover..." },
+    { pct: 92, step: 3, text: "Menyimpan riwayat impor & menunggu respons server..." },
+  ];
+
+  form.addEventListener("submit", () => {
+    const fileInput =
+      form.querySelector('input[name="import_file"]') ||
+      form.querySelector('input[type="file"]');
+    const file = fileInput?.files?.[0];
+    fileNameText.textContent = file ? file.name : "backup.zip";
+
+    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    modal.hidden = false;
+    const startTime = Date.now();
+    let stageIdx = 0;
+
+    const applyStage = (idx) => {
+      const s = stages[Math.min(idx, stages.length - 1)];
+      barFill.style.width = `${s.pct}%`;
+      pctText.textContent = `${s.pct}%`;
+      stageText.textContent = s.text;
+      stepEls.forEach((el, i) => {
+        el.classList.toggle("is-done", i < s.step);
+        el.classList.toggle("is-active", i === s.step);
+      });
+    };
+
+    applyStage(0);
+
+    const stageTimer = setInterval(() => {
+      stageIdx += 1;
+      if (stageIdx < stages.length) {
+        applyStage(stageIdx);
+      } else {
+        clearInterval(stageTimer);
+      }
+    }, 3500);
+
+    setInterval(() => {
+      const sec = Math.floor((Date.now() - startTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      elapsedText.textContent = `${mm}:${ss}`;
+    }, 1000);
+  });
+})();
+</script>
 {% endblock %}
