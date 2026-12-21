@@ -1,4 +1,3 @@
-
 {% extends 'base/base.html' %}
 {% load static %}
 
@@ -7,32 +6,17 @@
 {% block content %}
 
 <!-- FILTER OVERLAY -->
-<div
-    class="rl-filter-overlay"
-    id="rlFilterOverlay"
-    onclick="toggleReadingFilter(false)"
-></div>
+<div class="rl-filter-overlay" id="rlFilterOverlay" onclick="toggleReadingFilter(false)"></div>
 
 <!-- FILTER SIDEBAR -->
-<aside
-    class="rl-filter-sidebar"
-    id="rlFilterSidebar"
-    aria-label="Reading list filters"
-    aria-hidden="true"
->
+<aside class="rl-filter-sidebar" id="rlFilterSidebar" aria-label="Reading list filters" aria-hidden="true">
     <div class="rl-filter-sidebar-header">
-        <h4>Filter Reading List</h4>
-
-        <button
-            type="button"
-            class="rl-filter-close"
-            onclick="toggleReadingFilter(false)"
-            aria-label="Close filter"
-        >
-            &times;
-        </button>
+        <div>
+            <span class="rl-eyebrow">Reading List / Refine</span>
+            <h4>Filter Reading List</h4>
+        </div>
+        <button type="button" class="rl-filter-close" onclick="toggleReadingFilter(false)" aria-label="Close filter">&times;</button>
     </div>
-
     <form method="GET" action="{% url 'reading_list' %}">
         {% include 'filter_form.html' %}
     </form>
@@ -42,411 +26,200 @@
 <link rel="stylesheet" href="{% static 'css/style_reading_list.css' %}">
 
 <style>
-/* =====================================================
-   READING LIST — MINIMALIST THEME
-===================================================== */
-
-.reading-list-epic-wrapper {
-    --rl-black: #171717;
-    --rl-muted: #777;
-    --rl-line: #e7e7e7;
-    --rl-soft: #f7f7f7;
-
-    width: 100%;
-    min-width: 0;
-    padding: 16px 20px 30px;
-    color: var(--rl-black);
-    box-sizing: border-box;
-}
-
+.reading-list-epic-wrapper,
 .reading-list-epic-wrapper *,
 .reading-list-epic-wrapper *::before,
 .reading-list-epic-wrapper *::after {
     box-sizing: border-box;
 }
 
-/* =====================================================
-   HEADER
-===================================================== */
+.reading-list-epic-wrapper {
+    --ink: #171717;
+    --muted: #777;
+    --line: #dedede;
+    --soft: #fafafa;
+    --r: 3px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 16px 28px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: clip;
+    animation: rlFadeIn .3s ease both;
+}
 
+@keyframes rlFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.rl-eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    color: #858585;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* Toolbar (flat style like history.html) */
 .rl-header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    width: 100%;
-    margin: 0 0 2px;
-    padding: 4px 0;
-}
-
-.rl-toolbar {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: none;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--line);
 }
 
 .rl-heading h3 {
-    margin: 0 0 5px;
-    color: var(--rl-black);
-    font-size: 1.35rem;
-    font-weight: 750;
-    letter-spacing: -0.6px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.4px;
 }
 
 .rl-heading p {
-    margin: 0;
-    color: var(--rl-muted);
-    font-size: 0.82rem;
-    line-height: 1.5;
+    margin: 3px 0 0;
+    color: #858585;
+    font-size: 10px;
 }
 
-/* =====================================================
-   SEARCH
-===================================================== */
+/* Search (single frame + divider like history.html) */
+.rl-control-left { flex: 0 0 340px; min-width: 0; }
 
-.rl-control-left {
-    display: flex;
-    align-items: center;
-    flex: 0 1 360px;
-    min-width: 0;
-}
-
-.rl-search {
+.reading-list-epic-wrapper .rl-search {
     display: flex;
     align-items: stretch;
+    width: 100%;
+    height: 34px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+    transition: border-color .2s ease;
+}
+
+.reading-list-epic-wrapper .rl-search:focus-within { border-color: #777; }
+
+.reading-list-epic-wrapper .rl-search .search-input {
     flex: 1 1 auto;
-    width: 100%;
-    max-width: 360px;
     min-width: 0;
-    height: 36px;
+    height: 100%;
     margin: 0;
-}
-
-.rl-search .search-input {
-    box-sizing: border-box;
-    flex: 1 1 180px;
-    width: 180px;
-    min-width: 0;
-    height: 36px;
-    min-height: 36px;
-    margin: 0;
-    padding: 0 10px;
-    border: 1px solid #dedede;
-    border-radius: 4px 0 0 4px;
-    background: #fff;
-    color: var(--rl-black);
-    font-family: inherit;
-    font-size: 0.8rem;
-    line-height: normal;
-    box-shadow: none;
+    padding: 6px 10px;
+    background: transparent;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
     outline: none;
+    color: var(--ink);
+    font-size: 11px;
 }
 
-.rl-search .search-input:focus {
-    position: relative;
-    z-index: 1;
-    border-color: #777;
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.04);
-}
-
-.rl-search select.search-input {
-    box-sizing: border-box;
-    flex: 0 0 100px;
-    width: 100px;
-    height: 36px;
-    min-height: 36px;
-    padding: 0 6px;
-    border-left: 0;
-    border-radius: 0;
-    font-size: 0.76rem;
+.reading-list-epic-wrapper .rl-search select.search-input {
+    flex: 0 0 92px;
+    width: 92px;
+    padding: 0 7px;
+    border-left: 1px solid var(--line) !important;
+    font-size: 10.5px;
     cursor: pointer;
 }
 
-.rl-search .search-btn {
-    box-sizing: border-box;
+.reading-list-epic-wrapper .rl-search .search-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 36px;
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    min-height: 36px;
+    flex: 0 0 35px;
+    width: 35px;
+    height: 100%;
     margin: 0;
     padding: 0;
-    border: 1px solid #dedede;
-    border-left: 0;
-    border-radius: 0 4px 4px 0;
     background: #fff;
-    color: var(--rl-black);
-    line-height: 1;
+    border: 0 !important;
+    border-left: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+    color: #444;
+    font-size: 15px;
     cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition: background .2s ease, color .2s ease;
 }
 
-.rl-search .search-btn i {
-    font-size: 14px;
-}
-
-.rl-search .search-btn svg {
-    display: block;
-    width: 14px;
-    height: 14px;
-}
-
-.rl-search .search-btn:hover {
-    background: var(--rl-black);
+.reading-list-epic-wrapper .rl-search .search-btn:hover {
+    background: var(--ink);
     color: #fff;
 }
 
-/* =====================================================
-   ACTION BUTTONS
-===================================================== */
-
-.rl-action-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
-    width: 100%;
-    margin: 0 0 2px;
-    padding: 0;
-    border: none;
-}
-
-.rl-bulk-actions,
-.rl-primary-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
-    min-width: 0;
-    margin: 0;
-}
-
-.rl-bulk-actions:empty {
-    display: none;
-}
-
-.rl-action-row .rl-button {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-
-    height: 36px !important;
-    min-height: 36px !important;
-    max-height: 36px !important;
-
-    padding: 0 9px !important;
-    margin: 0;
-
-    border: 1px solid #d0d0d0;
-    border-radius: 4px;
-    background: #fff;
-    color: #111;
-
-    font-family: inherit;
-    font-size: 10px !important;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    line-height: 1 !important;
-
-    text-align: center;
-    text-decoration: none;
-    text-transform: uppercase;
-    white-space: nowrap;
-
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.rl-action-row .rl-button:hover {
-    border-color: #111;
-    background: #111;
-    color: #fff;
-}
-
-.rl-action-row .rl-button:active {
-    transform: scale(0.985);
-}
-
-.rl-action-row .rl-button:focus-visible {
-    outline: 2px solid #111;
-    outline-offset: 3px;
-}
-
-.rl-action-row .rl-button-danger {
-    border-color: #d0d0d0;
-    background: #fff;
-    color: #111;
-}
-
-.rl-action-row .rl-button-danger:hover {
-    border-color: #111;
-    background: #111;
-    color: #fff;
-}
-
-.rl-action-row .rl-button i {
-    font-size: 12px;
-}
-
-.rl-action-row .rl-button svg {
-    display: block;
-    width: 12px;
-    height: 12px;
-    flex-shrink: 0;
-}
-
-/* =====================================================
-   ACTION ROW — LEFT & RIGHT GROUP
-===================================================== */
-
+/* Action row */
 .rl-action-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: nowrap;
     gap: 8px;
-    width: 100%;
-    margin: 0 0 2px;
+    margin: 0 0 10px;
 }
 
-.rl-left-actions,
-.rl-right-actions {
+.rl-left-actions, .rl-right-actions, .rl-bulk-actions, .rl-primary-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 7px;
     min-width: 0;
 }
 
-.rl-left-actions {
-    flex: 0 0 auto;
-    justify-content: flex-start;
+.rl-right-actions { flex: 1 1 auto; justify-content: flex-end; }
+.rl-bulk-actions:empty { display: none; }
+
+.rl-action-row .rl-button, .rl-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: #fff;
+    color: #333;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
 }
 
-.rl-right-actions {
-    flex: 1 1 auto;
-    justify-content: flex-end;
-    flex-wrap: nowrap;
-    margin-left: auto;
+.rl-action-row .rl-button:hover, .rl-filter-trigger:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
 }
 
-/* =====================================================
-   RESPONSIVE
-===================================================== */
-
-@media (max-width: 768px) {
-    .rl-header-row {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 2px;
-        margin-bottom: 2px;
-        padding-bottom: 0;
-    }
-
-    .rl-control-left {
-        flex: 1 1 auto;
-        width: 100%;
-    }
-
-    .rl-search {
-        max-width: 100%;
-    }
-
-    .rl-action-row {
-        margin-top: 0 !important;
-        padding-top: 0 !important;
-        flex-wrap: nowrap;
-        gap: 5px;
-    }
-
-    .rl-left-actions,
-    .rl-right-actions,
-    .rl-primary-actions,
-    .rl-bulk-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        gap: 5px;
-    }
-
-    /* UKURAN SERAGAM SEMUA TOMBOL */
-    .rl-action-row .rl-button,
-    .rl-filter-trigger,
-    .rl-view-toggle {
-        height: 34px !important;
-        min-height: 34px !important;
-        box-sizing: border-box;
-    }
-
-    .rl-action-row .rl-button,
-    .rl-filter-trigger {
-        padding: 0 8px !important;
-        font-size: 9px !important;
-        line-height: 1 !important;
-    }
-
-    .rl-view-toggle {
-        padding: 3px !important;
-    }
-
-    .rl-view-toggle button {
-        height: 26px !important;
-        min-height: 26px !important;
-        width: 28px !important;
-        padding: 0 !important;
-    }
-
-    .rl-filter-trigger {
-        width: 34px;
-        min-width: 34px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
+.rl-action-row .rl-button-danger {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
 }
 
-@media (max-width: 420px) {
-    .rl-search select.search-input {
-        flex-basis: 90px;
-        width: 90px;
-    }
-
-    .rl-search .search-btn {
-        flex-basis: 36px;
-        width: 36px;
-        min-width: 36px;
-    }
-
-    .rl-action-row .rl-button {
-        padding: 0 5px !important;
-        font-size: 8px !important;
-    }
-}
-
-/* =====================================================
-   ALPHABET NAVIGATION
-===================================================== */
-
+/* Alphabet */
 .alphabet-nav {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: 4px;
-    margin-bottom: 4px;
-    padding: 6px 0 6px;
-    border-bottom: 1px solid var(--rl-line);
+    margin: 0 0 10px;
+    padding: 6px 8px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
 }
 
 .alphabet-link {
@@ -455,1485 +228,274 @@
     justify-content: center;
     width: 27px;
     height: 27px;
-    border: 1px solid transparent;
+    border-radius: 2px;
     color: #444;
-    font-size: 0.78rem;
+    font-size: 11px;
     font-weight: 600;
     text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
 }
 
-.alphabet-link:hover {
-    background: #171717;
-    color: #fff;
+.alphabet-link:hover { background: var(--ink); color: #fff; }
+
+/* View toggle */
+.rl-view-toggle {
+    display: inline-flex;
+    gap: 2px;
+    height: 34px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--soft);
 }
 
-.alphabet-link.disabled {
-    color: #ccc;
-    pointer-events: none;
+.rl-view-toggle button {
+    width: 30px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
 }
 
-/* =====================================================
-   TABLE
-===================================================== */
+.rl-view-toggle button.active { background: var(--ink); color: #fff; }
 
+/* Table */
 .reading-list-epic-wrapper .table-responsive {
-    display: block;
     width: 100%;
-    max-width: 100%;
     overflow-x: auto;
-    border-bottom: 1px solid var(--rl-line);
-    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: #fff;
 }
 
 .custom-table-mono {
     width: 100%;
+    table-layout: fixed;
     margin: 0;
-    border-collapse: separate;
-    border-spacing: 0;
-    color: #252525;
-    font-size: 0.82rem;
+    border-collapse: collapse;
+    font-size: 11px;
 }
 
 .custom-table-mono th {
-    padding: 13px 10px;
-    border-bottom: 1px solid #dcdcdc;
-    background: #fff;
-    color: #777;
-    font-size: 0.7rem;
+    padding: 11px 12px;
+    background: var(--soft);
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.045em;
+    letter-spacing: .55px;
     text-transform: uppercase;
     white-space: nowrap;
-}
-
-.custom-table-mono td {
-    padding: 12px 10px;
-    border-bottom: 1px solid #ededed;
-    background: #fff;
     vertical-align: middle;
 }
 
-.custom-table-mono tbody tr:not(.group-header-row):hover td {
-    background: #fafafa;
+.custom-table-mono td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #ededed;
+    color: #555;
+    vertical-align: middle;
 }
 
-/* Column widths */
+.custom-table-mono tbody tr:last-child td { border-bottom: 0; }
+.custom-table-mono tbody tr:not(.group-header-row):hover td { background: var(--soft); }
 
-.custom-table-mono th:nth-child(1),
-.custom-table-mono td:nth-child(1) {
-    width: 60px;
-    text-align: center !important;
-    vertical-align: middle !important;
-}
+.custom-table-mono th:nth-child(1), .custom-table-mono td:nth-child(1) { width: 55px; text-align: center !important; }
+.custom-table-mono th:nth-child(3), .custom-table-mono td:nth-child(3) { width: 95px; }
+.custom-table-mono th:nth-child(4), .custom-table-mono td:nth-child(4) { width: 85px; }
+.custom-table-mono th:nth-child(5), .custom-table-mono td:nth-child(5) { width: 105px; }
+.custom-table-mono th:nth-child(6), .custom-table-mono td:nth-child(6) { width: 75px; }
+.custom-table-mono th:nth-child(7), .custom-table-mono td:nth-child(7) { width: 85px; }
+.custom-table-mono th:nth-child(8), .custom-table-mono td:nth-child(8) { width: 145px; }
+.custom-table-mono th:nth-child(9), .custom-table-mono td:nth-child(9) { width: 48px; padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
 
-.custom-table-mono th:nth-child(2) {
-    text-align: left;
-}
-
-.custom-table-mono th:nth-child(3),
-.custom-table-mono td:nth-child(3) {
-    width: 95px;
-}
-
-.custom-table-mono th:nth-child(4),
-.custom-table-mono td:nth-child(4) {
-    width: 85px;
-}
-
-.custom-table-mono th:nth-child(5),
-.custom-table-mono td:nth-child(5) {
-    width: 105px;
-}
-
-.custom-table-mono th:nth-child(6),
-.custom-table-mono td:nth-child(6) {
-    width: 75px;
-}
-
-.custom-table-mono th:nth-child(7),
-.custom-table-mono td:nth-child(7) {
-    width: 85px;
-}
-
-.custom-table-mono th:nth-child(8),
-.custom-table-mono td:nth-child(8) {
-    width: 145px;
-}
-
-/* Checkbox column */
-
-.custom-table-mono th:nth-child(9),
-.custom-table-mono td:nth-child(9) {
-    width: 40px;
-    min-width: 40px;
-    max-width: 40px;
-    padding-right: 0 !important;
-    padding-left: 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-}
-
-.custom-table-mono th:nth-child(9) input,
-.custom-table-mono td:nth-child(9) input {
+.reading-list-epic-wrapper .custom-table-mono thead th:nth-child(9) input[type="checkbox"],
+.reading-list-epic-wrapper .custom-table-mono tbody td:nth-child(9) input[type="checkbox"] {
     display: block;
-    margin: 0 auto;
-    accent-color: #171717;
-    cursor: pointer;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    position: static !important;
+    transform: none !important;
+    vertical-align: middle;
 }
 
-/* Text overflow */
-
-.custom-table-mono .col-title,
-.custom-table-mono .col-season,
-.custom-table-mono .col-notes {
+.custom-table-mono .col-title, .custom-table-mono .col-season, .custom-table-mono .col-notes {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.custom-table-mono .col-title a { color: var(--ink); text-decoration: none; }
+.custom-table-mono .col-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.custom-table-mono .col-title {
-    max-width: 220px;
-}
-
-.custom-table-mono .col-title a {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    color: #171717;
-    text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.custom-table-mono .col-title a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.custom-table-mono .col-season {
-    max-width: 120px;
-}
-
-.custom-table-mono .col-notes {
-    max-width: 145px;
-}
-
-.custom-table-mono .col-chapters {
-    max-width: 95px;
-    white-space: nowrap;
-}
-
-/* =====================================================
-   ALPHABET GROUP HEADER
-===================================================== */
-
-.group-header-row {
-    scroll-margin-top: 140px;
-}
-
+.group-header-row { scroll-margin-top: 120px; }
 .custom-table-mono .group-header-row td {
     position: relative;
-    padding: 10px 48px 10px 10px !important;
-    border-bottom: 1px solid #d7d7d7 !important;
-    background: #f7f7f7 !important;
-    font-weight: 650;
+    padding: 9px 48px 9px 12px !important;
+    border-bottom: 1px solid var(--line) !important;
+    background: var(--soft) !important;
+    font-weight: 600;
 }
 
-/* GRID VIEW — HEADER */
-
+.rl-grid-group { margin-bottom: 18px; }
 .rl-grid-group .group-header-row {
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 42px;
-    padding: 10px 48px 10px 10px;
-    border-bottom: 1px solid #d7d7d7;
-    background: #f7f7f7;
-    font-weight: 650;
-}
-
-.group-header-row .group-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    min-width: 0;
-}
-
-.group-header-row .group-letter {
-    min-width: 0;
-}
-
-.group-header-row .group-total-text {
-    color: #777;
-    font-size: 0.75rem;
-    font-weight: 400;
-    white-space: nowrap;
-}
-
-.group-header-row .group-checkbox-wrap {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    min-width: 40px;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    transform: translateY(-50%);
-}
-
-.group-header-row input.group-checkbox {
-    display: block;
-    margin: 0;
-    accent-color: #171717;
-    cursor: pointer;
-}
-
-.group-header-row.highlight-active td {
-    animation: thinDarkGlow 1.6s ease-in-out;
-}
-
-/* GRID VIEW HIGHLIGHT */
-
-.rl-grid-group .group-header-row.highlight-active {
-    animation: thinDarkGlow 1.6s ease-in-out;
-}
-
-@keyframes thinDarkGlow {
-    0%, 100% {
-        box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0);
-    }
-
-    40% {
-        box-shadow: inset 0 0 8px 1px rgba(0, 0, 0, 0.25);
-    }
-}
-
-html {
-    scroll-behavior: smooth;
-}
-/* =====================================================
-   EXPORT MODAL — MINIMALIST MONOCHROME
-===================================================== */
-
-#exportModal {
-    --export-black: #171717;
-    --export-muted: #777;
-    --export-border: #e1e1e1;
-    --export-soft: #f7f7f7;
-}
-
-#exportModal .modal-dialog {
-    width: calc(100% - 32px);
-    max-width: 440px;
-    margin-right: auto;
-    margin-left: auto;
-}
-
-#exportModal .modal-content {
-    overflow: hidden;
-    border: 1px solid var(--export-border) !important;
-    border-radius: 5px !important;
-    background: #fff;
-    color: var(--export-black);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
-}
-
-/* Header */
-
-#exportModal .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 20px 22px 16px;
-    border-bottom: 1px solid var(--export-border) !important;
-}
-
-#exportModal .modal-title {
-    margin: 0;
-    color: var(--export-black);
-    font-size: 16px;
-    font-weight: 750;
-    letter-spacing: -0.35px;
-}
-
-#exportModal .btn-close {
-    flex-shrink: 0;
-    padding: 8px;
-    opacity: 0.6;
-    box-shadow: none !important;
-}
-
-#exportModal .btn-close:hover {
-    opacity: 1;
-}
-
-/* Body */
-
-#exportModal .modal-body {
-    padding: 20px 22px;
-}
-
-#exportModal #selection-area > p {
-    margin-bottom: 16px !important;
-    color: var(--export-muted);
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-/* Pilihan format */
-
-#exportModal .export-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    min-height: 62px;
-    margin: 0 0 10px;
-    padding: 12px 14px;
-    border: 1px solid var(--export-border) !important;
-    border-radius: 4px !important;
-    background: #fff;
-    color: var(--export-black);
-    text-align: left;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
-}
-
-#exportModal .export-option:last-child {
-    margin-bottom: 0;
-}
-
-#exportModal .export-option:hover {
-    border-color: var(--export-black) !important;
-    background: var(--export-black);
-    color: #fff;
-    transform: translateY(-1px);
-}
-
-#exportModal .export-option:focus-visible {
-    outline: 2px solid var(--export-black);
-    outline-offset: 3px;
-}
-
-#exportModal .export-option .export-option-title {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.5;
-}
-
-#exportModal .export-option .export-option-description {
-    display: block;
-    margin-top: 3px;
-    color: var(--export-muted);
-    font-size: 10px;
-    font-weight: 400;
-}
-
-#exportModal .export-option:hover .export-option-description {
-    color: #d2d2d2;
-}
-
-#exportModal .export-option .export-option-arrow {
-    flex-shrink: 0;
-    font-size: 11px;
+    min-height: 38px;
+    padding: 8px 48px 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--soft);
     font-weight: 600;
-    white-space: nowrap;
 }
+.group-info { display: flex; justify-content: space-between; gap: 12px; width: 100%; }
+.group-total-text { color: #999; font-size: 10px; white-space: nowrap; }
+.group-checkbox-wrap { position: absolute; top: 0; right: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 100%; }
+.group-header-row.highlight-active td, .rl-grid-group .group-header-row.highlight-active { animation: thinDarkGlow 1.5s ease-in-out; }
+@keyframes thinDarkGlow { 0%,100% { box-shadow: inset 0 0 0 0 transparent; } 40% { box-shadow: inset 0 0 0 1.5px rgba(23,23,23,.55); } }
 
-/* Area detail dengan animasi */
+/* Grid */
+.rl-library-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.rl-library-card { position: relative; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: #fff; transition: border-color .2s ease, transform .2s ease; }
+.rl-library-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+.rl-library-card-link { display: block; color: inherit; text-decoration: none; }
+.rl-library-cover-wrapper { position: relative; aspect-ratio: 2/3; overflow: hidden; background: #f5f5f5; border-bottom: 1px solid #ededed; }
+.rl-library-cover-wrapper > a, .rl-library-cover { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; }
+.rl-library-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #999; font-size: 10px; }
+.rl-library-card-body { padding: 9px; }
+.rl-library-card-title { display: -webkit-box; overflow: hidden; min-height: 32px; margin: 0 0 5px; font-size: 11px; font-weight: 700; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.rl-library-card-meta { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 10px; }
+.rl-library-country-flag { position: absolute; top: 7px; right: 7px; z-index: 2; width: 30px; height: 20px; overflow: hidden; border: 1px solid rgba(23,23,23,.2); border-radius: 2px; background: #fff; }
+.rl-library-country-flag img { width: 100%; height: 100%; object-fit: cover; }
+.rl-library-checkbox { position: absolute; top: 7px; left: 7px; z-index: 4; width: 14px; height: 14px; accent-color: var(--ink); cursor: pointer; }
+.rl-library-empty { padding: 38px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); color: #999; text-align: center; }
 
-#exportModal #selection-area {
-    max-height: 400px;
-    overflow: hidden;
-    opacity: 1;
-    transition:
-        max-height 0.35s ease,
-        opacity 0.25s ease,
-        padding 0.3s ease;
-}
+/* Filter Sidebar (Slide) */
+.rl-filter-overlay { position: fixed; inset: 0; z-index: 1040; background: rgba(23,23,23,.36); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
+.rl-filter-overlay.active { opacity: 1; visibility: visible; }
+.rl-filter-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 1050; width: min(310px, 88vw); padding: 18px; overflow-y: auto; border-right: 1px solid var(--line); background: #fff; transform: translateX(-102%); visibility: hidden; transition: transform .28s ease, visibility .28s ease; }
+.rl-filter-sidebar.active { transform: translateX(0); visibility: visible; }
+.rl-filter-sidebar-header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.rl-filter-sidebar-header h4 { margin: 0; font-size: 14px; font-weight: 700; }
+.rl-filter-close { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 2px; background: var(--soft); cursor: pointer; }
 
-#exportModal #selection-area.is-hidden {
-    max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    opacity: 0;
-    pointer-events: none;
-}
+/* Export Modal + Slide/Expand Animation */
+#exportModal .modal-dialog { width: calc(100% - 24px); max-width: 440px; }
+#exportModal .modal-content { overflow: hidden; border: 1px solid #dedede !important; border-radius: 3px !important; background: #fff; color: #171717; box-shadow: 0 12px 32px rgba(23,23,23,.15); }
+#exportModal .modal-header { padding: 12px 14px; background: #fafafa; border-bottom: 1px solid #dedede !important; }
+#exportModal .modal-title { margin: 0; font-size: 14px; font-weight: 700; }
+#exportModal .modal-body { padding: 14px; }
+#exportModal .export-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin-bottom: 8px; padding: 10px 12px; border: 1px solid #dedede !important; border-radius: 3px !important; background: #fff; color: #171717; text-align: left; transition: .15s ease; }
+#exportModal .export-option:last-child { margin-bottom: 0; }
+#exportModal .export-option:hover { background: #171717; color: #fff; border-color: #171717 !important; }
+#exportModal .export-option-title { display: block; font-size: 11.5px; font-weight: 700; }
+#exportModal .export-option-description { display: block; margin-top: 2px; color: #777; font-size: 10px; }
+#exportModal .export-option:hover .export-option-description { color: #d4d4d4; }
+#exportModal .export-file-info { margin-bottom: 12px; padding: 12px; border: 1px solid #dedede; border-radius: 3px; background: #fafafa; }
+#exportModal .export-info-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 11px; }
+#exportModal .export-info-row:last-of-type { margin-bottom: 0; }
+#exportModal .export-info-label { color: #777; }
+#exportModal .export-info-value { font-weight: 600; text-align: right; }
+#exportModal .export-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid #e8e8e8; color: #777; font-size: 10px; }
+#exportModal .export-modal-actions { display: flex; gap: 8px; }
+#exportModal .export-modal-btn { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0; min-height: 36px; padding: 8px 12px; border: 1px solid #dedede !important; border-radius: 3px !important; background: #fff; color: #171717; font-size: 10px; font-weight: 700; text-decoration: none; text-transform: uppercase; }
+#exportModal .export-modal-btn:hover { background: #171717; color: #fff; border-color: #171717 !important; }
+#exportModal .export-modal-btn-primary { background: #171717; color: #fff; border-color: #171717 !important; }
 
-#exportModal #details-area {
-    max-height: 0;
-    overflow: hidden;
-    padding-top: 0;
-    padding-bottom: 0;
-    opacity: 0;
-    transition:
-        max-height 0.35s ease,
-        opacity 0.25s ease,
-        padding 0.3s ease;
-}
+#exportModal #selection-area { max-height: 400px; overflow: hidden; opacity: 1; transition: max-height .35s ease, opacity .25s ease, padding .3s ease; }
+#exportModal #selection-area.is-hidden { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; pointer-events: none; }
+#exportModal #details-area { max-height: 0; overflow: hidden; padding-top: 0; padding-bottom: 0; opacity: 0; transition: max-height .35s ease, opacity .25s ease, padding .3s ease; }
+#exportModal #details-area.is-open { max-height: 500px; padding-top: 14px; padding-bottom: 14px; opacity: 1; }
 
-#exportModal #details-area.is-open {
-    max-height: 500px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-    opacity: 1;
-}
-
-/* Judul detail file */
-
-#exportModal #file-title {
-    margin-bottom: 14px !important;
-    color: var(--export-black);
-    font-size: 14px;
-    font-weight: 750;
-}
-
-/* Panel informasi */
-
-#exportModal .export-file-info {
-    margin-bottom: 16px !important;
-    padding: 15px;
-    border: 1px solid var(--export-border) !important;
-    border-radius: 4px;
-    background: var(--export-soft) !important;
-}
-
-#exportModal .export-info-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 12px;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-#exportModal .export-info-row:last-of-type {
-    margin-bottom: 0;
-}
-
-#exportModal .export-info-label {
-    flex: 0 0 70px;
-    color: var(--export-muted);
-    font-weight: 500;
-}
-
-#exportModal .export-info-value {
-    min-width: 0;
-    color: var(--export-black);
-    font-weight: 600;
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-#exportModal .export-note {
-    margin: 14px 0 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--export-border);
-    color: var(--export-muted);
-    font-size: 10px;
-    line-height: 1.7;
-}
-
-/* Tombol modal */
-
-#exportModal .export-modal-actions {
-    display: flex;
-    gap: 8px;
-}
-
-#exportModal .export-modal-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 40px;
-    padding: 10px 12px;
-    border: 1px solid var(--export-border) !important;
-    border-radius: 4px !important;
-    background: #fff;
-    color: var(--export-black);
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15px;
-    line-height: 1.4;
-    text-align: center;
-    text-decoration: none;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-#exportModal .export-modal-btn:hover {
-    border-color: var(--export-black) !important;
-    background: var(--export-black);
-    color: #fff;
-}
-
-#exportModal .export-modal-btn-primary {
-    border-color: var(--export-black) !important;
-    background: var(--export-black);
-    color: #fff;
-}
-
-#exportModal .export-modal-btn-primary:hover {
-    border-color: #444 !important;
-    background: #444;
-    color: #fff;
-}
-
-#exportModal .export-modal-btn:focus-visible {
-    outline: 2px solid var(--export-black);
-    outline-offset: 3px;
-}
-
-/* Responsif */
-
+/* HP / Mobile */
 @media (max-width: 767.98px) {
-    #exportModal .modal-dialog {
-        width: calc(100% - 28px);
-        max-width: 440px;
-        margin: 14px auto;
-    }
-
-    #exportModal .modal-header {
-        padding: 17px 17px 14px;
-    }
-
-    #exportModal .modal-title {
-        font-size: 15px;
-    }
-
-    #exportModal .modal-body {
-        padding: 17px;
-    }
-
-    #exportModal #details-area.is-open {
-        padding-top: 17px;
-        padding-bottom: 17px;
-    }
-
-    #exportModal .export-option {
-        min-height: 58px;
-        padding: 11px 12px;
-    }
-
-    #exportModal .export-file-info {
-        padding: 12px;
-    }
+    .reading-list-epic-wrapper { padding: 9px 10px 22px; }
+    .rl-header-row { flex-direction: column; align-items: stretch; gap: 10px; padding-bottom: 10px; }
+    .rl-heading h3 { font-size: 16px; }
+    .rl-control-left { flex: 1 1 auto; }
+    .reading-list-epic-wrapper .rl-search select.search-input { flex: 0 0 82px; width: 82px; }
+    .rl-action-row { gap: 5px; }
+    .rl-left-actions, .rl-right-actions, .rl-primary-actions, .rl-bulk-actions { gap: 5px; }
+    .rl-action-row .rl-button, .rl-filter-trigger { height: 34px; padding: 0 8px; font-size: 9px; }
+    .rl-filter-trigger { width: 34px; min-width: 34px; padding: 0; }
+    .rl-filter-trigger span { display: none; }
+    .custom-table-mono { width: max-content; min-width: 100%; table-layout: auto; }
+    .rl-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
-
-@media (max-width: 360px) {
-    #exportModal .export-modal-actions {
-        flex-direction: column;
-    }
-
-    #exportModal .export-modal-btn {
-        width: 100%;
-        min-height: 40px;
-    }
-
-    #exportModal .export-info-label {
-        flex-basis: 58px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #exportModal *,
-    #exportModal *::before,
-    #exportModal *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-    }
-}
-
-/* =====================================================
-   DESKTOP TABLE
-===================================================== */
-
-@media (min-width: 768px) {
-    .custom-table-mono {
-        table-layout: fixed;
-    }
-
-    .custom-table-mono td.col-title {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-}
-
-/* =====================================================
-   TABLET AND MOBILE
-===================================================== */
-
-@media (max-width: 767.98px) {
-    .reading-list-epic-wrapper {
-        margin-top: -20px;
-        padding: 0 10px 24px;
-    }
-
-    .rl-header-row {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 12px;
-        padding: 8px 0;
-    }
-
-    .rl-heading h3 {
-        font-size: 1.2rem;
-    }
-
-    .rl-heading p {
-        font-size: 0.76rem;
-        line-height: 1.5;
-    }
-
-    .rl-control-left {
-        flex: 1 1 auto;
-        width: 100%;
-    }
-
-    .rl-search {
-        max-width: 100%;
-    }
-
-    .rl-search .search-input {
-        flex: 1 1 auto;
-        width: 100%;
-    }
-
-    .rl-search select.search-input {
-        flex: 0 0 76px;
-        width: 76px;
-    }
-
-    .rl-search .search-btn {
-        flex-basis: 38px;
-        width: 38px;
-    }
-
-    .rl-action-row {
-        justify-content: flex-end;
-        gap: 8px;
-    }
-
-    .rl-bulk-actions,
-    .rl-primary-actions {
-        justify-content: flex-end;
-        width: auto;
-    }
-
-    .rl-action-row .rl-button {
-        padding: 10px 12px;
-    }
-
-    .alphabet-nav {
-        gap: 3px;
-        padding: 8px 0 12px;
-    }
-
-    .alphabet-link {
-        width: 25px;
-        height: 25px;
-        font-size: 0.75rem;
-    }
-
-    .custom-table-mono {
-        width: max-content;
-        min-width: 100%;
-        table-layout: auto;
-    }
-
-    .custom-table-mono th,
-    .custom-table-mono td {
-        padding: 11px 12px;
-        white-space: nowrap;
-    }
-
-    .custom-table-mono th:nth-child(1),
-    .custom-table-mono td:nth-child(1) {
-        width: 55px;
-        min-width: 55px;
-    }
-
-    .custom-table-mono th:nth-child(2),
-    .custom-table-mono td:nth-child(2) {
-        min-width: 150px;
-        max-width: 200px;
-    }
-
-    .custom-table-mono td.col-title a {
-        max-width: 180px;
-    }
-
-    .custom-table-mono th:nth-child(3),
-    .custom-table-mono td:nth-child(3) {
-        min-width: 90px;
-    }
-
-    .custom-table-mono th:nth-child(4),
-    .custom-table-mono td:nth-child(4) {
-        min-width: 90px;
-    }
-
-    .custom-table-mono th:nth-child(5),
-    .custom-table-mono td:nth-child(5) {
-        min-width: 100px;
-    }
-
-    .custom-table-mono th:nth-child(6),
-    .custom-table-mono td:nth-child(6) {
-        min-width: 75px;
-    }
-
-    .custom-table-mono th:nth-child(7),
-    .custom-table-mono td:nth-child(7) {
-        min-width: 80px;
-    }
-
-    .custom-table-mono th:nth-child(8),
-    .custom-table-mono td:nth-child(8) {
-        min-width: 120px;
-        max-width: 120px;
-    }
-
-    .custom-table-mono td.col-notes {
-        max-width: 120px;
-    }
-
-    .custom-table-mono th:nth-child(9),
-    .custom-table-mono td:nth-child(9) {
-        width: 40px !important;
-        min-width: 40px !important;
-        max-width: 40px !important;
-        padding-right: 0 !important;
-        padding-left: 0 !important;
-    }
-
-    #exportModal .modal-dialog {
-        margin: 12px;
-    }
-
-    #exportModal .modal-body {
-        padding: 14px;
-    }
-}
-
-@media (max-width: 480px) {
-    .rl-header-row {
-        gap: 10px;
-    }
-
-    .rl-action-row {
-        justify-content: flex-end;
-    }
-
-    .rl-bulk-actions,
-    .rl-primary-actions {
-        justify-content: flex-end;
-        flex-wrap: wrap;
-        width: auto;
-    }
-
-    .rl-action-row .rl-button {
-        min-height: 40px;
-        padding: 10px 8px;
-        font-size: 10px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
-    .reading-list-epic-wrapper *,
-    .reading-list-epic-wrapper *::before,
-    .reading-list-epic-wrapper *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
-/* =====================================================
-   FILTER SIDEBAR
-===================================================== */
-
-.rl-filter-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    height: 36px;
-    min-height: 36px;
-    padding: 0 13px;
-    margin-right: auto;
-    border: 1px solid #d0d0d0;
-    border-radius: 4px;
-    background: #fff;
-    color: #171717;
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.rl-filter-trigger:hover {
-    border-color: #171717;
-    background: #171717;
-    color: #fff;
-}
-
-.rl-filter-trigger i {
-    font-size: 14px;
-}
-
-/* Overlay */
-
-.rl-filter-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1040;
-    background: rgba(0, 0, 0, 0.4);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
-}
-
-.rl-filter-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-/* Sidebar */
-
-.rl-filter-sidebar {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 1050;
-
-    width: min(310px, 88vw);
-    padding: 22px 20px;
-
-    overflow-y: auto;
-    border-right: 1px solid #e7e7e7;
-    background: #fff;
-
-    transform: translateX(-102%);
-    visibility: hidden;
-
-    transition:
-        transform 0.28s ease,
-        visibility 0.28s ease;
-}
-
-.rl-filter-sidebar.active {
-    transform: translateX(0);
-    visibility: visible;
-}
-
-/* Sidebar Header */
-
-.rl-filter-sidebar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-
-    margin-bottom: 20px;
-    padding-bottom: 16px;
-
-    border-bottom: 1px solid #e7e7e7;
-}
-
-.rl-filter-sidebar-header h4 {
-    margin: 0;
-    color: #171717;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.rl-filter-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 34px;
-    height: 34px;
-
-    border: 1px solid #dedede;
-    border-radius: 4px;
-    background: #fff;
-    color: #171717;
-
-    font-size: 19px;
-    cursor: pointer;
-}
-
-.rl-filter-close:hover {
-    background: #171717;
-    color: #fff;
-}
-
-/* Filter form compatibility */
-
-.rl-filter-sidebar form {
-    min-width: 0;
-}
-
-.rl-filter-sidebar input:not([type="checkbox"]):not([type="radio"]),
-.rl-filter-sidebar select,
-.rl-filter-sidebar textarea {
-    max-width: 100%;
-    border-radius: 4px;
-}
-
-.rl-filter-sidebar input:focus,
-.rl-filter-sidebar select:focus,
-.rl-filter-sidebar textarea:focus {
-    border-color: #171717;
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
-    outline: none;
-}
-
-.rl-filter-sidebar button,
-.rl-filter-sidebar input[type="submit"] {
-    border-radius: 4px;
-}
-
-/* Mobile: icon only */
-
-@media (max-width: 767.98px) {
-    .rl-filter-trigger {
-        width: 38px;
-        min-width: 38px;
-        padding: 0;
-        margin-right: auto;
-    }
-
-    .rl-filter-trigger span {
-        display: none;
-    }
-
-    .rl-filter-trigger i {
-        font-size: 16px;
-    }
-
-    .rl-action-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-    }
-
-    .rl-bulk-actions,
-    .rl-primary-actions {
-        justify-content: flex-end;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .rl-filter-sidebar,
-    .rl-filter-overlay {
-        transition: none !important;
-    }
-}
-
-/* =====================================================
-   LIST / GRID VIEW TOGGLE
-===================================================== */
-
-.rl-view-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    height: 36px;
-    padding: 3px;
-    margin-left: 0;
-    margin-right: 0;
-    border: 1px solid #d0d0d0;
-    border-radius: 4px;
-    background: #fff;
-}
-
-.rl-view-toggle button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    height: 28px;
-    padding: 0 9px;
-    border: none;
-    border-radius: 3px;
-    background: transparent;
-    color: #777;
-    font-size: 10px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all .2s ease;
-}
-
-.rl-view-toggle button.active {
-    background: #171717;
-    color: #fff;
-}
-
-.rl-view-toggle button:hover:not(.active) {
-    background: #f1f1f1;
-    color: #171717;
-}
-
-.rl-view-toggle i {
-    font-size: 13px;
-}
-
-/* =====================================================
-   READING LIST GRID VIEW
-===================================================== */
-/* JARAK HEADER GROUP KE GRID ITEMS */
-.rl-grid-group .rl-library-grid {
-    margin-top: 14px;
-    margin-bottom: 24px;
-}
-
-.rl-library-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 18px 14px;
-}
-
-.rl-library-item {
-    min-width: 0;
-}
-
-.rl-library-card {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    border: 1px solid #dedede;
-    border-radius: 4px;
-    background: #fff;
-    transition: border-color .2s ease, transform .2s ease;
-}
-
-.rl-library-card:hover {
-    border-color: #999;
-    transform: translateY(-3px);
-}
-
-.rl-library-card-link {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-}
-
-/* COVER IMAGE — UNIFORM SIZE */
-
-.rl-library-cover-wrapper {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    background: #f5f5f5;
-}
-
-.rl-library-cover-wrapper > a {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.rl-library-cover {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    object-fit: cover;
-    object-position: center;
-}
-
-.rl-library-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    color: #999;
-    font-size: 11px;
-}
-
-/* CARD BODY */
-
-.rl-library-card-body {
-    padding: 12px 10px;
-}
-
-.rl-library-card-title {
-    display: -webkit-box;
-    overflow: hidden;
-    min-height: 36px;
-    margin: 0 0 7px;
-    color: #111;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.5;
-    text-overflow: ellipsis;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-}
-
-/* CARD INFORMATION */
-
-.rl-library-card-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    overflow: hidden;
-    margin: 0;
-    color: #737373;
-    font-size: 10px;
-    line-height: 1.6;
-}
-
-/* CHAPTER & STATUS — SAME ROW */
-
-.rl-library-card-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    width: 100%;
-}
-
-.rl-library-card-meta span {
-    min-width: 0;
-}
-
-.rl-library-card-meta span:last-child {
-    text-align: right;
-    white-space: nowrap;
-}
-
-/* COUNTRY FLAG */
-
-.rl-library-country-flag {
-    position: absolute;
-    top: 9px;
-    right: 9px;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 23px;
-    overflow: hidden;
-    border: 1px solid rgba(0,0,0,.12);
-    border-radius: 3px;
-    background: #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,.16);
-}
-
-.rl-library-country-flag img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* FAVORITE */
-
-.rl-library-favorite {
-    display: inline-block;
-    position: relative;
-    top: -1px;
-    margin-left: 3px;
-    color: #d6a800;
-    font-size: 11px;
-    line-height: 1;
-    vertical-align: middle;
-}
-
-/* CHECKBOX */
-.rl-library-checkbox {
-    position: absolute;
-    top: 9px;
-    left: 9px;
-    z-index: 4;
-    width: 15px;
-    height: 15px;
-    margin: 0;
-    accent-color: #171717;
-    cursor: pointer;
-}
-
-/* EMPTY STATE */
-
-.rl-library-empty {
-    grid-column: 1 / -1;
-    padding: 50px 20px;
-    border: 1px solid #dedede;
-    border-radius: 4px;
-    color: #777;
-    text-align: center;
-}
-
-/* TABLET */
-
-@media (max-width: 1199.98px) {
-    .rl-library-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px 12px;
-    }
-}
-
-/* MOBILE */
-
-@media (max-width: 767.98px) {
-    .rl-library-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 15px 12px;
-    }
-
-    .rl-library-card-body {
-        padding: 10px 9px;
-    }
-
-    .rl-library-card-title {
-        font-size: 11px;
-    }
-}
-
-/* SMALL MOBILE */
-
-@media (max-width: 480px) {
-    .rl-library-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px 12px;
-    }
-
-    .rl-library-card-body {
-        padding: 11px 9px;
-    }
-
-    .rl-library-card-title {
-        font-size: 11px;
-    }
-
-    .rl-library-card-text {
-        font-size: 9px;
-    }
-
-    .rl-library-country-flag {
-        top: 7px;
-        right: 7px;
-        width: 29px;
-        height: 20px;
-    }
-}
-
 </style>
 
-<div class="py-2 animate-fade-up reading-list-epic-wrapper">
-
-    <!-- HEADER: TITLE LEFT, SEARCH RIGHT -->
-    <div class="rl-header-row">
-        <header class="rl-toolbar">
-            <div class="rl-heading">
-                <h3>My Reading List</h3>
-                <p>Personal tracking center for manga, manhwa, and manhua.</p>
-            </div>
-        </header>
+<div class="reading-list-epic-wrapper">
+    <header class="rl-header-row">
+        <div class="rl-heading">
+            <span class="rl-eyebrow">Library / Tracker</span>
+            <h3>My Reading List</h3>
+            <p>Personal tracking center for manga, manhwa, and manhua.</p>
+        </div>
 
         <div class="rl-control-left">
             <form class="search-box-group rl-search" onsubmit="return false;">
-                <input
-                    type="text"
-                    name="q"
-                    class="search-input"
-                    placeholder="Search..."
-                    aria-label="Search reading list"
-                    hx-get="{% url 'search' %}?type={{ search_type }}"
-                    hx-target="#tabel-body"
-                    hx-include="closest .search-box-group"
-                    hx-trigger="keyup[keyCode==13]"
-                >
-
+                <input type="text" name="q" class="search-input" placeholder="Search..." aria-label="Search reading list"
+                    hx-get="{% url 'search' %}?type={{ search_type }}" hx-target="#tabel-body"
+                    hx-include="closest .search-box-group" hx-trigger="keyup[keyCode==13]">
                 {% if search_type == 'reading' %}
-                <select
-                    name="Type"
-                    class="search-input"
-                    aria-label="Filter category"
-                    hx-get="{% url 'search' %}?type={{ search_type }}"
-                    hx-target="#tabel-body"
-                    hx-include="closest .search-box-group"
-                    hx-trigger="change"
-                >
+                <select name="Type" class="search-input" aria-label="Filter category"
+                    hx-get="{% url 'search' %}?type={{ search_type }}" hx-target="#tabel-body"
+                    hx-include="closest .search-box-group" hx-trigger="change">
                     <option value="">All</option>
-                    {% for cat in categories %}
-                    <option value="{{ cat.id }}">{{ cat.name }}</option>
-                    {% endfor %}
+                    {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
                 </select>
                 {% endif %}
-
-                <button
-                    type="button"
-                    class="search-btn"
-                    aria-label="Search"
-                    hx-get="{% url 'search' %}?type={{ search_type }}"
-                    hx-target="#tabel-body"
-                    hx-include="closest .search-box-group"
-                    hx-trigger="click"
-                >⌕</button>
+                <button type="button" class="search-btn" aria-label="Search"
+                    hx-get="{% url 'search' %}?type={{ search_type }}" hx-target="#tabel-body"
+                    hx-include="closest .search-box-group" hx-trigger="click">⌕</button>
             </form>
         </div>
-    </div>
+    </header>
 
-    <!-- HIDDEN BULK DELETE FORM -->
-    <form
-        action="{% url 'delete_selected' %}"
-        method="POST"
-        id="bulk-delete-form"
-        hidden
-    >
+    <form action="{% url 'delete_selected' %}" method="POST" id="bulk-delete-form" hidden>
         {% csrf_token %}
         <input type="hidden" name="selected_ids" id="selected_ids">
     </form>
 
-    <!-- ACTIONS: FILTER + VIEW LEFT, OTHER ACTIONS RIGHT -->
     <div class="rl-action-row">
-
-        <!-- LEFT ACTIONS -->
         <div class="rl-left-actions">
-
-            <!-- FILTER BUTTON -->
-            <button
-                type="button"
-                class="rl-filter-trigger"
-                id="rlFilterButton"
-                onclick="toggleReadingFilter(true)"
-                aria-controls="rlFilterSidebar"
-                aria-expanded="false"
-                title="Filter Reading List"
-            >
-                <i class="bi bi-funnel"></i>
-                <span>Filter</span>
+            <button type="button" class="rl-filter-trigger" id="rlFilterButton" onclick="toggleReadingFilter(true)"
+                aria-controls="rlFilterSidebar" aria-expanded="false" title="Filter Reading List">
+                <i class="bi bi-funnel"></i><span>Filter</span>
             </button>
-
-            <!-- LIST / GRID TOGGLE -->
             <div class="rl-view-toggle">
-                <button
-                    type="button"
-                    id="btn-list-view"
-                    class="active"
-                    onclick="setReadingView('list')"
-                    title="List View"
-                >
-                    <i class="bi bi-list-ul"></i>
-                </button>
-
-                <button
-                    type="button"
-                    id="btn-grid-view"
-                    onclick="setReadingView('grid')"
-                    title="Grid View"
-                >
-                    <i class="bi bi-grid"></i>
-                </button>
+                <button type="button" id="btn-list-view" class="active" onclick="setReadingView('list')" title="List View"><i class="bi bi-list-ul"></i></button>
+                <button type="button" id="btn-grid-view" onclick="setReadingView('grid')" title="Grid View"><i class="bi bi-grid"></i></button>
             </div>
-
         </div>
 
-        <!-- RIGHT ACTIONS -->
         <div class="rl-right-actions">
-
             <div class="rl-primary-actions">
-                <a href="{% url 'reading_add' %}" class="rl-button">
-                    + Add New
-                </a>
-
-                <button
-                    type="button"
-                    class="rl-button"
-                    data-bs-toggle="modal"
-                    data-bs-target="#exportModal"
-                >
-                    Download List
-                </button>
+                <a href="{% url 'reading_add' %}" class="rl-button">+ Add New</a>
+                <button type="button" class="rl-button" data-bs-toggle="modal" data-bs-target="#exportModal">Download List</button>
             </div>
-
             <div class="rl-bulk-actions" id="bulk-actions">
-
-                <button
-                    type="button"
-                    id="btn-edit-bulk"
-                    class="rl-button"
-                    style="display:none;"
-                    onclick="prepareBulkEdit()"
-                >
-                    Edit Selected
-                </button>
-
-                <button
-                    type="button"
-                    id="btn-delete-bulk"
-                    class="rl-button rl-button-danger"
-                    style="display:none;"
-                    data-bs-toggle="modal"
-                    data-bs-target="#deleteModal"
-                    onclick="prepareBulkDelete()"
-                >
-                    Delete Selected
-                </button>
-
+                <button type="button" id="btn-edit-bulk" class="rl-button" style="display:none;" onclick="prepareBulkEdit()">Edit Selected</button>
+                <button type="button" id="btn-delete-bulk" class="rl-button rl-button-danger" style="display:none;"
+                    data-bs-toggle="modal" data-bs-target="#deleteModal" onclick="prepareBulkDelete()">Delete Selected</button>
             </div>
-
         </div>
-
     </div>
 
-    <!-- ALPHABET NAVIGATION -->
     {% if reading_items %}
         {% regroup reading_items by title|slice:":1"|upper as grouped_list %}
-
-        <nav class="alphabet-nav mt-2" aria-label="Navigate by title">
+        <nav class="alphabet-nav" aria-label="Navigate by title">
             {% for group in grouped_list %}
-            <a href="#group-{{ group.grouper }}" class="alphabet-link">
-                {{ group.grouper }}
-            </a>
+            <a href="#group-{{ group.grouper }}" class="alphabet-link">{{ group.grouper }}</a>
             {% endfor %}
         </nav>
     {% endif %}
 
-    <!-- READING LIST TABLE -->
+    <!-- LIST VIEW -->
     <div id="rlListView">
-        <!-- READING LIST TABLE -->
-        <div class="table-responsive w-100 d-block animate-fade-up delay-1">
+        <div class="table-responsive w-100 d-block">
             <table class="table align-middle custom-table-mono">
                 <thead>
                     <tr>
@@ -1945,760 +507,279 @@ html {
                         <th scope="col" class="text-end">Rating</th>
                         <th scope="col" class="text-end">Type</th>
                         <th scope="col" class="text-end">Notes</th>
-                        <th scope="col" class="text-center">
-                            <input
-                                type="checkbox"
-                                id="select-all"
-                                aria-label="Select all items"
-                            >
-                        </th>
+                        <th scope="col" class="text-center"><input type="checkbox" id="select-all" aria-label="Select all items"></th>
                     </tr>
                 </thead>
-
                 <tbody id="tabel-body">
                     {% if reading_items %}
                         {% regroup reading_items by title|slice:":1"|upper as grouped_list %}
-
                         {% for group in grouped_list %}
                         <tr id="group-{{ group.grouper }}" class="group-header-row">
                             <td colspan="9">
                                 <div class="group-info">
-                                    <span class="group-letter">
-                                        {{ group.grouper }} | ••••
-                                    </span>
-
-                                    <span class="group-total-text">
-                                        Total: {{ group.list|length }}
-                                    </span>
+                                    <span>{{ group.grouper }} | ••••</span>
+                                    <span class="group-total-text">Total: {{ group.list|length }}</span>
                                 </div>
-
                                 <div class="group-checkbox-wrap">
-                                    <input
-                                        type="checkbox"
-                                        class="group-checkbox"
-                                        data-group="{{ group.grouper }}"
-                                        aria-label="Select group {{ group.grouper }}"
-                                    >
+                                    <input type="checkbox" class="group-checkbox" data-group="{{ group.grouper }}" aria-label="Select group {{ group.grouper }}">
                                 </div>
                             </td>
                         </tr>
-
                         {% for item in group.list %}
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center w-100">
-                                    <div
-                                        class="fw-medium text-muted"
-                                        style="flex:1; text-align:center;"
-                                    >
-                                        {{ forloop.counter }}
-                                    </div>
-
-                                    <div
-                                        style="width:20px; text-align:right; color:#d6a800; font-size:0.8rem;"
-                                        aria-label="{% if item.favorit %}Favorite{% endif %}"
-                                    >
-                                        {% if item.favorit %}★{% endif %}
-                                    </div>
+                                    <div class="fw-medium text-muted" style="flex:1;text-align:center;">{{ forloop.counter }}</div>
+                                    <div style="width:20px;text-align:right;font-size:.8rem;">{% if item.favorit %}★{% endif %}</div>
                                 </div>
                             </td>
-
-                            <td
-                                class="fw-bold text-dark text-start col-title"
-                                title="{{ item.title }}"
-                            >
-                                <a href="{% url 'reading_item_detail' item.id %}">
-                                    {{ item.title }}
-                                </a>
-                            </td>
-
-                            <td
-                                class="text-end col-chapters"
-                                title="Ch. {{ item.chapters }}"
-                            >
-                                Ch. {{ item.chapters }}
-                            </td>
-
-                            <td
-                                class="text-end col-season"
-                                title="{% if item.season %}{{ item.season }}{% else %}-{% endif %}"
-                            >
-                                {% if item.season %}{{ item.season }}{% else %}-{% endif %}
-                            </td>
-
-                            <td class="text-end">
-                                {% if item.status and item.status.id != 1 %}
-                                    {{ item.status.name }}
-                                {% else %}
-                                    -
-                                {% endif %}
-                            </td>
-
-                            <td class="text-dark fw-bold text-end">
-                                {{ item.rating }}
-                            </td>
-
-                            <td class="text-end">
-                                {% if item.Type and item.Type.id != 1 %}
-                                    {{ item.Type.name }}
-                                {% else %}
-                                    -
-                                {% endif %}
-                            </td>
-
-                            <td
-                                class="text-end col-notes"
-                                title="{% if item.notes %}{{ item.notes }}{% else %}-{% endif %}"
-                            >
-                                {% if item.notes %}{{ item.notes }}{% else %}-{% endif %}
-                            </td>
-
-                            <td class="text-center">
-                                <input
-                                    type="checkbox"
-                                    class="item-checkbox"
-                                    value="{{ item.id }}"
-                                    aria-label="Select {{ item.title }}"
-                                >
-                            </td>
+                            <td class="fw-bold text-dark text-start col-title" title="{{ item.title }}"><a href="{% url 'reading_item_detail' item.id %}">{{ item.title }}</a></td>
+                            <td class="text-end" title="Ch. {{ item.chapters }}">Ch. {{ item.chapters }}</td>
+                            <td class="text-end col-season">{% if item.season %}{{ item.season }}{% else %}-{% endif %}</td>
+                            <td class="text-end">{% if item.status and item.status.id != 1 %}{{ item.status.name }}{% else %}-{% endif %}</td>
+                            <td class="text-dark fw-bold text-end">{{ item.rating }}</td>
+                            <td class="text-end">{% if item.Type and item.Type.id != 1 %}{{ item.Type.name }}{% else %}-{% endif %}</td>
+                            <td class="text-end col-notes" title="{{ item.notes }}">{% if item.notes %}{{ item.notes }}{% else %}-{% endif %}</td>
+                            <td class="text-center"><input type="checkbox" class="item-checkbox" value="{{ item.id }}" aria-label="Select {{ item.title }}"></td>
                         </tr>
                         {% endfor %}
                         {% endfor %}
-
                     {% else %}
-                        <tr>
-                            <td colspan="9" class="text-center py-5 text-muted">
-                                <p class="mb-0">Your reading list is empty.</p>
-                            </td>
-                        </tr>
+                        <tr><td colspan="9" class="text-center py-5 text-muted">Your reading list is empty.</td></tr>
                     {% endif %}
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- READING GRID TABLE -->
+    <!-- GRID VIEW -->
     <div id="rlGridView" style="display:none;">
         {% if reading_items %}
             {% regroup reading_items by title|slice:":1"|upper as grouped_list %}
-
             {% for group in grouped_list %}
-                <div class="rl-grid-group" id="group-{{ group.grouper }}">
-                    <!-- GROUP HEADER -->
-                    <div class="group-header-row">
-                        <div class="group-info">
-                            <span class="group-letter">
-                                {{ group.grouper }} | ••••
-                            </span>
-                            <span class="group-total-text">
-                                Total: {{ group.list|length }}
-                            </span>
-                        </div>
-
-                        <div class="group-checkbox-wrap">
-                            <input
-                                type="checkbox"
-                                class="group-checkbox"
-                                data-group="{{ group.grouper }}"
-                                aria-label="Select group {{ group.grouper }}"
-                            >
-                        </div>
+            <div class="rl-grid-group" data-group-anchor="group-{{ group.grouper }}">
+                <div class="group-header-row">
+                    <div class="group-info">
+                        <span>{{ group.grouper }} | ••••</span>
+                        <span class="group-total-text">Total: {{ group.list|length }}</span>
                     </div>
-
-                    <!-- GRID ITEMS -->
-                    <div class="rl-library-grid">
-                        {% for item in group.list %}
-                            <div class="rl-library-item">
-                                <article class="rl-library-card">
-                                    <!-- COVER -->
-                                    <div class="rl-library-cover-wrapper">
-                                        <a href="{% url 'reading_item_detail' item.id %}" class="rl-library-card-link">
-                                            {% if item.image %}
-                                                <img
-                                                    src="{{ item.image.url }}"
-                                                    class="rl-library-cover"
-                                                    alt="{{ item.title }}"
-                                                    loading="lazy"
-                                                >
-                                            {% else %}
-                                                <div class="rl-library-placeholder">No Cover</div>
-                                            {% endif %}
-                                        </a>
-
-                                        <!-- ITEM CHECKBOX -->
-                                        <input
-                                            type="checkbox"
-                                            class="item-checkbox rl-library-checkbox"
-                                            value="{{ item.id }}"
-                                            data-group="{{ group.grouper }}"
-                                            aria-label="Select {{ item.title }}"
-                                        >
-
-                                        <!-- COUNTRY FLAG -->
-                                        {% with item_type=item.Type.name|default:""|lower %}
-                                            {% if item_type == 'manga' %}
-                                                <span class="rl-library-country-flag" title="Jepang">
-                                                    <img src="https://flagcdn.com/w80/jp.png" alt="Jepang" loading="lazy">
-                                                </span>
-                                            {% elif item_type == 'manhua' %}
-                                                <span class="rl-library-country-flag" title="Tiongkok">
-                                                    <img src="https://flagcdn.com/w80/cn.png" alt="Tiongkok" loading="lazy">
-                                                </span>
-                                            {% elif item_type == 'manhwa' %}
-                                                <span class="rl-library-country-flag" title="Korea Selatan">
-                                                    <img src="https://flagcdn.com/w80/kr.png" alt="Korea Selatan" loading="lazy">
-                                                </span>
-                                            {% endif %}
-                                        {% endwith %}
-                                    </div>
-
-                                    <!-- CARD INFORMATION -->
-                                    <a href="{% url 'reading_item_detail' item.id %}" class="rl-library-card-link">
-                                        <div class="rl-library-card-body">
-                                            <h2 class="rl-library-card-title" title="{{ item.title }}">
-                                                {{ item.title }}
-                                            </h2>
-
-                                            <div class="rl-library-card-text">
-                                                <div class="rl-library-card-meta">
-                                                    <span>
-                                                        Ch. {{ item.chapters }}{% if item.favorit %}<span class="rl-library-favorite" title="Favorite">★</span>{% endif %}
-                                                    </span>
-                                                    <span>
-                                                        {% if item.status and item.status.id != 1 %}
-                                                            {{ item.status.name }}
-                                                        {% else %}
-                                                            -
-                                                        {% endif %}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </article>
-                            </div>
-                        {% endfor %}
+                    <div class="group-checkbox-wrap">
+                        <input type="checkbox" class="group-checkbox" data-group="{{ group.grouper }}" aria-label="Select group {{ group.grouper }}">
                     </div>
                 </div>
-            {% endfor %}
-
-        {% else %}
-            <div class="rl-library-empty">
-                Your reading list is empty.
+                <div class="rl-library-grid">
+                    {% for item in group.list %}
+                    <div class="rl-library-item">
+                        <article class="rl-library-card">
+                            <div class="rl-library-cover-wrapper">
+                                <a href="{% url 'reading_item_detail' item.id %}" class="rl-library-card-link">
+                                    {% if item.image %}<img src="{{ item.image.url }}" class="rl-library-cover" alt="{{ item.title }}" loading="lazy">
+                                    {% else %}<div class="rl-library-placeholder">No Cover</div>{% endif %}
+                                </a>
+                                <input type="checkbox" class="item-checkbox rl-library-checkbox" value="{{ item.id }}" data-group="{{ group.grouper }}" aria-label="Select {{ item.title }}">
+                                {% with item_type=item.Type.name|default:""|lower %}
+                                    {% if item_type == 'manga' %}<span class="rl-library-country-flag" title="Japan"><img src="https://flagcdn.com/w80/jp.png" alt="Japan" loading="lazy"></span>
+                                    {% elif item_type == 'manhua' %}<span class="rl-library-country-flag" title="China"><img src="https://flagcdn.com/w80/cn.png" alt="China" loading="lazy"></span>
+                                    {% elif item_type == 'manhwa' %}<span class="rl-library-country-flag" title="South Korea"><img src="https://flagcdn.com/w80/kr.png" alt="South Korea" loading="lazy"></span>{% endif %}
+                                {% endwith %}
+                            </div>
+                            <a href="{% url 'reading_item_detail' item.id %}" class="rl-library-card-link">
+                                <div class="rl-library-card-body">
+                                    <h2 class="rl-library-card-title" title="{{ item.title }}">{{ item.title }}</h2>
+                                    <div class="rl-library-card-meta">
+                                        <span>Ch. {{ item.chapters }}{% if item.favorit %} ★{% endif %}</span>
+                                        <span>{% if item.status and item.status.id != 1 %}{{ item.status.name }}{% else %}-{% endif %}</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </article>
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
+            {% endfor %}
+        {% else %}
+            <div class="rl-library-empty">Your reading list is empty.</div>
         {% endif %}
     </div>
 </div>
 
 <!-- EXPORT MODAL -->
-<div
-    class="modal fade"
-    id="exportModal"
-    tabindex="-1"
-    aria-labelledby="exportModalTitle"
-    aria-hidden="true"
->
+<div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-
-            <!-- HEADER -->
             <div class="modal-header">
                 <div>
-                    <h5 class="modal-title" id="exportModalTitle">
-                        Export Reading List
-                    </h5>
-                    <p class="small text-muted mb-0 mt-1">
-                        Choose your preferred download format.
-                    </p>
+                    <span class="rl-eyebrow">Reading List / Export</span>
+                    <h5 class="modal-title" id="exportModalTitle">Export Reading List</h5>
                 </div>
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-
-            <!-- PILIHAN FORMAT -->
             <div id="selection-area" class="modal-body">
-                <p>
-                    Select the file format you want to export.
-                </p>
-
-                <button
-                    type="button"
-                    class="export-option"
-                    onclick="showDetails(
-                        'TXT',
-                        '{% url 'export_data' %}',
-                        '{{ txt_size|escapejs }}'
-                    )"
-                >
-                    <span>
-                        <span class="export-option-title">
-                            Export Data
-                        </span>
-                        <span class="export-option-description">
-                            .TXT · Reading list information
-                        </span>
-                    </span>
-
-                    <span class="export-option-arrow">
-                        View details →
-                    </span>
+                <p class="small text-muted mb-3">Select the file format you want to export.</p>
+                <button type="button" class="export-option" onclick="showDetails('TXT','{% url 'export_data' %}','{{ txt_size|escapejs }}')">
+                    <span><span class="export-option-title">Export Data</span><span class="export-option-description">.TXT · Reading list information</span></span>
+                    <span>View details →</span>
                 </button>
-
-                <button
-                    type="button"
-                    class="export-option"
-                    onclick="showDetails(
-                        'ZIP',
-                        '{% url 'export_full' %}',
-                        '{{ zip_size|escapejs }}'
-                    )"
-                >
-                    <span>
-                        <span class="export-option-title">
-                            Full Backup
-                        </span>
-                        <span class="export-option-description">
-                            .ZIP · Database and media files
-                        </span>
-                    </span>
-
-                    <span class="export-option-arrow">
-                        View details →
-                    </span>
+                <button type="button" class="export-option" onclick="showDetails('ZIP','{% url 'export_full' %}','{{ zip_size|escapejs }}')">
+                    <span><span class="export-option-title">Full Backup</span><span class="export-option-description">.ZIP · Database and media files</span></span>
+                    <span>View details →</span>
                 </button>
             </div>
-
-            <!-- DETAIL EXPORT -->
             <div id="details-area" class="modal-body">
-                <h6 class="fw-bold" id="file-title">
-                    Export Details
-                </h6>
-
+                <h6 class="fw-bold mb-2" id="file-title">Export Details</h6>
                 <div class="export-file-info">
-                    <div class="export-info-row">
-                        <span class="export-info-label">Format</span>
-                        <span
-                            class="export-info-value"
-                            id="file-format"
-                        >-</span>
-                    </div>
-
-                    <div class="export-info-row">
-                        <span class="export-info-label">File size</span>
-                        <span
-                            class="export-info-value"
-                            id="file-size"
-                        >-</span>
-                    </div>
-
-                    <div class="export-info-row">
-                        <span class="export-info-label">Contents</span>
-                        <span
-                            class="export-info-value"
-                            id="file-description"
-                        >-</span>
-                    </div>
-
-                    <p class="export-note">
-                        The downloaded file contains the latest available
-                        data from your reading list.
-                    </p>
+                    <div class="export-info-row"><span class="export-info-label">Format</span><span class="export-info-value" id="file-format">-</span></div>
+                    <div class="export-info-row"><span class="export-info-label">File size</span><span class="export-info-value" id="file-size">-</span></div>
+                    <div class="export-info-row"><span class="export-info-label">Contents</span><span class="export-info-value" id="file-description">-</span></div>
+                    <p class="export-note">The downloaded file contains the latest available data from your reading list.</p>
                 </div>
-
                 <div class="export-modal-actions">
-                    <button
-                        type="button"
-                        class="export-modal-btn"
-                        onclick="goBack()"
-                    >
-                        ← Back
-                    </button>
-
-                    <a
-                        id="download-trigger"
-                        href="#"
-                        class="export-modal-btn export-modal-btn-primary"
-                    >
-                        Confirm Download →
-                    </a>
+                    <button type="button" class="export-modal-btn" onclick="goBack()">← Back</button>
+                    <a id="download-trigger" href="#" class="export-modal-btn export-modal-btn-primary">Confirm Download →</a>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
 
 <script>
-    /* =====================================================
-    READING LIST FILTER SIDEBAR
-    ===================================================== */
-
-    function toggleReadingFilter(forceState) {
-        const sidebar = document.getElementById('rlFilterSidebar');
-        const overlay = document.getElementById('rlFilterOverlay');
-        const button = document.getElementById('rlFilterButton');
-
-        if (!sidebar || !overlay) return;
-
-        const shouldOpen = typeof forceState === 'boolean'
-            ? forceState
-            : !sidebar.classList.contains('active');
-
-        sidebar.classList.toggle('active', shouldOpen);
-        overlay.classList.toggle('active', shouldOpen);
-
-        sidebar.setAttribute('aria-hidden', String(!shouldOpen));
-
-        if (button) {
-            button.setAttribute('aria-expanded', String(shouldOpen));
-        }
-
-        document.body.style.overflow = shouldOpen ? 'hidden' : '';
-    }
-
-    /* =====================================================
-    READING LIST TAG FILTER
-    ===================================================== */
-
-    function handleTagSelection(checkbox) {
-        if (!checkbox || !checkbox.form) return;
-
-        checkbox.form.submit();
-    }
-
-    /* Close with Escape */
-
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            toggleReadingFilter(false);
-        }
-    });
-
-/* =====================================================
-   EXPORT DETAILS
-===================================================== */
+function toggleReadingFilter(forceState) {
+    const sidebar = document.getElementById('rlFilterSidebar');
+    const overlay = document.getElementById('rlFilterOverlay');
+    const button = document.getElementById('rlFilterButton');
+    if (!sidebar || !overlay) return;
+    const open = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('active');
+    sidebar.classList.toggle('active', open);
+    overlay.classList.toggle('active', open);
+    sidebar.setAttribute('aria-hidden', String(!open));
+    button?.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleReadingFilter(false); });
 
 function showDetails(type, url, size) {
-    const selectionArea = document.getElementById('selection-area');
-    const detArea = document.getElementById('details-area');
-
-    const fileTitle = document.getElementById('file-title');
-    const fileFormat = document.getElementById('file-format');
-    const fileSize = document.getElementById('file-size');
-    const fileDescription = document.getElementById('file-description');
-    const downloadTrigger = document.getElementById('download-trigger');
-
-    if (
-        !selectionArea ||
-        !detArea ||
-        !downloadTrigger
-    ) {
-        return;
-    }
-
-    if (type === 'TXT') {
-        fileTitle.textContent = 'Export Data (.txt)';
-        fileFormat.textContent = 'Plain Text (.txt)';
-        fileDescription.textContent =
-            'Title | Chapters | Season | Status | Rating';
-    } else if (type === 'ZIP') {
-        fileTitle.textContent = 'Full Backup (.zip)';
-        fileFormat.textContent = 'Compressed Archive (.zip)';
-        fileDescription.textContent =
-            'Database (.sqlite) + Media / Image Folder';
-    } else {
-        return;
-    }
-
-    fileSize.textContent = size || '-';
-    downloadTrigger.href = url;
-
-    // Sembunyikan pilihan format dan tampilkan detail.
-    selectionArea.classList.add('is-hidden');
-    detArea.classList.add('is-open');
+    const sel = document.getElementById('selection-area'), det = document.getElementById('details-area');
+    if (!sel || !det) return;
+    const map = {
+        TXT: ['Export Data (.txt)', 'Plain Text (.txt)', 'Title | Chapters | Season | Status | Rating'],
+        ZIP: ['Full Backup (.zip)', 'Compressed Archive (.zip)', 'Database (.sqlite) + Media / Image Folder']
+    };
+    if (!map[type]) return;
+    [document.getElementById('file-title').textContent, document.getElementById('file-format').textContent, document.getElementById('file-description').textContent] = map[type];
+    document.getElementById('file-size').textContent = size || '-';
+    document.getElementById('download-trigger').href = url;
+    sel.classList.add('is-hidden');
+    det.classList.add('is-open');
 }
-
 function goBack() {
-    const selectionArea = document.getElementById('selection-area');
-    const detArea = document.getElementById('details-area');
-
-    if (detArea) {
-        detArea.classList.remove('is-open');
-    }
-
-    if (selectionArea) {
-        selectionArea.classList.remove('is-hidden');
-    }
+    document.getElementById('details-area')?.classList.remove('is-open');
+    document.getElementById('selection-area')?.classList.remove('is-hidden');
 }
+document.getElementById('exportModal')?.addEventListener('hidden.bs.modal', goBack);
 
-/* Reset modal ketika ditutup */
-const exportModal = document.getElementById('exportModal');
-
-if (exportModal) {
-    exportModal.addEventListener('hidden.bs.modal', function () {
-        goBack();
-    });
-}
-
-/* =====================================================
-   BULK SELECT, EDIT, AND DELETE
-===================================================== */
-
-document.addEventListener('DOMContentLoaded', function () {
-    const btnDelete = document.getElementById('btn-delete-bulk');
-    const btnEdit = document.getElementById('btn-edit-bulk');
-    const selectAll = document.getElementById('select-all');
-
-    const getItemCheckboxes = () =>
-        Array.from(document.querySelectorAll('.item-checkbox'));
-
-    // Mengambil semua checkbox item berdasarkan alfabet.
-    function getGroupItems(groupCb) {
-        const group = groupCb.dataset.group;
-
-        if (!group) return [];
-
-        // GRID VIEW
-        const gridGroup = groupCb.closest('.rl-grid-group');
-
-        if (gridGroup) {
-            return Array.from(
-                gridGroup.querySelectorAll('.item-checkbox')
-            );
-        }
-
-        // LIST VIEW
-        const groupRow = groupCb.closest('.group-header-row');
-        const groupItems = [];
-
-        let nextRow = groupRow
-            ? groupRow.nextElementSibling
-            : null;
-
-        while (
-            nextRow &&
-            !nextRow.classList.contains('group-header-row')
-        ) {
-            const itemCb = nextRow.querySelector('.item-checkbox');
-
-            if (itemCb) {
-                groupItems.push(itemCb);
+document.addEventListener('DOMContentLoaded', () => {
+    const btnDelete = document.getElementById('btn-delete-bulk'), btnEdit = document.getElementById('btn-edit-bulk'), selectAll = document.getElementById('select-all');
+    const items = () => Array.from(document.querySelectorAll('.item-checkbox'));
+    const groupItems = cb => {
+        const grid = cb.closest('.rl-grid-group');
+        if (grid) return Array.from(grid.querySelectorAll('.item-checkbox'));
+        const row = cb.closest('.group-header-row');
+        if (!row) return [];
+        const res = [];
+        let next = row.nextElementSibling;
+        while (next && !next.classList.contains('group-header-row')) {
+            if (next.matches('tr')) {
+                const icb = next.querySelector('.item-checkbox');
+                if (icb) res.push(icb);
             }
-
-            nextRow = nextRow.nextElementSibling;
+            next = next.nextElementSibling;
         }
-
-        return groupItems;
-    }
-
-    function updateBulkButtons() {
-        const itemCheckboxes = getItemCheckboxes();
-        const checkedItems = itemCheckboxes.filter(cb => cb.checked);
-        const anyChecked = checkedItems.length > 0;
-
-        // Bulk buttons
-        if (btnDelete) {
-            btnDelete.style.display = anyChecked ? 'inline-flex' : 'none';
-        }
-
-        if (btnEdit) {
-            btnEdit.style.display = anyChecked ? 'inline-flex' : 'none';
-        }
-
-        // Select All
-        if (selectAll) {
-            selectAll.checked =
-                itemCheckboxes.length > 0 &&
-                checkedItems.length === itemCheckboxes.length;
-
-            selectAll.indeterminate =
-                checkedItems.length > 0 &&
-                checkedItems.length < itemCheckboxes.length;
-        }
-
-        // Update checkbox alfabet pada List dan Grid
-        document.querySelectorAll('.group-checkbox').forEach(groupCb => {
-            const groupItems = getGroupItems(groupCb);
-
-            const selectedCount =
-                groupItems.filter(cb => cb.checked).length;
-
-            groupCb.checked =
-                groupItems.length > 0 &&
-                selectedCount === groupItems.length;
-
-            groupCb.indeterminate =
-                selectedCount > 0 &&
-                selectedCount < groupItems.length;
+        return res;
+    };
+    const sync = () => {
+        const all = items(), checked = all.filter(c => c.checked), any = checked.length > 0;
+        if (btnDelete) btnDelete.style.display = any ? 'inline-flex' : 'none';
+        if (btnEdit) btnEdit.style.display = any ? 'inline-flex' : 'none';
+        if (selectAll) { selectAll.checked = all.length && checked.length === all.length; selectAll.indeterminate = any && checked.length < all.length; }
+        document.querySelectorAll('.group-checkbox').forEach(g => {
+            const gi = groupItems(g), sc = gi.filter(c => c.checked).length;
+            g.checked = gi.length && sc === gi.length;
+            g.indeterminate = sc > 0 && sc < gi.length;
         });
-    }
-
-    /* Select all items */
-    if (selectAll) {
-        selectAll.addEventListener('change', function () {
-            getItemCheckboxes().forEach(cb => {
-                cb.checked = this.checked;
-            });
-
-            updateBulkButtons();
-        });
-    }
-
-    /* Select items in one alphabet group */
-    document.querySelectorAll('.group-checkbox').forEach(groupCb => {
-        groupCb.addEventListener('change', function () {
-            const groupItems = getGroupItems(this);
-
-            groupItems.forEach(itemCb => {
-                itemCb.checked = this.checked;
-            });
-
-            updateBulkButtons();
-        });
+    };
+    selectAll?.addEventListener('change', () => { items().forEach(c => c.checked = selectAll.checked); sync(); });
+    document.addEventListener('change', e => {
+        if (e.target.matches('.group-checkbox')) { groupItems(e.target).forEach(c => c.checked = e.target.checked); sync(); }
+        else if (e.target.matches('.item-checkbox')) { sync(); }
     });
-
-    /* Track individual checkbox changes */
-    document.addEventListener('change', function (event) {
-        if (
-            event.target.classList.contains('item-checkbox') ||
-            event.target.classList.contains('group-checkbox')
-        ) {
-            updateBulkButtons();
-        }
-    });
-
-    updateBulkButtons();
+    sync();
+    window.syncBulkSelection = sync;
 });
 
-/* =====================================================
-   BULK EDIT
-===================================================== */
+document.body.addEventListener('htmx:afterSwap', e => {
+    if (e.target?.id !== 'tabel-body') return;
+    const tpl = e.target.querySelector('#rlGridSearchTemplate');
+    const gridView = document.getElementById('rlGridView');
+    if (tpl && gridView) {
+        gridView.innerHTML = '';
+        gridView.appendChild(tpl.content.cloneNode(true));
+        tpl.closest('tr')?.remove();
+    }
+    window.syncBulkSelection?.();
+});
 
 function prepareBulkEdit() {
-    const selected = document.querySelectorAll('.item-checkbox:checked');
-    const ids = Array.from(selected).map(cb => cb.value).join(',');
-
-    if (!ids) return;
-
-    window.location.href =
-        "{% url 'reading_edit_bulk' %}?ids=" + encodeURIComponent(ids);
+    const ids = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(c => c.value).join(',');
+    if (ids) window.location.href = "{% url 'reading_edit_bulk' %}?ids=" + encodeURIComponent(ids);
 }
-
-/* =====================================================
-   BULK DELETE
-===================================================== */
-
 function prepareBulkDelete() {
-    const selected = document.querySelectorAll('.item-checkbox:checked');
-    const ids = Array.from(selected).map(cb => cb.value).join(',');
-
-    const hiddenInput = document.getElementById('selected_ids');
-
-    if (hiddenInput) {
-        hiddenInput.value = ids;
-    }
-
-    const modalBody = document.getElementById('modal-body-text');
-
-    if (modalBody) {
-        if (selected.length === 1) {
-            const row = selected[0].closest('tr');
-            const title = row ? row.cells[1].innerText.trim() : 'Item';
-
-            modalBody.textContent =
-                'Are you sure you want to delete "' + title + '"?';
-        } else {
-            modalBody.textContent =
-                'Are you sure you want to delete these ' +
-                selected.length + ' items?';
-        }
-    }
+    const sel = document.querySelectorAll('.item-checkbox:checked');
+    const hidden = document.getElementById('selected_ids');
+    if (hidden) hidden.value = Array.from(sel).map(c => c.value).join(',');
+    const body = document.getElementById('modal-body-text');
+    if (!body) return;
+    const title = sel[0]?.closest('tr')?.cells[1]?.innerText.trim() || sel[0]?.closest('.rl-library-card')?.querySelector('.rl-library-card-title')?.textContent.trim() || 'Item';
+    body.textContent = sel.length === 1 ? `Are you sure you want to delete "${title}"?` : `Are you sure you want to delete these ${sel.length} items?`;
 }
 
-/* =====================================================
-   ALPHABET NAVIGATION AND HIGHLIGHT
-===================================================== */
-
-document.addEventListener('click', function (event) {
-    const link = event.target.closest('.alphabet-link');
-
+document.addEventListener('click', e => {
+    const link = e.target.closest('.alphabet-link');
     if (!link) return;
-
-    event.preventDefault();
-
-    const targetId = link.getAttribute('href');
-
-    if (!targetId || targetId === '#') return;
-
-    const listView = document.getElementById('rlListView');
-    const gridView = document.getElementById('rlGridView');
-
-    // Deteksi tampilan yang sedang aktif
-    const isGrid =
-        gridView && window.getComputedStyle(gridView).display !== 'none';
-
-    const activeView = isGrid ? gridView : listView;
-
-    if (!activeView) return;
-
-    // Cari grup alfabet di tampilan yang sedang aktif
-    const groupContainer = Array.from(
-        activeView.querySelectorAll('[id]')
-    ).find(element => element.id === targetId.substring(1));
-
-    if (!groupContainer) return;
-
-    // Grid menggunakan header di dalam container grup
-    const targetElement = isGrid
-        ? groupContainer.querySelector('.group-header-row')
-        : groupContainer;
-
-    if (!targetElement) return;
-
-    targetElement.classList.remove('highlight-active');
-
-    targetElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-    });
-
-    const highlight = function () {
-        targetElement.classList.add('highlight-active');
-    };
-
-    if ('onscrollend' in window) {
-        window.addEventListener('scrollend', highlight, { once: true });
-    } else {
-        setTimeout(highlight, 500);
-    }
+    e.preventDefault();
+    const id = link.getAttribute('href')?.slice(1);
+    if (!id) return;
+    const grid = document.getElementById('rlGridView'), list = document.getElementById('rlListView');
+    const isGrid = grid && getComputedStyle(grid).display !== 'none';
+    const target = isGrid ? grid.querySelector(`[data-group-anchor="${id}"] .group-header-row`) : list?.querySelector(`#${CSS.escape(id)}`);
+    if (!target) return;
+    target.classList.remove('highlight-active');
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const hl = () => target.classList.add('highlight-active');
+    'onscrollend' in window ? window.addEventListener('scrollend', hl, { once: true }) : setTimeout(hl, 500);
 });
 
-/* =====================================================
-   LIST / GRID VIEW SWITCH
-===================================================== */
-
 function setReadingView(view) {
-    const listView = document.getElementById('rlListView');
-    const gridView = document.getElementById('rlGridView');
-
-    const listButton = document.getElementById('btn-list-view');
-    const gridButton = document.getElementById('btn-grid-view');
-
-    if (!listView || !gridView) return;
-
+    const list = document.getElementById('rlListView'), grid = document.getElementById('rlGridView');
+    if (!list || !grid) return;
     const isGrid = view === 'grid';
-
-    listView.style.display = isGrid ? 'none' : 'block';
-    gridView.style.display = isGrid ? 'block' : 'none';
-
-    listButton?.classList.toggle('active', !isGrid);
-    gridButton?.classList.toggle('active', isGrid);
+    list.style.display = isGrid ? 'none' : 'block';
+    grid.style.display = isGrid ? 'block' : 'none';
+    document.getElementById('btn-list-view')?.classList.toggle('active', !isGrid);
+    document.getElementById('btn-grid-view')?.classList.toggle('active', isGrid);
 }
+
+document.body.addEventListener('htmx:afterSwap', (e) => {
+    if (e.target?.id !== 'tabel-body') return;
+    const tpl = e.target.querySelector('#rlGridSearchTemplate');
+    const gridView = document.getElementById('rlGridView');
+    if (tpl && gridView) {
+        gridView.innerHTML = '';
+        gridView.appendChild(tpl.content.cloneNode(true));
+        tpl.closest('tr')?.remove();
+    }
+    document.dispatchEvent(new Event('change'));
+});
 </script>
 
 {% endblock %}

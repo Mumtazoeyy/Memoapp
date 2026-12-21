@@ -1,87 +1,69 @@
 {% if search_type == 'history' %}
     {% for log in histories %}
-    <tr class="animate-fade-up" style="animation-delay: {{ forloop.counter0|add:2 }}00ms;">
-        <td class="text-center" style="width: 40px;">{{ forloop.counter }}</td>
-        <td class="fw-bold col-title" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ log.filename }}">
-            {{ log.filename }}
-        </td>
-        <td>{{ log.imported_at|date:"d M Y, H:i" }}</td>
-        <td>{{ log.total_items }}</td>
-        <td class="text-center">
-            <a href="{% url 'history_detail' log.id %}" class="btn btn-sm btn-outline-dark rounded-0 px-2">View</a>
-            <a href="{% url 'download_history' log.id %}" class="btn btn-sm btn-dark rounded-0 px-2">Download</a>
-        </td>
-        <td class="text-center" style="width: 40px;">
-            <input type="checkbox" class="item-checkbox" value="{{ log.id }}">
-        </td>
-    </tr>
+        <tr>
+            <td class="history-number">{{ forloop.counter }}</td>
+            <td class="history-filename" title="{{ log.filename }}">{{ log.filename }}</td>
+            <td class="history-date">{{ log.imported_at|date:"d M Y, H:i" }}</td>
+            <td class="history-total">{{ log.total_items }}</td>
+            <td class="history-actions-cell">
+                <div class="history-row-actions">
+                    <a href="{% url 'history_detail' log.id %}" class="history-row-btn history-row-btn-view">View</a>
+                    <a href="{% url 'download_history' log.id %}" class="history-row-btn history-row-btn-download">Download</a>
+                </div>
+            </td>
+            <td class="history-select-cell">
+                <input type="checkbox" class="item-checkbox history-checkbox" value="{{ log.id }}" aria-label="Select {{ log.filename }}">
+            </td>
+        </tr>
     {% empty %}
-    <tr>
-        <td colspan="6" class="text-center py-5 text-muted small">No results found.</td>
-    </tr>
+        <tr>
+            <td colspan="6" class="history-empty">
+                <div class="history-empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                        <path d="M14 2v6h6M8 13h8M8 17h8"/>
+                    </svg>
+                </div>
+                <strong>No results found</strong>
+                <span>Try another file name keyword.</span>
+            </td>
+        </tr>
     {% endfor %}
 
 {% else %}
     {% regroup reading_items by title|slice:":1"|upper as grouped_list %}
     {% for group in grouped_list %}
-        <!-- Baris Header Grup -->
         <tr id="group-{{ group.grouper }}" class="group-header-row">
-            <td colspan="9" style="background-color: #f8f9fa; font-weight: bold; padding: 10px; border-bottom: 2px solid #000;">
-                <div class="d-flex justify-content-between align-items-center w-100">
-                    <span class="ps-2">{{ group.grouper }} | ••••</span>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="text-muted small group-total-text">Total: {{ group.list|length }} titles</span>
-                        <div style="width: 40px; display: flex; justify-content: center;">
-                            <input type="checkbox" class="group-checkbox" data-group="{{ group.grouper }}">
-                        </div>
-                    </div>
+            <td colspan="9">
+                <div class="group-info">
+                    <span>{{ group.grouper }} | ••••</span>
+                    <span class="group-total-text">Total: {{ group.list|length }}</span>
+                </div>
+                <div class="group-checkbox-wrap">
+                    <input type="checkbox" class="group-checkbox" data-group="{{ group.grouper }}" aria-label="Select group {{ group.grouper }}">
                 </div>
             </td>
         </tr>
 
-        <!-- Baris Item Data -->
         {% for item in group.list %}
-        <tr class="animate-fade-up" style="animation-delay: {{ forloop.counter0|add:2 }}00ms;">
-            <td class="text-center">
-                <div class="d-flex justify-content-center align-items-center gap-1">
-                    <span class="fw-medium text-muted">{{ forloop.counter }}</span>
-                    <span style="color: #ffc107; font-size: 0.8rem;">{% if item.favorit %}★{% endif %}</span>
+        <tr>
+            <td>
+                <div class="d-flex align-items-center w-100">
+                    <div class="fw-medium text-muted" style="flex:1;text-align:center;">{{ forloop.counter }}</div>
+                    <div style="width:20px;text-align:right;font-size:.8rem;">{% if item.favorit %}★{% endif %}</div>
                 </div>
             </td>
-            
-            <!-- 1. TITLE (Diberi Ellipsis) -->
-            <td class="fw-bold text-dark text-start col-title" style="max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ item.title }}">
-                <a href="{% url 'reading_item_detail' item.id %}" class="text-dark text-decoration-none d-block overflow-hidden text-truncate">
-                    {{ item.title }}
-                </a>
+            <td class="fw-bold text-dark text-start col-title" title="{{ item.title }}">
+                <a href="{% url 'reading_item_detail' item.id %}">{{ item.title }}</a>
             </td>
-            
-            <!-- 2. CHAPTERS (Diberi Ellipsis) -->
-            <td class="text-end px-2 col-chapters" style="max-width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Ch. {{ item.chapters }}">
-                Ch. {{ item.chapters }}
-            </td>
-            
-            <!-- 3. SEASON (Diberi Ellipsis) -->
-            <td class="text-end px-2 col-season" style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{% if item.season %}{{ item.season }}{% else %}-{% endif %}">
-                {% if item.season %}{{ item.season }}{% else %}-{% endif %}
-            </td>
-            
-            <!-- Status (Dibiarkan biasa) -->
-            <td class="text-end px-2">{% if item.status and item.status.id != 1 %}{{ item.status.name }}{% else %}-{% endif %}</td>
-            
-            <!-- Rating (Dibiarkan biasa) -->
-            <td class="text-dark fw-bold text-end px-2">{{ item.rating }}</td>
-            
-            <!-- Type (Dibiarkan biasa) -->
-            <td class="text-end px-2">{% if item.Type and item.Type.id != 1 %}{{ item.Type.name }}{% else %}-{% endif %}</td>
-            
-            <!-- 4. NOTES (Diberi Ellipsis) -->
-            <td class="text-end px-2 col-notes" style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{% if item.notes %}{{ item.notes }}{% else %}-{% endif %}">
-                {% if item.notes %}{{ item.notes }}{% else %}-{% endif %}
-            </td>
-            
+            <td class="text-end" title="Ch. {{ item.chapters }}">Ch. {{ item.chapters }}</td>
+            <td class="text-end col-season">{% if item.season %}{{ item.season }}{% else %}-{% endif %}</td>
+            <td class="text-end">{% if item.status and item.status.id != 1 %}{{ item.status.name }}{% else %}-{% endif %}</td>
+            <td class="text-dark fw-bold text-end">{{ item.rating }}</td>
+            <td class="text-end">{% if item.Type and item.Type.id != 1 %}{{ item.Type.name }}{% else %}-{% endif %}</td>
+            <td class="text-end col-notes" title="{{ item.notes }}">{% if item.notes %}{{ item.notes }}{% else %}-{% endif %}</td>
             <td class="text-center">
-                <input type="checkbox" class="item-checkbox" value="{{ item.id }}">
+                <input type="checkbox" class="item-checkbox" value="{{ item.id }}" aria-label="Select {{ item.title }}">
             </td>
         </tr>
         {% endfor %}
@@ -90,23 +72,59 @@
             <td colspan="9" class="text-center py-5 text-muted small">No results found.</td>
         </tr>
     {% endfor %}
-{% endif %}
 
-<script>
-document.querySelectorAll('.group-checkbox').forEach(groupCb => {
-    groupCb.removeEventListener('change', arguments.callee);
-    groupCb.addEventListener('change', function() {
-        const row = this.closest('tr'); 
-        let nextRow = row.nextElementSibling;
-        
-        while (nextRow && !nextRow.querySelector('td[colspan="9"]')) {
-            const itemCb = nextRow.querySelector('.item-checkbox');
-            if (itemCb) itemCb.checked = this.checked;
-            nextRow = nextRow.nextElementSibling;
-        }
-        if (typeof updateBulkButtons === 'function') {
-            updateBulkButtons();
-        }
-    });
-});
-</script>
+    {# Simpan HTML grid di dalam <template> agar tidak merusak parser <tbody> #}
+    <tr class="d-none" aria-hidden="true">
+        <td colspan="9">
+            <template id="rlGridSearchTemplate">
+                {% if reading_items %}
+                    {% regroup reading_items by title|slice:":1"|upper as grouped_list %}
+                    {% for group in grouped_list %}
+                    <div class="rl-grid-group" data-group-anchor="group-{{ group.grouper }}">
+                        <div class="group-header-row">
+                            <div class="group-info">
+                                <span>{{ group.grouper }} | ••••</span>
+                                <span class="group-total-text">Total: {{ group.list|length }}</span>
+                            </div>
+                            <div class="group-checkbox-wrap">
+                                <input type="checkbox" class="group-checkbox" data-group="{{ group.grouper }}" aria-label="Select group {{ group.grouper }}">
+                            </div>
+                        </div>
+                        <div class="rl-library-grid">
+                            {% for item in group.list %}
+                            <div class="rl-library-item">
+                                <article class="rl-library-card">
+                                    <div class="rl-library-cover-wrapper">
+                                        <a href="{% url 'reading_item_detail' item.id %}" class="rl-library-card-link">
+                                            {% if item.image %}<img src="{{ item.image.url }}" class="rl-library-cover" alt="{{ item.title }}" loading="lazy">
+                                            {% else %}<div class="rl-library-placeholder">No Cover</div>{% endif %}
+                                        </a>
+                                        <input type="checkbox" class="item-checkbox rl-library-checkbox" value="{{ item.id }}" data-group="{{ group.grouper }}" aria-label="Select {{ item.title }}">
+                                        {% with item_type=item.Type.name|default:""|lower %}
+                                            {% if item_type == 'manga' %}<span class="rl-library-country-flag" title="Japan"><img src="https://flagcdn.com/w80/jp.png" alt="Japan" loading="lazy"></span>
+                                            {% elif item_type == 'manhua' %}<span class="rl-library-country-flag" title="China"><img src="https://flagcdn.com/w80/cn.png" alt="China" loading="lazy"></span>
+                                            {% elif item_type == 'manhwa' %}<span class="rl-library-country-flag" title="South Korea"><img src="https://flagcdn.com/w80/kr.png" alt="South Korea" loading="lazy"></span>{% endif %}
+                                        {% endwith %}
+                                    </div>
+                                    <a href="{% url 'reading_item_detail' item.id %}" class="rl-library-card-link">
+                                        <div class="rl-library-card-body">
+                                            <h2 class="rl-library-card-title" title="{{ item.title }}">{{ item.title }}</h2>
+                                            <div class="rl-library-card-meta">
+                                                <span>Ch. {{ item.chapters }}{% if item.favorit %} ★{% endif %}</span>
+                                                <span>{% if item.status and item.status.id != 1 %}{{ item.status.name }}{% else %}-{% endif %}</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </article>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="rl-library-empty">No results found.</div>
+                {% endif %}
+            </template>
+        </td>
+    </tr>
+{% endif %}

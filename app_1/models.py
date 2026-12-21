@@ -3,7 +3,32 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save, post_migrate
 from django.dispatch import receiver
 from django.apps import apps
-from django.db.models import Avg, Count
+
+from .image_utils import to_webp_content
+
+def _apply_webp_if_needed(instance, field_name, size, quality):
+    field = getattr(instance, field_name, None)
+    if not field:
+        return
+
+    should_convert = False
+    if not instance.pk:
+        should_convert = True
+    else:
+        old_name = (
+            type(instance)
+            .objects.filter(pk=instance.pk)
+            .values_list(field_name, flat=True)
+            .first()
+        )
+        if old_name != field.name or not (field.name or "").lower().endswith(".webp"):
+            should_convert = True
+
+    if should_convert:
+        converted = to_webp_content(field, max_size=size, quality=quality)
+        if converted:
+            new_name, content = converted
+            field.save(new_name, content, save=False)
 
 # Model Master (Dikelola Admin/Staff)
 class Item(models.Model):
@@ -28,6 +53,10 @@ class Item(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        _apply_webp_if_needed(self, "image", (600, 900), 78)
+        super().save(*args, **kwargs)
 
     # --- 2. PINDAHKAN PROPERTI INI KE MODEL ITEM ---
     @property
@@ -125,6 +154,10 @@ class ReadingItem(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     last_edited_at = models.DateTimeField(auto_now=True)
 
+    def save(self, *args, **kwargs):
+        _apply_webp_if_needed(self, "image", (600, 900), 78)
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.title
 
@@ -141,6 +174,11 @@ class Profile(models.Model):
     reminder_email = models.EmailField(blank=True, null=True)
     reminder_frequency = models.IntegerField(default=30) # Menyimpan nilai 7, 30, atau 90
     last_reminder_sent = models.DateTimeField(blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        _apply_webp_if_needed(self, "avatar", (400, 400), 80)
+        _apply_webp_if_needed(self, "cover", (1200, 600), 75)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.user.username}'s Profile"

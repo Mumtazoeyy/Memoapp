@@ -1,73 +1,263 @@
-<!-- FITUR SORT -->
-<div class="mb-4">
-    <label class="small fw-bold mb-2">Sort By</label>
-    <div class="d-flex flex-wrap gap-2">
-        {% for sort_val, sort_label in sort_options %}
-        <button type="submit" name="sort" value="{{ sort_val }}" 
-                class="btn btn-sm rounded-pill {% if request.GET.sort == sort_val or not request.GET.sort and sort_val == 'az' %}btn-danger-custom{% else %}btn-white-custom{% endif %}">
-            {{ sort_label }}
-        </button>
+<style>
+    .mono-filter {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        color: #171717;
+        font-size: 11px;
+        line-height: 1.45;
+    }
+
+    .mono-filter-group {
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    .mono-filter-group:last-of-type {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .mono-filter-label {
+        display: block;
+        margin: 0 0 8px;
+        color: #777;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+    }
+
+    .mono-sort-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .mono-sort-btn {
+        padding: 5px 9px;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        background: #fff;
+        color: #333;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .mono-sort-btn:hover {
+        border-color: #bcbcbc;
+        background: #f5f5f5;
+        color: #171717;
+    }
+
+    .mono-sort-btn.is-active {
+        border-color: #171717;
+        background: #171717;
+        color: #fff;
+    }
+
+    .mono-filter-title {
+        margin: 0;
+        color: #171717;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -.2px;
+    }
+
+    .mono-choice {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+        padding: 4px 6px;
+        border-radius: 2px;
+        color: #333;
+        font-size: 11px;
+        cursor: pointer;
+        transition: background-color .15s ease;
+    }
+
+    .mono-choice:hover {
+        background: #fafafa;
+        color: #171717;
+    }
+
+    .mono-choice input[type="radio"],
+    .mono-choice input[type="checkbox"] {
+        width: 13px;
+        height: 13px;
+        margin: 0;
+        accent-color: #171717;
+        cursor: pointer;
+    }
+
+    .mono-tag-all {
+        display: inline-block;
+        margin-bottom: 6px;
+        padding: 3px 7px;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        background: #fff;
+        color: #555;
+        font-size: 10px;
+        text-decoration: none;
+    }
+
+    .mono-tag-all:hover {
+        border-color: #bcbcbc;
+        color: #171717;
+    }
+
+    .mono-tag-all.is-active {
+        border-color: #171717;
+        background: #171717;
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .mono-filter-reset {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 34px;
+        padding: 7px 12px;
+        border: 1px solid #171717;
+        border-radius: 3px;
+        background: #fff;
+        color: #171717;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .5px;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: background-color .15s ease, color .15s ease;
+    }
+
+    .mono-filter-reset:hover {
+        background: #171717;
+        color: #fff;
+    }
+</style>
+
+<div class="mono-filter">
+
+    <!-- FITUR SORT -->
+    <div class="mono-filter-group">
+        <label class="mono-filter-label">Sort By</label>
+        <div class="mono-sort-list">
+            {% for sort_val, sort_label in sort_options %}
+            <button
+                type="submit"
+                name="sort"
+                value="{{ sort_val }}"
+                class="mono-sort-btn {% if request.GET.sort == sort_val or not request.GET.sort and sort_val == 'az' %}is-active{% endif %}"
+            >
+                {{ sort_label }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <h5 class="mono-filter-title">Filter</h5>
+
+    <!-- Type (Radio) -->
+    <div class="mono-filter-group">
+        <label class="mono-filter-label">Type</label>
+
+        <label class="mono-choice" for="t_all">
+            <input
+                type="radio"
+                name="Type"
+                value=""
+                onchange="this.form.submit()"
+                id="t_all"
+                {% if not request.GET.Type %}checked{% endif %}
+            >
+            <span>All</span>
+        </label>
+
+        {% for cat in categories %}
+        <label class="mono-choice" for="t_{{ cat.id }}">
+            <input
+                type="radio"
+                name="Type"
+                value="{{ cat.id }}"
+                onchange="this.form.submit()"
+                id="t_{{ cat.id }}"
+                {% if request.GET.Type|add:"0" == cat.id %}checked{% endif %}
+            >
+            <span>{{ cat.name }}</span>
+        </label>
         {% endfor %}
     </div>
-</div>
 
-<h5 class="fw-bold mb-3">Filter</h5>
+    <!-- Status (Radio) -->
+    <div class="mono-filter-group">
+        <label class="mono-filter-label">Status</label>
 
-<!-- Type (Radio) -->
-<div class="mb-3">
-    <label class="small fw-bold">Type</label>
-    <div class="form-check">
-        <input class="form-check-input" type="radio" name="Type" value="" onchange="this.form.submit()" id="t_all" {% if not request.GET.Type %}checked{% endif %}>
-        <label class="form-check-label small" for="t_all">All</label>
-    </div>
-    {% for cat in categories %}
-    <div class="form-check">
-        <input class="form-check-input" type="radio" name="Type" value="{{ cat.id }}" 
-               onchange="this.form.submit()" id="t_{{cat.id}}" 
-               {% if request.GET.Type|add:"0" == cat.id %}checked{% endif %}>
-        <label class="form-check-label small" for="t_{{cat.id}}">{{ cat.name }}</label>
-    </div>
-    {% endfor %}
-</div>
+        <label class="mono-choice" for="s_all">
+            <input
+                type="radio"
+                name="status"
+                value=""
+                onchange="this.form.submit()"
+                id="s_all"
+                {% if not request.GET.status %}checked{% endif %}
+            >
+            <span>All</span>
+        </label>
 
-<!-- Status (Radio) -->
-<div class="mb-3">
-    <label class="small fw-bold">Status</label>
-    <div class="form-check">
-        <input class="form-check-input" type="radio" name="status" value="" onchange="this.form.submit()" id="s_all" {% if not request.GET.status %}checked{% endif %}>
-        <label class="form-check-label small" for="s_all">All</label>
+        {% for stat in statuses %}
+        <label class="mono-choice" for="s_{{ stat.id }}">
+            <input
+                type="radio"
+                name="status"
+                value="{{ stat.name }}"
+                onchange="this.form.submit()"
+                id="s_{{ stat.id }}"
+                {% if request.GET.status == stat.name %}checked{% endif %}
+            >
+            <span>{{ stat.name }}</span>
+        </label>
+        {% endfor %}
     </div>
-    {% for stat in statuses %}
-    <div class="form-check">
-        <input class="form-check-input" type="radio" name="status" value="{{ stat.name }}" 
-               onchange="this.form.submit()" id="s_{{stat.id}}" 
-               {% if request.GET.status == stat.name %}checked{% endif %}>
-        <label class="form-check-label small" for="s_{{stat.id}}">{{ stat.name }}</label>
-    </div>
-    {% endfor %}
-</div>
 
-<!-- Genre/Tags -->
-<div class="mb-3" id="tag-container">
-    <label class="small fw-bold">Genre (Tags)</label>
-    
-    <!-- Link "All" akan membersihkan filter tag dari URL -->
-    <a href="?{% for key, val in request.GET.items %}{% if key != 'tag' %}{{ key }}={{ val }}&{% endif %}{% endfor %}" 
-       class="d-block small text-decoration-none mb-2 {% if not active_tags %}fw-bold text-dark{% else %}text-muted{% endif %}">
-       All
+    <!-- Genre/Tags -->
+    <div class="mono-filter-group" id="tag-container">
+        <label class="mono-filter-label">Genre (Tags)</label>
+
+        <a
+            href="?{% for key, val in request.GET.items %}{% if key != 'tag' %}{{ key }}={{ val }}&{% endif %}{% endfor %}"
+            class="mono-tag-all {% if not active_tags %}is-active{% endif %}"
+        >
+            All
+        </a>
+
+        {% for tag in tags %}
+        <label class="mono-choice" for="g_{{ tag.id }}">
+            <input
+                class="tag-checkbox"
+                type="checkbox"
+                name="tag"
+                value="{{ tag.id }}"
+                onchange="handleTagSelection(this)"
+                id="g_{{ tag.id }}"
+                {% if tag.id in active_tags %}checked{% endif %}
+            >
+            <span>{{ tag.name }}</span>
+        </label>
+        {% endfor %}
+    </div>
+
+    <a
+        href="{% if request.resolver_match.url_name == 'reading_list' %}{% url 'reading_list' %}{% else %}{% url 'library' %}{% endif %}"
+        class="mono-filter-reset"
+    >
+        Reset
     </a>
 
-    {% for tag in tags %}
-    <div class="form-check">
-        <input class="form-check-input tag-checkbox" type="checkbox" name="tag" value="{{ tag.id }}" 
-               onchange="handleTagSelection(this)" id="g_{{tag.id}}" 
-               {% if tag.id in active_tags %}checked{% endif %}>
-        <label class="form-check-label small" for="g_{{tag.id}}">{{ tag.name }}</label>
-    </div>
-    {% endfor %}
 </div>
-
-<a href="{% if request.resolver_match.url_name == 'reading_list' %}{% url 'reading_list' %}{% else %}{% url 'library' %}{% endif %}"
-   class="btn btn-outline-dark btn-sm rounded-0 w-100">
-    Reset
-</a>

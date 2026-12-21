@@ -181,7 +181,7 @@ document.addEventListener("DOMContentLoaded", function () {
     --reading-radius: 4px;
 
     width: 100%;
-    padding: 28px 20px 40px;
+    padding: 12px 20px 16px;
     background: #fff;
     color: var(--reading-text);
     font-family: inherit;
@@ -639,7 +639,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 @media (max-width: 767.98px) {
     .reading-page {
-        padding: 20px 14px 30px;
+        padding: 10px 14px 14px;
     }
 
     .reading-hero {
@@ -702,16 +702,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
 @media (max-width: 480px) {
     .reading-page {
-        padding: 14px 10px 24px;
+        padding: 4px 10px 8px !important; /* Jarak luar atas (4px) & bawah (8px) sangat rapat */
     }
 
     .reading-hero {
-        padding: 34px 18px 24px;
+        padding: 20px 16px 18px !important; /* Ruang dalam kotak atas diperkecil dari 34px/24px */
     }
 
     .reading-label {
         gap: 9px;
-        margin-bottom: 20px;
+        margin-bottom: 12px; /* Sebelumnya 20px */
         font-size: 9px;
         letter-spacing: 1.4px;
     }
@@ -721,49 +721,75 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     .reading-title {
-        font-size: 29px;
+        margin-bottom: 10px; /* Sebelumnya 16px */
+        font-size: 26px; /* Sedikit diperkecil agar tidak terlalu banyak baris */
         line-height: 1.22;
         letter-spacing: -0.9px;
     }
 
     .reading-description {
         font-size: 12px;
-        line-height: 1.8;
+        line-height: 1.65;
     }
 
     .reading-actions {
         flex-direction: column;
-        gap: 10px;
-        margin-top: 24px;
+        gap: 8px;
+        margin-top: 16px; /* Sebelumnya 24px */
     }
 
     .reading-actions .reading-button,
     .reading-dashboard-button,
     .reading-note-button {
         width: 100%;
+        min-height: 40px; /* Tombol sedikit lebih ramping di HP */
+        padding: 10px 16px;
     }
 
     .reading-stats {
-        margin-top: 28px;
+        margin-top: 18px; /* Sebelumnya 28px */
+        padding-top: 6px;
+    }
+
+    .reading-stat,
+    .reading-stat:first-child {
+        padding: 12px 0; /* Jarak antar item statistik lebih rapat */
+    }
+
+    .reading-content {
+        gap: 10px;
+        margin-top: 10px; /* Jarak kotak atas ke kotak bawah dirapatkan */
     }
 
     .reading-panel,
     .reading-note {
-        padding: 20px;
+        padding: 16px; /* Sebelumnya 20px */
+    }
+
+    .reading-panel-header {
+        margin-bottom: 14px;
     }
 
     .reading-panel-title {
-        font-size: 24px;
+        font-size: 22px;
+    }
+
+    .reading-panel-description {
+        margin-bottom: 16px;
+        line-height: 1.65;
     }
 
     .reading-panel-footer {
         align-items: flex-start;
         flex-direction: column;
+        padding-top: 14px;
     }
 
     .reading-footer {
         flex-direction: column;
-        gap: 7px;
+        gap: 5px;
+        margin-top: 12px; /* Jarak ke tulisan footer bawah dirapatkan */
+        padding-top: 12px;
     }
 
     .desktop-break {

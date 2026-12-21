@@ -94,6 +94,7 @@ def home_master(request):
 
 from django.db.models import Q
 
+@login_required
 def search_view(request):
     query = request.GET.get('q')
     search_type = request.GET.get('type')
@@ -104,31 +105,33 @@ def search_view(request):
         if query:
             items = items.filter(filename__icontains=query)
 
+        histories = list(items.order_by('-imported_at', '-id'))
+        _attach_and_calculate_histories_size(histories)
+
         return render(request, 'search_results_partial.html', {
-            'histories': items.order_by('-imported_at'),
-            'search_type': 'history'
+            'histories': histories,
+            'search_type': 'history',
         })
 
-    else:
-        Type_id = request.GET.get('Type')
+    Type_id = request.GET.get('Type')
 
-        items = ReadingItem.objects.select_related('Type').filter(
-            user=request.user
+    items = ReadingItem.objects.select_related('Type').filter(
+        user=request.user
+    )
+
+    if query:
+        items = items.filter(
+            Q(title__icontains=query) |
+            Q(alternative_title__icontains=query)
         )
 
-        if query:
-            items = items.filter(
-                Q(title__icontains=query) |
-                Q(alternative_title__icontains=query)
-            )
+    if Type_id:
+        items = items.filter(Type__id=Type_id)
 
-        if Type_id:
-            items = items.filter(Type__id=Type_id)
-
-        return render(request, 'search_results_partial.html', {
-            'reading_items': items,
-            'search_type': 'reading'
-        })
+    return render(request, 'search_results_partial.html', {
+        'reading_items': items,
+        'search_type': 'reading',
+    })
 
 
 def about_view(request):
@@ -436,6 +439,23 @@ def _create_item_from_payload(user, payload, archive=None, zip_file=None):
 
     return item
 
+MAX_IMPORT_HISTORY_PER_USER = 5
+
+
+def _prune_old_import_histories(user, keep=MAX_IMPORT_HISTORY_PER_USER):
+    histories = list(
+        ImportHistory.objects.filter(user=user).order_by("-imported_at", "-id")
+    )
+    stale_histories = histories[keep:]
+
+    for history in stale_histories:
+        if history.file:
+            try:
+                history.file.delete(save=False)
+            except OSError:
+                pass
+        history.delete()
+
 
 def _record_import_history(user, uploaded_file, count):
     """Menyimpan riwayat impor untuk pengguna yang sedang login."""
@@ -454,7 +474,7 @@ def _record_import_history(user, uploaded_file, count):
         status="Success",
         file=uploaded_file,
     )
-
+    _prune_old_import_histories(user, keep=MAX_IMPORT_HISTORY_PER_USER)
 
 # =========================================================
 # IMPORT TXT
@@ -1611,12 +1631,39 @@ from django.shortcuts import render
 from .models import ImportHistory
 from django.contrib.auth.decorators import login_required
 
+def _format_file_size(num_bytes):
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.1f} KB"
+    return f"{num_bytes / (1024 * 1024):.2f} MB"
+
+
+def _attach_and_calculate_histories_size(histories):
+    total_bytes = 0
+    for log in histories:
+        size_bytes = 0
+        if log.file:
+            try:
+                size_bytes = log.file.size
+            except (OSError, ValueError, NotImplementedError):
+                size_bytes = 0
+        log.file_size_label = _format_file_size(size_bytes) if size_bytes else "-"
+        total_bytes += size_bytes
+    return _format_file_size(total_bytes)
+
 @login_required
 def history_view(request):
-    histories = ImportHistory.objects.filter(user=request.user).order_by('-imported_at')
+    histories = list(
+        ImportHistory.objects.filter(user=request.user).order_by('-imported_at', '-id')
+    )
+    total_history_size = _attach_and_calculate_histories_size(histories)
+
     return render(request, 'history.html', {
         'histories': histories,
-        'search_type': 'history'  # Penting untuk sinkronisasi dengan form dan template partial
+        'total_history_size': total_history_size,
+        'max_history': MAX_IMPORT_HISTORY_PER_USER,
+        'search_type': 'history',
     })
 
 from django.http import FileResponse, Http404
@@ -2587,9 +2634,11 @@ def delete_history(request):
                 histories = ImportHistory.objects.filter(id__in=id_list, user=request.user)
                 
                 for history in histories:
-                    # Hapus file fisik jika ada
-                    if history.file and os.path.exists(history.file.path):
-                        os.remove(history.file.path)
+                    if history.file:
+                        try:
+                            history.file.delete(save=False)
+                        except OSError:
+                            pass
                 
                 # Hapus record dari database
                 histories.delete()

@@ -383,6 +383,13 @@
         color: #333;
         font-variant-numeric: tabular-nums;
     }
+    
+    .history-table .history-size {
+        width: 90px;
+        color: #666;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
 
     .history-table .history-actions-cell {
         min-width: 155px;
@@ -595,6 +602,38 @@
             width: 34px;
         }
     }
+
+    /* ========================================
+       RETENTION NOTICE
+    ======================================== */
+
+    .history-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        width: 100%;
+        margin: 0 0 12px;
+        padding: 9px 12px;
+        background: #fafafa;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        color: #555;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .history-notice svg {
+        width: 14px;
+        height: 14px;
+        margin-top: 1px;
+        flex: 0 0 auto;
+        color: #666;
+    }
+
+    .history-notice strong {
+        color: #171717;
+        font-weight: 700;
+    }
 </style>
 
 <div class="history-page">
@@ -690,6 +729,26 @@
         </div>
     </header>
 
+    <!-- Retention Notice -->
+    <div class="history-notice" role="status">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+        </svg>
+        <span>
+            Up to <strong>5 most recent import records</strong> are kept per account. When you import a new file, the oldest record and its backup file are automatically deleted.
+        </span>
+    </div>
+
     <!-- History Table -->
     <section class="history-table-card">
 
@@ -706,6 +765,7 @@
                         <th scope="col">File Name</th>
                         <th scope="col">Imported Date</th>
                         <th scope="col">Total Items</th>
+                        <th scope="col">Size</th>
                         <th scope="col" class="text-center">Actions</th>
                         <th scope="col" class="text-center" style="width: 48px;">
                             <input
@@ -736,6 +796,10 @@
 
                             <td class="history-total">
                                 {{ log.total_items }}
+                            </td>
+
+                            <td class="history-size">
+                                {{ log.file_size_label|default:"-" }}
                             </td>
 
                             <td class="history-actions-cell">
@@ -793,7 +857,7 @@
         </div>
 
         <div class="history-table-footer">
-            <span>Import History</span>
+            <span>Import History · {{ histories|length }}/{{ max_history|default:5 }} saved · Total Size: {{ total_history_size }}</span>
             <span id="history-selected-count">0 selected</span>
         </div>
 

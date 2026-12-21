@@ -1,4 +1,3 @@
-
 {% extends 'base/base.html' %}
 {% load static %}
 
@@ -8,11 +7,14 @@
 
 <style>
     /* ========================================
-       BASE & FULL WIDTH LAYOUT
+       PROFILE — MONOCHROME THEME
+       Matched to History, Manage, Sync & Library
     ======================================== */
 
     .profile-page,
     .profile-page *,
+    .profile-page *::before,
+    .profile-page *::after,
     .profile-modal,
     .profile-modal * {
         box-sizing: border-box;
@@ -24,28 +26,28 @@
         min-width: 0;
         margin: 0;
         padding: 12px 16px 24px;
+        background: #fff;
         color: #171717;
         font-family: inherit;
         font-size: 12px;
         line-height: 1.5;
+        overflow-x: clip;
         overflow-wrap: anywhere;
-        animation: profileFadeIn .35s ease both;
+        animation: profileFadeIn .3s ease both;
     }
 
-    .profile-page .row {
-        --bs-gutter-x: 12px;
-        --bs-gutter-y: 12px;
-        min-width: 0;
-    }
-
-    .profile-page [class*="col-"] {
-        min-width: 0;
+    .profile-page button,
+    .profile-page input,
+    .profile-page textarea,
+    .profile-modal button,
+    .profile-modal input {
+        font-family: inherit;
     }
 
     @keyframes profileFadeIn {
         from {
             opacity: 0;
-            transform: translateY(5px);
+            transform: translateY(4px);
         }
         to {
             opacity: 1;
@@ -57,13 +59,13 @@
         .profile-page,
         .profile-page *,
         .profile-modal * {
-            animation-duration: .01ms !important;
-            transition-duration: .01ms !important;
+            animation: none !important;
+            transition: none !important;
         }
     }
 
     /* ========================================
-       PROFILE COVER
+       PROFILE COVER & SUMMARY
     ======================================== */
 
     .profile-cover-card {
@@ -73,70 +75,50 @@
         margin-bottom: 12px;
         background: #fff;
         border: 1px solid #dedede;
-        border-radius: 4px;
+        border-radius: 3px;
         overflow: hidden;
     }
 
     .profile-banner {
         position: relative;
         width: 100%;
-        height: clamp(150px, 22vw, 235px);
-        background-color: #ededed;
-        background-image: linear-gradient(
-            135deg,
-            #f4f4f4 0%,
-            #e7e7e7 48%,
-            #d8d8d8 100%
-        );
+        height: clamp(132px, 20vw, 210px);
+        background-color: #f3f3f3;
+        background-image: linear-gradient(135deg, #f5f5f5 0%, #eaeaea 55%, #dcdcdc 100%);
         background-size: cover;
         background-position: center;
-    }
-
-    .profile-banner::after {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            180deg,
-            transparent 45%,
-            rgb(0 0 0 / 12%) 100%
-        );
-        content: "";
-        pointer-events: none;
+        border-bottom: 1px solid #e8e8e8;
     }
 
     .profile-cover-label {
         position: absolute;
-        top: 12px;
-        right: 12px;
+        top: 10px;
+        right: 10px;
         z-index: 1;
-        padding: 5px 8px;
-        background: rgb(255 255 255 / 90%);
-        border: 1px solid rgb(255 255 255 / 70%);
-        border-radius: 3px;
-        color: #555;
+        padding: 3px 7px;
+        background: rgba(23, 23, 23, .86);
+        border-radius: 2px;
+        color: #fff;
         font-size: 8px;
         font-weight: 700;
-        letter-spacing: 1px;
+        letter-spacing: .7px;
+        text-transform: uppercase;
     }
-
-    /* ========================================
-       PROFILE SUMMARY
-    ======================================== */
 
     .profile-summary {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 18px;
+        gap: 16px;
         width: 100%;
         min-width: 0;
-        padding: 0 16px 15px;
+        padding: 0 14px 14px;
     }
 
     .profile-identity {
         display: flex;
         align-items: flex-start;
-        gap: 15px;
+        gap: 14px;
         flex: 1 1 auto;
         min-width: 0;
     }
@@ -144,11 +126,11 @@
     .profile-avatar-wrapper {
         position: relative;
         z-index: 2;
-        width: 100px;
-        height: 100px;
-        flex: 0 0 100px;
-        margin-top: -42px;
-        padding: 4px;
+        width: 92px;
+        height: 92px;
+        flex: 0 0 92px;
+        margin-top: -36px;
+        padding: 3px;
         background: #fff;
         border: 1px solid #dedede;
         border-radius: 50%;
@@ -166,18 +148,16 @@
     .profile-user-details {
         flex: 1 1 auto;
         min-width: 0;
-        padding: 12px 0 0;
-        margin: 0;
+        padding-top: 10px;
     }
 
     .profile-user-details h2 {
         margin: 0;
-        padding: 0;
         color: #171717;
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 700;
-        line-height: 1.4;
-        letter-spacing: -.4px;
+        line-height: 1.3;
+        letter-spacing: -.3px;
         overflow-wrap: anywhere;
     }
 
@@ -185,9 +165,8 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 7px 12px;
-        margin: 7px 0 0;
-        padding: 0;
+        gap: 6px 12px;
+        margin-top: 6px;
         color: #777;
         font-size: 10px;
     }
@@ -197,81 +176,55 @@
         align-items: center;
         gap: 4px;
         min-width: 0;
-        margin: 0;
-        padding: 0;
     }
-
-    .profile-meta-item svg {
-        flex: 0 0 auto;
-    }
-
-    /* ========================================
-       BIO — FIX INDENT / EXTRA TAB
-    ======================================== */
 
     .profile-user-details .profile-bio {
-        display: block;
-        width: 100%;
+        display: -webkit-box;
         max-width: 680px;
-        margin: 9px 0 0 !important;
+        margin: 8px 0 0 !important;
         padding: 0 !important;
-        border: 0;
-        color: #666;
-        font-family: inherit;
+        color: #555;
         font-size: 11px;
-        font-weight: 400;
-        line-height: 1.65;
-        text-align: left;
-        text-indent: 0 !important;
+        line-height: 1.6;
         white-space: normal;
         overflow-wrap: anywhere;
-        word-break: normal;
-        tab-size: 0;
-    }
-
-    .profile-user-details .profile-bio::before,
-    .profile-user-details .profile-bio::after {
-        content: none !important;
-        display: none !important;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .profile-user-details .profile-bio.profile-bio-empty {
+        display: block;
         color: #999;
         font-style: italic;
     }
-
-    /* ========================================
-       PROFILE ACTIONS
-    ======================================== */
 
     .profile-actions {
         display: flex;
         flex: 0 0 auto;
         align-items: center;
-        justify-content: flex-end;
         flex-wrap: wrap;
         gap: 7px;
-        padding-top: 13px;
+        padding-top: 12px;
     }
 
     .profile-action-btn {
         display: inline-flex;
-        min-height: 33px;
+        min-height: 34px;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        padding: 7px 11px;
+        gap: 6px;
+        padding: 7px 12px;
         background: #fff;
         border: 1px solid #dedede;
         border-radius: 3px;
         color: #333;
-        font-family: inherit;
         font-size: 10px;
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
         cursor: pointer;
-        transition: background .2s ease, border-color .2s ease, color .2s ease;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
     }
 
     .profile-action-btn:hover {
@@ -281,122 +234,101 @@
     }
 
     .profile-action-btn svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
         flex: 0 0 auto;
     }
 
     /* ========================================
-       NOTICE
+       NOTICE & SETTINGS CARD
     ======================================== */
 
     .profile-notice {
         display: flex;
         align-items: flex-start;
-        gap: 9px;
+        gap: 8px;
         width: 100%;
         margin-bottom: 12px;
-        padding: 10px 12px;
+        padding: 9px 12px;
         background: #fafafa;
         border: 1px solid #dedede;
-        border-left: 3px solid #777;
+        border-left: 3px solid #171717;
         border-radius: 3px;
-        color: #666;
-        font-size: 10px;
-        line-height: 1.6;
+        color: #555;
+        font-size: 11px;
+        line-height: 1.55;
+    }
+
+    .profile-notice strong {
+        color: #171717;
+        font-weight: 700;
     }
 
     .profile-notice svg {
         flex: 0 0 auto;
-        margin-top: 1px;
-    }
-
-    /* ========================================
-       SETTINGS CARD
-    ======================================== */
-
-    .profile-settings-layout {
-        width: 100%;
-        min-width: 0;
+        margin-top: 2px;
     }
 
     .profile-settings-card {
         width: 100%;
         min-width: 0;
-        padding: 14px;
         background: #fff;
         border: 1px solid #dedede;
-        border-radius: 4px;
-        transition: border-color .2s ease;
+        border-radius: 3px;
+        overflow: hidden;
     }
 
-    .profile-settings-card:hover {
-        border-color: #c8c8c8;
-    }
-
-    .profile-section-heading {
+    .profile-card-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 8px;
+        padding: 10px 12px;
+        background: #fafafa;
+        border-bottom: 1px solid #e8e8e8;
     }
 
-    .profile-section-heading h3 {
+    .profile-card-head h3 {
         margin: 0;
         color: #171717;
-        font-size: 14px;
+        font-size: 10px;
         font-weight: 700;
-        letter-spacing: -.2px;
+        letter-spacing: .6px;
+        text-transform: uppercase;
     }
 
-    .profile-section-index {
-        display: block;
-        margin-bottom: 4px;
-        color: #888;
-        font-size: 8px;
-        font-weight: 700;
-        letter-spacing: 1.3px;
+    .profile-card-head span {
+        color: #858585;
+        font-size: 10px;
+        text-align: right;
+    }
+
+    .profile-card-body {
+        padding: 14px 12px;
     }
 
     .profile-section-description {
-        margin: 0 0 15px;
-        color: #777;
-        font-size: 10px;
-        line-height: 1.7;
-    }
-
-    .profile-section-icon {
-        display: flex;
-        width: 28px;
-        height: 28px;
-        flex: 0 0 28px;
-        align-items: center;
-        justify-content: center;
-        background: #fff;
-        border: 1px solid #dedede;
-        border-radius: 3px;
-        color: #333;
+        margin: 0 0 12px;
+        color: #666;
+        font-size: 11px;
+        line-height: 1.6;
     }
 
     .profile-section-divider {
         width: 100%;
         height: 1px;
-        margin: 12px 0;
+        margin: 0 0 12px;
         background: #ededed;
     }
 
-    /* ========================================
-       FORM ELEMENTS
-    ======================================== */
-
     .profile-page .form-label {
         display: block;
-        margin-bottom: 6px;
-        color: #555;
+        margin-bottom: 5px;
+        color: #777;
         font-size: 9px;
         font-weight: 700;
-        letter-spacing: .7px;
+        letter-spacing: .55px;
+        text-transform: uppercase;
     }
 
     .profile-page .form-control {
@@ -409,23 +341,16 @@
         border: 1px solid #dedede;
         border-radius: 3px;
         color: #171717;
-        font-family: inherit;
         font-size: 11px;
-        line-height: 1.6;
+        line-height: 1.55;
         box-shadow: none;
-        transition: border-color .2s ease, box-shadow .2s ease;
-    }
-
-    .profile-page .form-control::placeholder {
-        color: #aaa;
-        opacity: 1;
+        transition: border-color .15s ease, background-color .15s ease;
     }
 
     .profile-page .form-control:focus {
-        background: #fff;
-        border-color: #333;
+        background: #fafafa;
+        border-color: #171717;
         outline: none;
-        box-shadow: 0 0 0 2px rgb(0 0 0 / 5%);
     }
 
     .profile-page textarea.form-control {
@@ -434,9 +359,8 @@
     }
 
     .profile-page .form-check-label {
-        color: #444;
-        font-size: 10px;
-        line-height: 1.6;
+        color: #333;
+        font-size: 11px;
     }
 
     .profile-page .form-check-input {
@@ -450,25 +374,11 @@
         border-color: #171717;
     }
 
-    .profile-page .form-check-input:focus {
-        border-color: #555;
-        box-shadow: 0 0 0 2px rgb(0 0 0 / 7%);
-    }
-
-    .profile-page .form-switch .form-check-input {
-        width: 2em;
-        margin-top: .15em;
-    }
-
-    /* ========================================
-       REMINDER FREQUENCY
-    ======================================== */
-
     .reminder-frequency-options {
         display: flex;
         flex-wrap: wrap;
         gap: 8px 18px;
-        margin-top: 8px;
+        margin-top: 6px;
     }
 
     .reminder-frequency-options .form-check {
@@ -476,25 +386,24 @@
     }
 
     .reminder-email-field {
-        margin-bottom: 13px;
+        margin-bottom: 12px;
     }
 
     .reminder-save-btn {
         display: inline-flex;
-        min-height: 35px;
+        min-height: 36px;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        padding: 8px 12px;
+        gap: 7px;
+        padding: 7px 13px;
         background: #171717;
         border: 1px solid #171717;
         border-radius: 3px;
         color: #fff;
-        font-family: inherit;
         font-size: 10px;
         font-weight: 600;
         cursor: pointer;
-        transition: background .2s ease;
+        transition: background-color .15s ease, border-color .15s ease;
     }
 
     .reminder-save-btn:hover {
@@ -503,80 +412,119 @@
     }
 
     .reminder-save-btn svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
     }
 
     .reminder-help-text {
-        margin: 9px 0 0;
-        color: #999;
+        margin: 8px 0 0;
+        color: #858585;
+        font-size: 10px;
+    }
+
+    .profile-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #fafafa;
+        border-top: 1px solid #e8e8e8;
+        color: #858585;
         font-size: 9px;
-        line-height: 1.6;
+        letter-spacing: .5px;
+        text-transform: uppercase;
     }
 
     /* ========================================
-       MODALS
+       MODALS — MONOCHROME
     ======================================== */
 
     .profile-modal .modal-dialog {
         width: calc(100% - 24px);
         max-width: 460px;
-        margin-right: auto;
-        margin-left: auto;
+        margin: 12px auto;
     }
 
     .profile-modal .modal-content {
         overflow: hidden;
         background: #fff;
         border: 1px solid #dedede;
-        border-radius: 4px;
-        box-shadow: 0 12px 40px rgb(0 0 0 / 10%);
+        border-radius: 3px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .15);
     }
 
     .profile-modal .modal-header {
+        display: flex;
         align-items: flex-start;
-        padding: 14px 15px;
-        border-bottom: 1px solid #ededed;
-    }
-
-    .profile-modal .modal-header > div {
-        min-width: 0;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        background: #fafafa;
+        border-bottom: 1px solid #dedede;
     }
 
     .profile-modal .modal-eyebrow {
         display: block;
-        margin-bottom: 4px;
-        color: #888;
+        margin-bottom: 2px;
+        color: #858585;
         font-size: 8px;
         font-weight: 700;
-        letter-spacing: 1.2px;
+        letter-spacing: .7px;
+        text-transform: uppercase;
     }
 
     .profile-modal .modal-title {
         margin: 0;
         color: #171717;
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 700;
     }
 
+    .profile-modal-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 auto;
+        border: 1px solid #dedede;
+        border-radius: 2px;
+        background: #fff;
+        color: #333;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .profile-modal-close:hover {
+        border-color: #171717;
+        background: #171717;
+        color: #fff;
+    }
+
     .profile-modal .modal-body {
-        padding: 15px;
+        padding: 14px;
     }
 
     .profile-modal .modal-footer {
         display: flex;
+        justify-content: flex-end;
         flex-wrap: wrap;
         gap: 7px;
-        padding: 12px 15px;
-        border-top: 1px solid #ededed;
+        padding: 10px 14px;
+        background: #fafafa;
+        border-top: 1px solid #e8e8e8;
     }
 
     .profile-modal .form-label {
         display: block;
-        margin-bottom: 6px;
-        color: #555;
-        font-size: 10px;
-        font-weight: 600;
+        margin-bottom: 5px;
+        color: #777;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .55px;
+        text-transform: uppercase;
     }
 
     .profile-modal .form-control {
@@ -589,42 +537,39 @@
         border: 1px solid #dedede;
         border-radius: 3px;
         color: #171717;
-        font-family: inherit;
         font-size: 11px;
         box-shadow: none;
     }
 
     .profile-modal .form-control:focus {
-        border-color: #333;
-        box-shadow: 0 0 0 2px rgb(0 0 0 / 5%);
+        background: #fafafa;
+        border-color: #171717;
+        outline: none;
     }
 
-    .profile-modal .form-text,
     .profile-modal small {
-        color: #999;
+        color: #858585;
         font-size: 9px;
-        line-height: 1.6;
     }
 
     .profile-modal .modal-action-btn {
         display: inline-flex;
-        min-height: 33px;
+        min-height: 34px;
         align-items: center;
         justify-content: center;
-        padding: 7px 12px;
+        padding: 6px 12px;
         background: #fff;
         border: 1px solid #dedede;
         border-radius: 3px;
-        color: #555;
-        font-family: inherit;
+        color: #333;
         font-size: 10px;
         font-weight: 600;
         cursor: pointer;
-        transition: background .2s ease, color .2s ease;
     }
 
     .profile-modal .modal-action-btn:hover {
         background: #f5f5f5;
+        color: #171717;
     }
 
     .profile-modal .modal-action-primary,
@@ -640,34 +585,28 @@
         color: #fff;
     }
 
-    /* ========================================
-       PASSWORD VISIBILITY
-    ======================================== */
-
     .password-container {
         position: relative;
         display: flex;
         align-items: center;
         width: 100%;
-        min-width: 0;
     }
 
     .password-container .form-control {
-        padding-right: 42px;
+        padding-right: 40px;
     }
 
     .toggle-password {
         position: absolute;
-        right: 9px;
-        display: flex;
-        width: 25px;
-        height: 25px;
+        right: 8px;
+        display: inline-flex;
+        width: 26px;
+        height: 26px;
         align-items: center;
         justify-content: center;
         padding: 0;
         background: transparent;
         border: none;
-        border-radius: 3px;
         color: #777;
         cursor: pointer;
     }
@@ -676,35 +615,26 @@
         color: #171717;
     }
 
-    .toggle-password:focus-visible {
-        outline: 1px solid #777;
-        outline-offset: 1px;
-    }
-
     .toggle-password svg {
-        width: 17px;
-        height: 17px;
+        width: 16px;
+        height: 16px;
     }
-
-    /* ========================================
-       UPLOAD PREVIEW
-    ======================================== */
 
     .profile-upload-box {
-        width: 100%;
-        min-width: 0;
-        padding: 11px;
-        background: #fff;
+        padding: 10px;
+        background: #fafafa;
         border: 1px solid #dedede;
         border-radius: 3px;
     }
 
     .profile-upload-title {
         display: block;
-        margin-bottom: 9px;
-        color: #444;
-        font-size: 10px;
+        margin-bottom: 8px;
+        color: #171717;
+        font-size: 9px;
         font-weight: 700;
+        letter-spacing: .55px;
+        text-transform: uppercase;
     }
 
     .profile-avatar-preview {
@@ -721,132 +651,55 @@
         display: block;
         width: 100%;
         max-height: 110px;
-        margin-bottom: 9px;
+        margin-bottom: 8px;
         object-fit: cover;
         background: #f0f0f0;
         border: 1px solid #dedede;
         border-radius: 3px;
     }
 
-    .profile-modal input[type="file"] {
-        padding: 6px;
-        font-size: 10px;
-    }
-
-    .profile-modal input[type="file"]::file-selector-button {
-        margin-right: 8px;
-        padding: 5px 7px;
-        background: #f5f5f5;
-        border: 1px solid #dedede;
-        border-radius: 2px;
-        font-size: 9px;
-    }
-
-    /* ========================================
-       TABLET
-    ======================================== */
-
-    @media (max-width: 991.98px) {
-        .profile-page {
-            padding: 10px 12px 20px;
-        }
-
-        .profile-page .row {
-            --bs-gutter-x: 10px;
-            --bs-gutter-y: 10px;
-        }
-
-        .profile-summary {
-            gap: 12px;
-        }
-
-        .profile-avatar-wrapper {
-            width: 85px;
-            height: 85px;
-            flex-basis: 85px;
-            margin-top: -34px;
-        }
-
-        .profile-user-details h2 {
-            font-size: 16px;
-        }
-
-        .profile-actions {
-            gap: 6px;
-        }
-
-        .profile-action-btn {
-            padding: 7px 9px;
-            font-size: 9px;
-        }
-    }
-
-    /* ========================================
-       MOBILE
-    ======================================== */
-
     @media (max-width: 767.98px) {
         .profile-page {
-            padding: 8px 9px 16px;
-        }
-
-        .profile-page .row {
-            --bs-gutter-x: 8px;
-            --bs-gutter-y: 8px;
-        }
-
-        .profile-cover-card {
-            margin-bottom: 9px;
-        }
-
-        .profile-banner {
-            height: 145px;
-        }
-
-        .profile-cover-label {
-            top: 8px;
-            right: 8px;
-            font-size: 7px;
+            padding: 8px 10px 20px;
         }
 
         .profile-summary {
             flex-direction: column;
             align-items: stretch;
-            gap: 10px;
+            gap: 12px;
             padding: 0 12px 12px;
         }
 
         .profile-identity {
+            flex-direction: column;
             align-items: flex-start;
-            gap: 11px;
+            gap: 6px;
         }
 
         .profile-avatar-wrapper {
-            width: 75px;
-            height: 75px;
-            flex-basis: 75px;
-            margin-top: -28px;
-            padding: 3px;
+            width: 76px;
+            height: 76px;
+            flex-basis: 76px;
+            margin-top: -34px;
         }
 
         .profile-user-details {
-            padding-top: 7px;
+            width: 100%;
+            padding-top: 0;
         }
 
         .profile-user-details h2 {
             font-size: 16px;
         }
 
-        .profile-meta {
-            gap: 6px 9px;
-            font-size: 9px;
+        .profile-card-head {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
         }
 
-        .profile-user-details .profile-bio {
-            max-width: 100%;
-            margin-top: 7px !important;
-            font-size: 10px;
-            line-height: 1.65;
+        .profile-card-head span {
+            text-align: left;
         }
 
         .profile-actions {
@@ -856,82 +709,31 @@
             padding-top: 0;
         }
 
-        .profile-action-btn {
-            width: 100%;
-            min-width: 0;
-            white-space: normal;
-            text-align: center;
-        }
-
-        .profile-settings-card {
-            padding: 11px;
-        }
-
-        .profile-section-heading h3 {
-            font-size: 13px;
-        }
-
-        .profile-section-description {
-            margin-bottom: 12px;
-        }
-
-        .reminder-frequency-options {
-            gap: 10px 14px;
-        }
-
+        .profile-action-btn,
         .reminder-save-btn {
             width: 100%;
+            min-height: 36px;
         }
 
-        .profile-modal .modal-dialog {
-            width: calc(100% - 20px);
+        .profile-modal .modal-footer .modal-action-btn {
+            flex: 1 1 calc(50% - 4px);
         }
 
-        .profile-modal .modal-body {
-            padding: 12px;
+        .profile-upload-box .d-flex {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 8px !important;
         }
     }
 
-    @media (max-width: 380px) {
-        .profile-page {
-            padding-right: 6px;
-            padding-left: 6px;
-        }
-
-        .profile-summary {
-            padding-right: 9px;
-            padding-left: 9px;
-        }
-
-        .profile-identity {
-            gap: 8px;
-        }
-
-        .profile-avatar-wrapper {
-            width: 65px;
-            height: 65px;
-            flex-basis: 65px;
-            margin-top: -23px;
-        }
-
-        .profile-user-details h2 {
-            font-size: 14px;
-        }
-
-        .profile-meta {
-            font-size: 8px;
-        }
-
+    @media (max-width: 420px) {
         .profile-actions {
-            grid-template-columns: minmax(0, 1fr);
+            grid-template-columns: 1fr;
         }
 
-        .profile-settings-card {
-            padding: 9px;
-        }
-
-        .profile-modal .modal-footer {
-            padding: 10px 12px;
+        .reminder-frequency-options {
+            flex-direction: column;
+            gap: 8px;
         }
     }
 </style>
@@ -947,7 +749,7 @@
                 style="background-image: url('{{ user.profile.cover.url }}');"
             {% endif %}
         >
-            <span class="profile-cover-label">PROFILE COVER</span>
+            <span class="profile-cover-label">Profile Cover</span>
         </div>
 
         <div class="profile-summary">
@@ -966,7 +768,6 @@
                     <h2>{{ user.profile.display_name|default:user.username }}</h2>
 
                     <div class="profile-meta">
-
                         <span class="profile-meta-item">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="8" r="4"/>
@@ -992,16 +793,19 @@
                             </svg>
                             Joined {{ user.date_joined|date:"F Y" }}
                         </span>
-
                     </div>
 
-                    <!-- Bio tanpa indentasi atau spasi tambahan -->
-                    <p class="profile-bio{% if not user.profile.bio %} profile-bio-empty{% endif %}">{% if user.profile.bio %}{{ user.profile.bio|striptags|cut:"	"|cut:"    "|cut:"  " }}{% else %}No bio yet.{% endif %}</p>
+                    <p class="profile-bio{% if not user.profile.bio %} profile-bio-empty{% endif %}">
+                        {% if user.profile.bio %}
+                            {{ user.profile.bio|striptags|truncatewords:32 }}
+                        {% else %}
+                            No bio yet.
+                        {% endif %}
+                    </p>
                 </div>
             </div>
 
             <div class="profile-actions">
-
                 <button type="button" class="profile-action-btn" data-bs-toggle="modal" data-bs-target="#editModal">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 20h9"/>
@@ -1017,45 +821,33 @@
                     </svg>
                     Change Password
                 </button>
-
             </div>
         </div>
     </section>
 
-    <!-- Settings Section -->
-    <div class="profile-settings-layout">
+    <!-- Notice -->
+    <div class="profile-notice" role="status">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m10.29 3.86-8.1 14.02A2 2 0 0 0 3.92 21h16.16a2 2 0 0 0 1.73-3.12l-8.1-14.02a2 2 0 0 0-3.42 0Z"/>
+            <path d="M12 9v4M12 17h.01"/>
+        </svg>
 
-        <div class="profile-notice">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m10.29 3.86-8.1 14.02A2 2 0 0 0 3.92 21h16.16a2 2 0 0 0 1.73-3.12l-8.1-14.02a2 2 0 0 0-3.42 0Z"/>
-                <path d="M12 9v4M12 17h.01"/>
-            </svg>
+        <div>
+            <strong>Feature under development.</strong>
+            Backup reminder settings are currently in active development.
+        </div>
+    </div>
 
-            <div>
-                <strong>Feature under development.</strong>
-                Pengaturan pengingat backup sedang dalam tahap pengembangan.
-            </div>
+    <!-- Backup Reminder Settings -->
+    <section class="profile-settings-card">
+        <div class="profile-card-head">
+            <h3>01 / Preferences</h3>
+            <span>Backup Reminder Settings</span>
         </div>
 
-        <!-- Backup Reminder Settings -->
-        <section class="profile-settings-card">
-
-            <div class="profile-section-heading">
-                <div>
-                    <span class="profile-section-index">01 / PREFERENCES</span>
-                    <h3>Backup Reminder Settings</h3>
-                </div>
-
-                <span class="profile-section-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="16" rx="2"/>
-                        <path d="M3 10h18M8 2v4M16 2v4"/>
-                    </svg>
-                </span>
-            </div>
-
+        <div class="profile-card-body">
             <p class="profile-section-description">
-                Set up automated email reminders to backup your reading list data periodically.
+                Set up automated email reminders to back up your reading list data periodically.
             </p>
 
             <div class="profile-section-divider"></div>
@@ -1082,10 +874,8 @@
                 </div>
 
                 <div id="reminderFields" {% if not profile.reminder_email %}style="display: none;"{% endif %}>
-
                     <div class="reminder-email-field">
-                        <label class="form-label" for="reminderEmailInput">REMINDER EMAIL</label>
-
+                        <label class="form-label" for="reminderEmailInput">Reminder Email</label>
                         <input
                             type="email"
                             name="reminder_email"
@@ -1097,10 +887,9 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">REMINDER FREQUENCY</label>
+                        <label class="form-label">Reminder Frequency</label>
 
                         <div class="reminder-frequency-options">
-
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="reminder_frequency" id="freq_7days" value="7" {% if profile.reminder_frequency == 7 %}checked{% endif %}>
                                 <label class="form-check-label" for="freq_7days" style="cursor: pointer;">Every 7 Days</label>
@@ -1115,7 +904,6 @@
                                 <input class="form-check-input" type="radio" name="reminder_frequency" id="freq_90days" value="90" {% if profile.reminder_frequency == 90 %}checked{% endif %}>
                                 <label class="form-check-label" for="freq_90days" style="cursor: pointer;">Every 3 Months</label>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -1132,8 +920,14 @@
                     Reminder preferences are submitted to your account settings.
                 </p>
             </form>
-        </section>
-    </div>
+        </div>
+
+        <div class="profile-card-footer">
+            <span>Account Preferences</span>
+            <span>{{ user.username }}</span>
+        </div>
+    </section>
+
 </div>
 
 <!-- MODAL: CHANGE PASSWORD -->
@@ -1144,16 +938,15 @@
 
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">ACCOUNT / SECURITY</span>
+                    <span class="modal-eyebrow">Account / Security</span>
                     <h5 class="modal-title" id="passwordModalLabel">Change Password</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="profile-modal-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
             </div>
 
             <div class="modal-body">
-
                 <div class="mb-3">
-                    <label class="form-label" for="oldPassword">OLD PASSWORD</label>
+                    <label class="form-label" for="oldPassword">Old Password</label>
                     <div class="password-container">
                         <input type="password" id="oldPassword" name="old_password" class="form-control" placeholder="Enter old password" autocomplete="current-password" required>
                         <button type="button" class="toggle-password" onclick="togglePassword(this)" aria-label="Show or hide old password" aria-pressed="false">
@@ -1166,7 +959,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="newPassword1">NEW PASSWORD</label>
+                    <label class="form-label" for="newPassword1">New Password</label>
                     <div class="password-container">
                         <input type="password" id="newPassword1" name="new_password1" class="form-control" placeholder="Enter new password" autocomplete="new-password" required>
                         <button type="button" class="toggle-password" onclick="togglePassword(this)" aria-label="Show or hide new password" aria-pressed="false">
@@ -1178,8 +971,8 @@
                     </div>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label" for="newPassword2">CONFIRM NEW PASSWORD</label>
+                <div class="mb-1">
+                    <label class="form-label" for="newPassword2">Confirm New Password</label>
                     <div class="password-container">
                         <input type="password" id="newPassword2" name="new_password2" class="form-control" placeholder="Confirm new password" autocomplete="new-password" required>
                         <button type="button" class="toggle-password" onclick="togglePassword(this)" aria-label="Show or hide password confirmation" aria-pressed="false">
@@ -1208,55 +1001,64 @@
 
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">ACCOUNT / PERSONAL DETAILS</span>
+                    <span class="modal-eyebrow">Account / Personal Details</span>
                     <h5 class="modal-title" id="editModalLabel">Edit Profile</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="profile-modal-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
             </div>
 
             <div class="modal-body">
-
                 <div class="mb-3">
-                    <label class="form-label" for="displayName">DISPLAY NAME</label>
+                    <label class="form-label" for="displayName">Display Name</label>
                     <input type="text" id="displayName" name="display_name" class="form-control" value="{{ user.profile.display_name }}" placeholder="Enter display name">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="profileBio">BIO</label>
-                    <textarea id="profileBio" name="bio" class="form-control" rows="3" placeholder="Write a short bio...">{{ user.profile.bio }}</textarea>
+                    <label class="form-label" for="profileBio">Bio</label>
+                    <textarea
+                        id="profileBio"
+                        name="bio"
+                        class="form-control"
+                        rows="3"
+                        maxlength="300"
+                        placeholder="Write a short bio... (max 300 characters)"
+                    >{{ user.profile.bio }}</textarea>
+                    <small id="bioCounter" class="d-block text-end mt-1">0 / 300</small>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="profileLocation">LOCATION</label>
+                    <label class="form-label" for="profileLocation">Location</label>
                     <input type="text" id="profileLocation" name="location" class="form-control" value="{{ user.profile.location }}" placeholder="Enter your location">
                 </div>
 
                 <div class="profile-upload-box mb-3">
-                    <label class="profile-upload-title" for="avatarUpload">AVATAR</label>
+                    <label class="profile-upload-title" for="avatarUpload">Avatar</label>
 
                     <div class="d-flex align-items-center gap-3">
                         <img
-                            src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/placeholder.png' %}{% endif %}"
+                            id="avatarPreview"
                             class="profile-avatar-preview"
-                            alt="Current avatar"
+                            src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/placeholder.png' %}{% endif %}"
+                            alt="Avatar preview"
                         >
-
-                        <div class="flex-grow-1" style="min-width: 0;">
+                        <div class="flex-grow-1 min-w-0">
                             <input type="file" id="avatarUpload" name="avatar" class="form-control" accept="image/*">
-                            <small>JPG, PNG, GIF, WebP</small>
+                            <small>Recommended: square image, JPG/PNG/WEBP.</small>
                         </div>
                     </div>
                 </div>
 
-                <div class="profile-upload-box mb-1">
-                    <label class="profile-upload-title" for="coverUpload">COVER PHOTO</label>
+                <div class="profile-upload-box">
+                    <label class="profile-upload-title" for="coverUpload">Cover Photo</label>
 
-                    {% if user.profile.cover %}
-                        <img src="{{ user.profile.cover.url }}" class="profile-cover-preview" alt="Current cover photo">
-                    {% endif %}
-
+                    <img
+                        id="coverPreview"
+                        class="profile-cover-preview"
+                        src="{% if user.profile.cover %}{{ user.profile.cover.url }}{% else %}{% static 'images/placeholder.png' %}{% endif %}"
+                        alt="Cover preview"
+                    >
                     <input type="file" id="coverUpload" name="cover" class="form-control" accept="image/*">
-                    <small>JPG, PNG, GIF, WebP</small>
+                    <small>Recommended: wide landscape banner.</small>
                 </div>
             </div>
 
@@ -1271,108 +1073,50 @@
 <script>
     function toggleReminderFields(checkbox) {
         const fields = document.getElementById('reminderFields');
-        const emailInput = document.getElementById('reminderEmailInput');
-
-        if (!fields || !emailInput) return;
-
-        if (checkbox.checked) {
-            fields.style.display = 'block';
-            emailInput.required = true;
-
-            if (!emailInput.value.trim()) {
-                emailInput.value = '{{ user.email|escapejs }}';
-            }
-        } else {
-            fields.style.display = 'none';
-            emailInput.required = false;
-            emailInput.value = '';
-        }
+        if (!fields) return;
+        fields.style.display = checkbox.checked ? 'block' : 'none';
     }
 
     function togglePassword(button) {
         const container = button.closest('.password-container');
         if (!container) return;
-
         const input = container.querySelector('input');
-        const icon = button.querySelector('svg');
-        if (!input || !icon) return;
+        if (!input) return;
 
-        const isPassword = input.type === 'password';
-        input.type = isPassword ? 'text' : 'password';
-
-        button.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
-        button.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
-
-        if (isPassword) {
-            icon.innerHTML = `
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                <path d="M14.12 14.12a3 3 0 0 1-4.24-4.24"/>
-                <line x1="1" y1="1" x2="23" y2="23"/>
-            `;
-        } else {
-            icon.innerHTML = `
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/>
-                <circle cx="12" cy="12" r="3"/>
-            `;
-        }
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(isHidden));
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        const reminderCheckbox = document.getElementById('enableReminder');
-        const reminderEmail = document.getElementById('reminderEmailInput');
-
-        if (reminderCheckbox && reminderEmail) {
-            reminderEmail.required = reminderCheckbox.checked;
-        }
-
         const avatarInput = document.getElementById('avatarUpload');
-        const avatarPreview = document.querySelector('.profile-avatar-preview');
-
+        const avatarPreview = document.getElementById('avatarPreview');
         if (avatarInput && avatarPreview) {
             avatarInput.addEventListener('change', function () {
                 const file = this.files && this.files[0];
-
-                if (!file || !file.type.startsWith('image/')) return;
-
-                const reader = new FileReader();
-
-                reader.onload = function (event) {
-                    avatarPreview.src = event.target.result;
-                };
-
-                reader.readAsDataURL(file);
+                if (!file) return;
+                avatarPreview.src = URL.createObjectURL(file);
             });
         }
 
-        const coverInput = document.getElementById('coverUpload');
-        let coverPreview = document.querySelector('.profile-cover-preview');
+        const bioInput = document.getElementById('profileBio');
+        const bioCounter = document.getElementById('bioCounter');
+        if (bioInput && bioCounter) {
+            const maxBio = Number(bioInput.getAttribute('maxlength')) || 300;
+            const updateCounter = function () {
+                bioCounter.textContent = `${bioInput.value.length} / ${maxBio}`;
+            };
+            updateCounter();
+            bioInput.addEventListener('input', updateCounter);
+        }
 
-        if (coverInput) {
+        const coverInput = document.getElementById('coverUpload');
+        const coverPreview = document.getElementById('coverPreview');
+        if (coverInput && coverPreview) {
             coverInput.addEventListener('change', function () {
                 const file = this.files && this.files[0];
-
-                if (!file || !file.type.startsWith('image/')) return;
-
-                const reader = new FileReader();
-
-                reader.onload = function (event) {
-                    if (coverPreview) {
-                        coverPreview.src = event.target.result;
-                    } else {
-                        coverPreview = document.createElement('img');
-                        coverPreview.src = event.target.result;
-                        coverPreview.alt = 'New cover preview';
-                        coverPreview.className = 'profile-cover-preview';
-
-                        coverInput.parentElement.insertBefore(
-                            coverPreview,
-                            coverInput
-                        );
-                    }
-                };
-
-                reader.readAsDataURL(file);
+                if (!file) return;
+                coverPreview.src = URL.createObjectURL(file);
             });
         }
     });

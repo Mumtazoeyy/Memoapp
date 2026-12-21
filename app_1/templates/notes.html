@@ -1,121 +1,110 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
-{% block content %}
-<div class="reading-notes-page">
+{% block title %}My Reading Notes{% endblock %}
 
-    <!-- Header -->
-    <header class="reading-header">
-        <div class="reading-header-label">
-            <span class="status-dot"></span>
-            PERSONAL SPACE
+{% block content %}
+<div class="notes-page">
+
+    <!-- Toolbar -->
+    <header class="notes-toolbar">
+        <div class="notes-heading">
+            <span class="notes-eyebrow">Personal Space</span>
+            <h1>My Reading Notes</h1>
+            <p>Save ideas, thoughts, and reading notes in one place.</p>
         </div>
 
-        <div class="reading-header-main">
-            <div>
-                <h1>My Reading Notes</h1>
-                <p>Simpan ide, pemikiran, dan catatan bacaanmu dalam satu tempat.</p>
-            </div>
-
-            <div class="reading-header-meta">
-                <span>PERSONAL NOTES</span>
-                <span>LOCAL STORAGE</span>
-            </div>
+        <div class="notes-toolbar-meta">
+            <span class="notes-tag">LOCAL STORAGE</span>
+            <span class="notes-badge">
+                <span id="note-count">0</span> NOTES
+            </span>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <div class="row reading-layout">
+    <!-- Notice -->
+    <div class="notes-notice" role="status">
+        <span>
+            <strong>Local storage:</strong> Notes are saved directly in this browser and are not sent to the server.
+        </span>
+    </div>
 
-        <!-- Form -->
-        <div class="col-12 col-lg-4">
-            <section class="reading-card add-note-card">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-index">01 / CREATE</span>
-                        <h2>Tambah Catatan</h2>
-                    </div>
-                    <span class="heading-icon">+</span>
+    <!-- Main Layout -->
+    <div class="notes-layout">
+
+        <!-- Form Card -->
+        <section class="notes-card" aria-label="Add note">
+            <div class="notes-card-head">
+                <h2>01 / Create</h2>
+                <span>Add Note</span>
+            </div>
+
+            <form id="note-form" class="notes-card-body">
+                <div class="notes-field">
+                    <label for="note-title">Note Title</label>
+                    <input
+                        type="text"
+                        id="note-title"
+                        class="notes-input"
+                        placeholder="Enter note title..."
+                        maxlength="150"
+                        required
+                    >
                 </div>
 
-                <form id="note-form">
-                    <div class="form-field">
-                        <label for="note-title">JUDUL CATATAN</label>
-                        <input
-                            type="text"
-                            id="note-title"
-                            class="form-control"
-                            placeholder="Masukkan judul catatan..."
-                            maxlength="150"
-                            required
-                        >
-                    </div>
+                <div class="notes-field notes-field-grow">
+                    <label for="note-content">Note Content</label>
+                    <textarea
+                        id="note-content"
+                        class="notes-textarea"
+                        rows="8"
+                        placeholder="Write your ideas or notes here..."
+                        required
+                    ></textarea>
+                </div>
 
-                    <div class="form-field">
-                        <label for="note-content">ISI CATATAN</label>
-                        <textarea
-                            id="note-content"
-                            class="form-control"
-                            rows="7"
-                            placeholder="Tuliskan ide atau catatanmu di sini..."
-                            required
-                        ></textarea>
-                    </div>
+                <button type="submit" class="notes-btn notes-btn-dark notes-btn-block">
+                    <span>Save Note</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+            </form>
 
-                    <button type="submit" class="btn-save-note">
-                        <span>Simpan Catatan</span>
-                        <span class="button-arrow">&rarr;</span>
+            <div class="notes-card-footer">
+                <span>Draft</span>
+                <span>Browser Only</span>
+            </div>
+        </section>
+
+        <!-- Collection Card -->
+        <section class="notes-card" aria-label="Notes collection">
+            <div class="notes-card-head">
+                <h2>02 / Collection</h2>
+
+                <div class="notes-card-head-actions">
+                    <button
+                        type="button"
+                        id="clear-all-trigger"
+                        class="notes-btn notes-btn-danger-outline notes-btn-sm"
+                    >
+                        Clear All
                     </button>
-
-                    <p class="form-footnote">
-                        Catatan tersimpan secara lokal di browser ini.
-                    </p>
-                </form>
-            </section>
-        </div>
-
-        <!-- Notes List -->
-        <div class="col-12 col-lg-8">
-            <section class="reading-card notes-list-card">
-
-                <div class="section-heading notes-heading">
-                    <div>
-                        <span class="section-index">02 / COLLECTION</span>
-                        <h2>Koleksi Catatan</h2>
-                    </div>
-
-                    <div class="notes-heading-actions">
-                        <span class="note-count-badge">
-                            <span id="note-count">0</span> CATATAN
-                        </span>
-
-                        <button
-                            type="button"
-                            id="clear-all-trigger"
-                            class="btn-clear-notes"
-                        >
-                            Hapus Semua
-                        </button>
-                    </div>
                 </div>
+            </div>
 
-                <div class="notes-divider"></div>
-
+            <div class="notes-card-body">
                 <div id="notes-container" class="notes-grid">
-
                     <!-- Empty State -->
-                    <div class="empty-notes-state" id="empty-notes-state">
-                        <div class="empty-state-icon">
+                    <div class="notes-empty" id="empty-notes-state">
+                        <div class="notes-empty-icon" aria-hidden="true">
                             <svg
-                                width="27"
-                                height="27"
+                                width="24"
+                                height="24"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                stroke-width="1.4"
+                                stroke-width="1.5"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                aria-hidden="true"
                             >
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                                 <path d="M14 2v6h6"/>
@@ -124,25 +113,25 @@
                             </svg>
                         </div>
 
-                        <h3>Belum Ada Catatan</h3>
-                        <p>Catatan yang kamu simpan akan muncul di sini.</p>
+                        <h3>No Notes Yet</h3>
+                        <p>Notes you save will appear here.</p>
                     </div>
-
                 </div>
+            </div>
 
-                <div class="notes-footer">
-                    <span>MY READING NOTES</span>
-                    <span>END OF COLLECTION</span>
-                </div>
-            </section>
-        </div>
+            <div class="notes-card-footer">
+                <span>My Reading Notes</span>
+                <span>End of Collection</span>
+            </div>
+        </section>
 
     </div>
+
 </div>
 
 <!-- Modal: Delete Single Note -->
 <div
-    class="modal fade reading-notes-modal"
+    class="modal fade notes-modal"
     id="deleteSingleModal"
     tabindex="-1"
     aria-labelledby="deleteSingleModalLabel"
@@ -153,39 +142,28 @@
 
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">CONFIRMATION / 01</span>
-                    <h5 class="modal-title" id="deleteSingleModalLabel">
-                        Hapus Catatan?
-                    </h5>
+                    <span class="notes-modal-eyebrow">Confirmation / 01</span>
+                    <h5 class="modal-title" id="deleteSingleModalLabel">Delete Note?</h5>
                 </div>
 
                 <button
                     type="button"
-                    class="btn-close"
+                    class="notes-modal-close"
                     data-bs-dismiss="modal"
-                    aria-label="Tutup"
-                ></button>
+                    aria-label="Close"
+                >&times;</button>
             </div>
 
             <div class="modal-body">
-                Catatan ini akan dihapus secara permanen dari daftar catatan lokalmu.
+                This note will be permanently removed from your local notes list.
             </div>
 
             <div class="modal-footer">
-                <button
-                    type="button"
-                    class="btn-modal-cancel"
-                    data-bs-dismiss="modal"
-                >
-                    Batal
+                <button type="button" class="notes-btn" data-bs-dismiss="modal">
+                    Cancel
                 </button>
-
-                <button
-                    type="button"
-                    id="confirm-delete-single"
-                    class="btn-modal-delete"
-                >
-                    Ya, Hapus
+                <button type="button" id="confirm-delete-single" class="notes-btn notes-btn-dark">
+                    Yes, Delete
                 </button>
             </div>
 
@@ -195,7 +173,7 @@
 
 <!-- Modal: Delete All Notes -->
 <div
-    class="modal fade reading-notes-modal"
+    class="modal fade notes-modal"
     id="deleteAllModal"
     tabindex="-1"
     aria-labelledby="deleteAllModalLabel"
@@ -206,39 +184,28 @@
 
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">CONFIRMATION / 02</span>
-                    <h5 class="modal-title" id="deleteAllModalLabel">
-                        Hapus Semua Catatan?
-                    </h5>
+                    <span class="notes-modal-eyebrow">Confirmation / 02</span>
+                    <h5 class="modal-title" id="deleteAllModalLabel">Delete All Notes?</h5>
                 </div>
 
                 <button
                     type="button"
-                    class="btn-close"
+                    class="notes-modal-close"
                     data-bs-dismiss="modal"
-                    aria-label="Tutup"
-                ></button>
+                    aria-label="Close"
+                >&times;</button>
             </div>
 
             <div class="modal-body">
-                Semua catatan yang tersimpan di browser ini akan dihapus. Tindakan ini tidak dapat dibatalkan.
+                All notes stored in this browser will be deleted. This action cannot be undone.
             </div>
 
             <div class="modal-footer">
-                <button
-                    type="button"
-                    class="btn-modal-cancel"
-                    data-bs-dismiss="modal"
-                >
-                    Batal
+                <button type="button" class="notes-btn" data-bs-dismiss="modal">
+                    Cancel
                 </button>
-
-                <button
-                    type="button"
-                    id="confirm-delete-all"
-                    class="btn-modal-delete"
-                >
-                    Hapus Semua
+                <button type="button" id="confirm-delete-all" class="notes-btn notes-btn-dark">
+                    Clear All
                 </button>
             </div>
 
@@ -248,52 +215,46 @@
 
 <style>
     /* ========================================
-       FULL WIDTH READING NOTES
+       NOTES — MONOCHROME THEME
+       Matched to History, Manage, Sync & Library
     ======================================== */
 
-    .reading-notes-page,
-    .reading-notes-page *,
-    .reading-notes-modal,
-    .reading-notes-modal * {
+    .notes-page,
+    .notes-page *,
+    .notes-page *::before,
+    .notes-page *::after,
+    .notes-modal,
+    .notes-modal * {
         box-sizing: border-box;
     }
 
-    .reading-notes-page {
+    .notes-page {
         width: 100%;
         max-width: none;
         min-width: 0;
         margin: 0;
         padding: 12px 16px 24px;
+        background: #fff;
         color: #171717;
         font-family: inherit;
         font-size: 12px;
         line-height: 1.5;
         overflow-wrap: anywhere;
-        animation: readingFadeIn 0.35s ease both;
+        animation: notesFadeIn .3s ease both;
     }
 
-    /*
-       Jangan membatasi lebar dengan max-width.
-       Wrapper mengambil seluruh lebar area content
-       yang disediakan oleh base template.
-    */
-
-    .reading-notes-page .row {
-        --bs-gutter-x: 12px;
-        --bs-gutter-y: 12px;
-        min-width: 0;
+    .notes-page button,
+    .notes-page input,
+    .notes-page textarea,
+    .notes-modal button {
+        font-family: inherit;
     }
 
-    .reading-notes-page [class*="col-"] {
-        min-width: 0;
-    }
-
-    @keyframes readingFadeIn {
+    @keyframes notesFadeIn {
         from {
             opacity: 0;
-            transform: translateY(5px);
+            transform: translateY(4px);
         }
-
         to {
             opacity: 1;
             transform: translateY(0);
@@ -301,312 +262,287 @@
     }
 
     /* ========================================
-       HEADER
+       TOOLBAR & NOTICE
     ======================================== */
 
-    .reading-header {
-        width: 100%;
-        margin-bottom: 14px;
-        padding: 13px 15px 15px;
-        background: #fff;
-        border: 1px solid #dedede;
-        border-radius: 4px;
-    }
-
-    .reading-header-label {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        margin-bottom: 10px;
-        color: #777;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-    }
-
-    .status-dot {
-        width: 6px;
-        height: 6px;
-        flex: 0 0 6px;
-        background: #171717;
-        border-radius: 50%;
-    }
-
-    .reading-header-main {
+    .notes-toolbar {
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
-        gap: 16px;
-        min-width: 0;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0 0 12px;
+        padding: 0 0 12px;
+        border-bottom: 1px solid #dedede;
     }
-
-    .reading-header-main > div:first-child {
-        min-width: 0;
-    }
-
-    .reading-header h1 {
-        margin: 0;
-        color: #111;
-        font-size: clamp(19px, 2vw, 23px);
-        font-weight: 700;
-        line-height: 1.25;
-        letter-spacing: -0.7px;
-    }
-
-    .reading-header p {
-        margin: 6px 0 0;
-        color: #777;
-        font-size: 11px;
-        line-height: 1.6;
-    }
-
-    .reading-header-meta {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 4px;
-        flex-shrink: 0;
-    }
-
-    .reading-header-meta span {
-        color: #888;
-        font-size: 8px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        white-space: nowrap;
-    }
-
-    /* ========================================
-       CARDS
-    ======================================== */
-
-    .reading-card {
-        width: 100%;
-        min-width: 0;
-        height: 100%;
-        padding: 13px;
-        background: #fff;
-        border: 1px solid #dedede;
-        border-radius: 4px;
-        transition: border-color 0.2s ease;
-    }
-
-    .reading-card:hover {
-        border-color: #c8c8c8;
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 15px;
-        min-width: 0;
-    }
-
-    .section-heading > div:first-child {
-        min-width: 0;
-    }
-
-    .section-index {
-        display: block;
-        margin-bottom: 4px;
-        color: #888;
-        font-size: 8px;
-        font-weight: 700;
-        letter-spacing: 1.3px;
-    }
-
-    .section-heading h2 {
-        margin: 0;
-        color: #171717;
-        font-size: 14px;
-        font-weight: 700;
-        letter-spacing: -0.2px;
-    }
-
-    .heading-icon {
-        display: flex;
-        width: 27px;
-        height: 27px;
-        flex: 0 0 27px;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid #dedede;
-        border-radius: 3px;
-        color: #171717;
-        font-size: 17px;
-        line-height: 1;
-    }
-
-    /* ========================================
-       FORM
-    ======================================== */
-
-    .form-field {
-        margin-bottom: 13px;
-    }
-
-    .form-field label {
-        display: block;
-        margin-bottom: 6px;
-        color: #666;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.9px;
-    }
-
-    .reading-notes-page .form-control {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        padding: 9px 10px;
-        background: #fff;
-        border: 1px solid #dedede;
-        border-radius: 3px;
-        color: #171717;
-        font-family: inherit;
-        font-size: 11px;
-        line-height: 1.6;
-        box-shadow: none;
-        transition:
-            border-color 0.2s ease,
-            box-shadow 0.2s ease;
-    }
-
-    .reading-notes-page .form-control::placeholder {
-        color: #aaa;
-        opacity: 1;
-    }
-
-    .reading-notes-page .form-control:focus {
-        background: #fff;
-        border-color: #333;
-        outline: none;
-        box-shadow: 0 0 0 2px rgb(0 0 0 / 5%);
-    }
-
-    .reading-notes-page textarea.form-control {
-        min-height: 145px;
-        resize: vertical;
-    }
-
-    .btn-save-note {
-        display: flex;
-        width: 100%;
-        min-height: 36px;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 9px 11px;
-        background: #171717;
-        border: 1px solid #171717;
-        border-radius: 3px;
-        color: #fff;
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: 600;
-        cursor: pointer;
-        transition:
-            background 0.2s ease,
-            color 0.2s ease;
-    }
-
-    .btn-save-note:hover {
-        background: #333;
-        border-color: #333;
-    }
-
-    .button-arrow {
-        font-size: 16px;
-        line-height: 1;
-        transition: transform 0.2s ease;
-    }
-
-    .btn-save-note:hover .button-arrow {
-        transform: translateX(3px);
-    }
-
-    .form-footnote {
-        margin: 9px 0 0;
-        color: #999;
-        font-size: 9px;
-        line-height: 1.6;
-    }
-
-    /* ========================================
-       NOTES HEADER
-    ======================================== */
 
     .notes-heading {
-        flex-wrap: wrap;
-        margin-bottom: 12px;
+        min-width: 0;
+        flex: 1 1 280px;
     }
 
-    .notes-heading-actions {
+    .notes-eyebrow {
+        display: inline-block;
+        margin-bottom: 3px;
+        color: #858585;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+    }
+
+    .notes-heading h1 {
+        margin: 0;
+        color: #171717;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -.4px;
+    }
+
+    .notes-heading p {
+        margin: 4px 0 0;
+        color: #777;
+        font-size: 10px;
+    }
+
+    .notes-toolbar-meta {
         display: flex;
         align-items: center;
-        justify-content: flex-end;
-        gap: 9px;
+        gap: 6px;
         flex-wrap: wrap;
     }
 
-    .note-count-badge {
+    .notes-tag,
+    .notes-badge {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 5px 7px;
-        background: #f7f7f7;
-        border: 1px solid #e6e6e6;
+        height: 28px;
+        padding: 0 9px;
+        border: 1px solid #dedede;
         border-radius: 3px;
-        color: #777;
-        font-size: 8px;
+        background: #fafafa;
+        color: #555;
+        font-size: 9px;
         font-weight: 700;
-        letter-spacing: 0.5px;
+        letter-spacing: .5px;
         white-space: nowrap;
     }
 
-    .note-count-badge #note-count {
+    .notes-badge #note-count {
         color: #171717;
         font-size: 10px;
+        font-variant-numeric: tabular-nums;
     }
 
-    .btn-clear-notes {
-        padding: 5px 8px;
-        background: #fff;
+    .notes-notice {
+        margin: 0 0 12px;
+        padding: 9px 12px;
+        background: #fafafa;
         border: 1px solid #dedede;
         border-radius: 3px;
-        color: #777;
-        font-family: inherit;
-        font-size: 10px;
-        cursor: pointer;
-        transition:
-            color 0.2s ease,
-            border-color 0.2s ease;
+        color: #555;
+        font-size: 11px;
     }
 
-    .btn-clear-notes:hover {
-        color: #b42318;
-        border-color: #b42318;
-    }
-
-    .notes-divider {
-        width: 100%;
-        height: 1px;
-        margin-bottom: 12px;
-        background: #ededed;
+    .notes-notice strong {
+        color: #171717;
+        font-weight: 700;
     }
 
     /* ========================================
-       NOTES GRID AND NOTE CARDS
+       LAYOUT & CARDS
+    ======================================== */
+
+    .notes-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .notes-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .notes-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        background: #fafafa;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    .notes-card-head h2 {
+        margin: 0;
+        color: #171717;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+    }
+
+    .notes-card-head > span {
+        color: #858585;
+        font-size: 10px;
+    }
+
+    .notes-card-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .notes-card-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        padding: 12px;
+    }
+
+    .notes-field {
+        margin-bottom: 11px;
+    }
+
+    .notes-field-grow {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+
+    .notes-field label {
+        display: block;
+        margin-bottom: 5px;
+        color: #777;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .55px;
+        text-transform: uppercase;
+    }
+
+    .notes-input,
+    .notes-textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        background: #fff;
+        color: #171717;
+        font-size: 11px;
+        line-height: 1.55;
+        outline: none;
+        box-shadow: none;
+        transition: border-color .15s ease, background-color .15s ease;
+    }
+
+    .notes-input::placeholder,
+    .notes-textarea::placeholder {
+        color: #a0a0a0;
+        opacity: 1;
+    }
+
+    .notes-input:focus,
+    .notes-textarea:focus {
+        border-color: #171717;
+        background: #fafafa;
+    }
+
+    .notes-textarea {
+        flex: 1 1 auto;
+        min-height: 165px;
+        resize: vertical;
+    }
+
+    .notes-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 34px;
+        padding: 7px 12px;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        background: #fff;
+        color: #333;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .notes-btn:hover {
+        border-color: #bcbcbc;
+        background: #f5f5f5;
+        color: #171717;
+    }
+
+    .notes-btn-dark {
+        border-color: #171717;
+        background: #171717;
+        color: #fff;
+    }
+
+    .notes-btn-dark:hover {
+        border-color: #333;
+        background: #333;
+        color: #fff;
+    }
+
+    .notes-btn-danger-outline {
+        border-color: #dedede;
+        background: #fff;
+        color: #555;
+    }
+
+    .notes-btn-danger-outline:hover {
+        border-color: #b42318;
+        background: #fff5f5;
+        color: #b42318;
+    }
+
+    .notes-btn-sm {
+        min-height: 28px;
+        padding: 4px 9px;
+    }
+
+    .notes-btn-block {
+        width: 100%;
+    }
+
+    .notes-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #fafafa;
+        border-top: 1px solid #e8e8e8;
+        color: #858585;
+        font-size: 9px;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+    }
+
+    /* ========================================
+       NOTES GRID & ITEMS
     ======================================== */
 
     .notes-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-        width: 100%;
-        min-width: 0;
         align-content: start;
     }
 
@@ -614,19 +550,16 @@
         display: flex;
         flex-direction: column;
         min-width: 0;
-        padding: 11px;
+        padding: 11px 12px;
         background: #fff;
-        border: 1px solid #e2e2e2;
+        border: 1px solid #dedede;
         border-radius: 3px;
-        transition:
-            border-color 0.2s ease,
-            background 0.2s ease;
-        animation: readingFadeIn 0.25s ease both;
+        transition: border-color .15s ease, background-color .15s ease;
     }
 
     .note-item:hover {
-        background: #fdfdfd;
-        border-color: #bdbdbd;
+        border-color: #171717;
+        background: #fafafa;
     }
 
     .note-item-header {
@@ -634,354 +567,215 @@
         align-items: flex-start;
         justify-content: space-between;
         gap: 8px;
-        min-width: 0;
     }
 
     .note-item-title {
-        min-width: 0;
         margin: 0;
         color: #171717;
         font-size: 12px;
         font-weight: 700;
-        line-height: 1.5;
-        overflow-wrap: anywhere;
+        line-height: 1.4;
         word-break: break-word;
     }
 
     .note-delete-btn {
         display: inline-flex;
-        width: 25px;
-        height: 25px;
-        flex: 0 0 25px;
         align-items: center;
         justify-content: center;
+        flex: 0 0 24px;
+        width: 24px;
+        height: 24px;
         padding: 0;
+        border: 1px solid #dedede;
+        border-radius: 2px;
         background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 3px;
-        color: #777;
+        color: #555;
         font-size: 14px;
+        line-height: 1;
         cursor: pointer;
-        transition:
-            color 0.2s ease,
-            border-color 0.2s ease,
-            background 0.2s ease;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
     }
 
     .note-delete-btn:hover {
+        border-color: #b42318;
         background: #fff5f5;
-        border-color: #e4b5b5;
         color: #b42318;
     }
 
     .note-item-date {
-        margin-top: 5px;
-        color: #999;
+        margin-top: 4px;
+        color: #858585;
         font-size: 9px;
+        font-variant-numeric: tabular-nums;
     }
 
     .note-item-divider {
         width: 100%;
         height: 1px;
-        margin: 10px 0;
+        margin: 8px 0;
         background: #ededed;
     }
 
     .note-item-content {
         margin: 0;
-        color: #555;
+        color: #444;
         font-size: 11px;
-        line-height: 1.75;
-        overflow-wrap: anywhere;
+        line-height: 1.65;
         word-break: break-word;
         white-space: pre-wrap;
     }
 
-    /* ========================================
-       EMPTY STATE
-    ======================================== */
-
-    .empty-notes-state {
-        display: flex;
+    .notes-empty {
         grid-column: 1 / -1;
-        width: 100%;
-        min-width: 0;
-        min-height: 210px;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 25px 15px;
-        border: 1px dashed #d9d9d9;
+        min-height: 230px;
+        padding: 28px 16px;
+        border: 1px dashed #d4d4d4;
         border-radius: 3px;
+        background: #fafafa;
         text-align: center;
     }
 
-    .empty-state-icon {
-        display: flex;
-        width: 48px;
-        height: 48px;
+    .notes-empty-icon {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 12px;
-        background: #f8f8f8;
-        border: 1px solid #e8e8e8;
-        border-radius: 4px;
+        width: 42px;
+        height: 42px;
+        margin-bottom: 10px;
+        border: 1px solid #dedede;
+        border-radius: 3px;
+        background: #fff;
         color: #777;
     }
 
-    .empty-notes-state h3 {
-        margin: 0 0 5px;
-        color: #333;
+    .notes-empty h3 {
+        margin: 0 0 4px;
+        color: #171717;
         font-size: 12px;
         font-weight: 700;
     }
 
-    .empty-notes-state p {
-        max-width: 100%;
+    .notes-empty p {
         margin: 0;
-        color: #999;
+        color: #858585;
         font-size: 10px;
-        line-height: 1.7;
     }
 
     /* ========================================
-       FOOTER
+       MODAL — MONOCHROME
     ======================================== */
 
-    .notes-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-top: 13px;
-        padding-top: 10px;
-        border-top: 1px solid #ededed;
-        color: #aaa;
-        font-size: 8px;
-        font-weight: 600;
-        letter-spacing: 0.8px;
-    }
-
-    /* ========================================
-       MODALS
-    ======================================== */
-
-    .reading-notes-modal .modal-dialog {
+    .notes-modal .modal-dialog {
         width: calc(100% - 24px);
         max-width: 400px;
-        margin-right: auto;
-        margin-left: auto;
     }
 
-    .reading-notes-modal .modal-content {
+    .notes-modal .modal-content {
         overflow: hidden;
         background: #fff;
         border: 1px solid #dedede;
-        border-radius: 4px;
-        box-shadow: 0 12px 40px rgb(0 0 0 / 10%);
+        border-radius: 3px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .15);
     }
 
-    .reading-notes-modal .modal-header {
+    .notes-modal .modal-header {
+        display: flex;
         align-items: flex-start;
-        padding: 15px;
-        border-bottom: 1px solid #ededed;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        background: #fafafa;
+        border-bottom: 1px solid #dedede;
     }
 
-    .modal-eyebrow {
+    .notes-modal-eyebrow {
         display: block;
-        margin-bottom: 5px;
-        color: #888;
+        margin-bottom: 2px;
+        color: #858585;
         font-size: 8px;
         font-weight: 700;
-        letter-spacing: 1.2px;
+        letter-spacing: .7px;
+        text-transform: uppercase;
     }
 
-    .reading-notes-modal .modal-title {
+    .notes-modal .modal-title {
+        margin: 0;
         color: #171717;
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 700;
     }
 
-    .reading-notes-modal .modal-body {
-        padding: 15px;
-        color: #666;
-        font-size: 11px;
-        line-height: 1.8;
-    }
-
-    .reading-notes-modal .modal-footer {
-        display: flex;
-        gap: 8px;
-        padding: 12px 15px;
-        border-top: 1px solid #ededed;
-    }
-
-    .btn-modal-cancel,
-    .btn-modal-delete {
-        min-height: 33px;
-        padding: 7px 12px;
+    .notes-modal-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 auto;
         border: 1px solid #dedede;
-        border-radius: 3px;
-        font-family: inherit;
-        font-size: 10px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background 0.2s ease;
-    }
-
-    .btn-modal-cancel {
+        border-radius: 2px;
         background: #fff;
-        color: #555;
+        color: #333;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
     }
 
-    .btn-modal-cancel:hover {
-        background: #f5f5f5;
-    }
-
-    .btn-modal-delete {
-        background: #171717;
+    .notes-modal-close:hover {
         border-color: #171717;
+        background: #171717;
         color: #fff;
     }
 
-    .btn-modal-delete:hover {
-        background: #333;
+    .notes-modal .modal-body {
+        padding: 14px;
+        color: #555;
+        font-size: 11px;
+        line-height: 1.65;
+    }
+
+    .notes-modal .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 7px;
+        padding: 10px 14px;
+        background: #fafafa;
+        border-top: 1px solid #e8e8e8;
     }
 
     /* ========================================
-       RESPONSIVE: TABLET
+       RESPONSIVE
     ======================================== */
 
     @media (max-width: 991.98px) {
-        .reading-notes-page {
-            padding: 10px 12px 20px;
-        }
-
-        .reading-notes-page .row {
-            --bs-gutter-x: 10px;
-            --bs-gutter-y: 10px;
-        }
-
-        .reading-card {
-            height: auto;
-        }
-
-        .reading-notes-page textarea.form-control {
-            min-height: 115px;
+        .notes-layout {
+            grid-template-columns: 1fr;
         }
     }
 
-    /* ========================================
-       RESPONSIVE: MOBILE
-    ======================================== */
-
-    @media (max-width: 575.98px) {
-        .reading-notes-page {
-            padding: 8px 9px 16px;
-            font-size: 11px;
+    @media (max-width: 767.98px) {
+        .notes-page {
+            padding: 9px 10px 18px;
         }
 
-        .reading-notes-page .row {
-            --bs-gutter-x: 8px;
-            --bs-gutter-y: 8px;
-        }
-
-        .reading-header {
-            margin-bottom: 9px;
-            padding: 12px;
-        }
-
-        .reading-header-label {
-            margin-bottom: 8px;
-            font-size: 8px;
-        }
-
-        .reading-header-main {
-            align-items: flex-start;
-            gap: 8px;
-        }
-
-        .reading-header h1 {
-            font-size: 20px;
-        }
-
-        .reading-header p {
-            font-size: 10px;
-        }
-
-        .reading-header-meta {
-            display: none;
-        }
-
-        .reading-card {
-            padding: 11px;
-        }
-
-        .section-heading {
-            margin-bottom: 12px;
-        }
-
-        .section-heading h2 {
-            font-size: 13px;
-        }
-
-        .notes-heading {
-            align-items: flex-start;
-        }
-
-        .notes-heading-actions {
-            gap: 5px;
-        }
-
-        .note-count-badge {
-            padding: 4px 5px;
-            font-size: 7px;
-        }
-
-        .btn-clear-notes {
-            padding: 5px 6px;
-            font-size: 9px;
+        .notes-heading h1 {
+            font-size: 16px;
         }
 
         .notes-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 8px;
-        }
-
-        .note-item {
-            padding: 10px;
-        }
-
-        .empty-notes-state {
-            min-height: 175px;
-            padding: 20px 12px;
-        }
-
-        .notes-footer {
-            font-size: 7px;
-            letter-spacing: 0.5px;
+            grid-template-columns: 1fr;
         }
     }
 
-    @media (max-width: 360px) {
-        .reading-notes-page {
-            padding-right: 6px;
-            padding-left: 6px;
-        }
-
-        .reading-card {
-            padding: 9px;
-        }
-
-        .notes-heading-actions {
-            width: 100%;
-            justify-content: flex-start;
-        }
-
-        .notes-footer {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 3px;
+    @media (prefers-reduced-motion: reduce) {
+        .notes-page,
+        .notes-page * {
+            animation: none !important;
+            transition: none !important;
         }
     }
 </style>
@@ -1014,7 +808,7 @@ document.addEventListener('DOMContentLoaded', function () {
             notes = [];
         }
     } catch (error) {
-        console.error('Gagal membaca catatan dari localStorage:', error);
+        console.error('Failed to read notes from localStorage:', error);
         notes = [];
     }
 
@@ -1022,8 +816,8 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
         } catch (error) {
-            console.error('Gagal menyimpan catatan:', error);
-            alert('Catatan gagal disimpan. Periksa penyimpanan browser kamu.');
+            console.error('Failed to save notes:', error);
+            alert('Failed to save note. Please check your browser storage.');
         }
     }
 
@@ -1036,7 +830,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 '"': '&quot;',
                 "'": '&#039;'
             };
-
             return entities[character];
         });
     }
@@ -1047,18 +840,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (notes.length === 0) {
             notesContainer.innerHTML = `
-                <div class="empty-notes-state" id="empty-notes-state">
-                    <div class="empty-state-icon">
+                <div class="notes-empty" id="empty-notes-state">
+                    <div class="notes-empty-icon" aria-hidden="true">
                         <svg
-                            width="27"
-                            height="27"
+                            width="24"
+                            height="24"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            stroke-width="1.4"
+                            stroke-width="1.5"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            aria-hidden="true"
                         >
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                             <path d="M14 2v6h6"/>
@@ -1066,8 +858,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             <path d="M8 17h8"/>
                         </svg>
                     </div>
-                    <h3>Belum Ada Catatan</h3>
-                    <p>Catatan yang kamu simpan akan muncul di sini.</p>
+                    <h3>No Notes Yet</h3>
+                    <p>Notes you save will appear here.</p>
                 </div>
             `;
             return;
@@ -1080,24 +872,17 @@ document.addEventListener('DOMContentLoaded', function () {
             noteElement.innerHTML = `
                 <div class="note-item-header">
                     <h3 class="note-item-title">${escapeHtml(note.title)}</h3>
-
                     <button
                         type="button"
                         class="note-delete-btn"
-                        aria-label="Hapus catatan"
-                        title="Hapus catatan"
+                        aria-label="Delete note"
+                        title="Delete note"
                         onclick="openDeleteModal('${escapeHtml(note.id)}')"
-                    >
-                        &times;
-                    </button>
+                    >&times;</button>
                 </div>
 
-                <div class="note-item-date">
-                    ${escapeHtml(note.date)}
-                </div>
-
+                <div class="note-item-date">${escapeHtml(note.date)}</div>
                 <div class="note-item-divider"></div>
-
                 <p class="note-item-content">${escapeHtml(note.content)}</p>
             `;
 
@@ -1119,7 +904,7 @@ document.addEventListener('DOMContentLoaded', function () {
             id: Date.now().toString(),
             title: title,
             content: content,
-            date: new Date().toLocaleString('id-ID', {
+            date: new Date().toLocaleString('en-US', {
                 day: '2-digit',
                 month: 'short',
                 year: 'numeric',
@@ -1177,5 +962,4 @@ document.addEventListener('DOMContentLoaded', function () {
     renderNotes();
 });
 </script>
-
 {% endblock %}

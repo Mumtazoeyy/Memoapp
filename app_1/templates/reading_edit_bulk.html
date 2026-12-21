@@ -1,36 +1,42 @@
-
 {% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Bulk Edit Reading - MemoApp{% endblock %}
 
 {% block content %}
 
+<link rel="stylesheet" href="{% static 'css/style_base.css' %}">
+<link rel="stylesheet" href="{% static 'css/style_reading_list.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
 <style>
-/* =====================================
-   BULK EDIT — LIBRARY SPACE DESIGN
-===================================== */
-
-.bulk-edit-page {
-    --reading-black: #000;
-    --reading-white: #fff;
-    --reading-text: #111;
-    --reading-muted: #737373;
-    --reading-border: #dedede;
-    --reading-soft: #f8f8f8;
-    --reading-radius: 4px;
-
-    width: 100%;
-    padding: 28px 20px 40px;
-    background: #fff;
-    color: var(--reading-text);
-    font-family: inherit;
-    box-sizing: border-box;
-}
-
+.bulk-edit-page,
 .bulk-edit-page *,
 .bulk-edit-page *::before,
 .bulk-edit-page *::after {
     box-sizing: border-box;
+}
+
+.bulk-edit-page {
+    --ink: #171717;
+    --muted: #777;
+    --line: #dedede;
+    --soft: #fafafa;
+    --r: 3px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 16px 28px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: clip;
+    animation: bulkFadeIn .3s ease both;
+}
+
+@keyframes bulkFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .bulk-edit-wrapper {
@@ -39,165 +45,70 @@
     margin: 0 auto;
 }
 
-/* =====================================
-   PAGE HEADER
-===================================== */
+.bulk-eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    color: #858585;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
 
+/* Header (flat monochrome like history.html) */
 .bulk-edit-header {
-    position: relative;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 22px;
-    margin-bottom: 25px;
-    padding: 30px 34px;
-    border: 1px solid var(--reading-border);
-    border-radius: var(--reading-radius);
-    background: #fff;
-}
-
-.bulk-edit-header::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: #000;
-}
-
-.bulk-edit-heading {
-    min-width: 0;
-}
-
-.bulk-edit-label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
-    color: var(--reading-muted);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-}
-
-.bulk-edit-label-line {
-    width: 22px;
-    height: 1px;
-    background: #bdbdbd;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--line);
 }
 
 .bulk-edit-title {
-    margin: 0 0 12px;
-    color: #000;
-    font-size: clamp(27px, 3vw, 38px);
+    margin: 0;
+    color: var(--ink);
+    font-size: 18px;
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -1.2px;
+    line-height: 1.35;
+    letter-spacing: -.4px;
 }
 
 .bulk-edit-description {
-    max-width: 570px;
-    margin: 0;
-    color: var(--reading-muted);
-    font-size: 13px;
-    line-height: 1.8;
+    margin: 3px 0 0;
+    color: #858585;
+    font-size: 10px;
 }
 
 .bulk-edit-notice {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    max-width: 370px;
-    padding: 13px 15px;
-    border: 1px solid var(--reading-border);
-    border-radius: var(--reading-radius);
-    background: #fafafa;
-    color: var(--reading-muted);
-    font-size: 11px;
-    line-height: 1.8;
+    gap: 8px;
+    max-width: 360px;
+    padding: 8px 11px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    color: #555;
+    font-size: 10.5px;
+    line-height: 1.5;
 }
 
 .bulk-edit-notice i {
+    color: var(--ink);
+    font-size: 13px;
     margin-top: 1px;
-    color: #111;
-    font-size: 14px;
 }
 
-/* =====================================
-   SHARED BUTTON DESIGN
-===================================== */
-
-.bulk-edit-page .reading-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 43px;
-    padding: 11px 17px;
-    border: 1px solid #d0d0d0;
-    border-radius: var(--reading-radius) !important;
-    background: #fff;
-    color: #111;
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .6px;
-    line-height: 1.5;
-    text-align: center;
-    text-decoration: none;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background-color .2s ease,
-                color .2s ease,
-                border-color .2s ease,
-                transform .2s ease;
-}
-
-.bulk-edit-page .reading-button:hover {
-    border-color: #111 !important;
-    background: #111 !important;
-    color: #fff !important;
-}
-
-.bulk-edit-page .reading-button:active {
-    transform: scale(.985);
-}
-
-.bulk-edit-page .reading-button:focus-visible {
-    outline: 2px solid #111;
-    outline-offset: 3px;
-}
-
-.bulk-edit-page .reading-button-primary {
-    border-color: #111 !important;
-    background: #111 !important;
-    color: #fff !important;
-}
-
-.bulk-edit-page .reading-button-primary:hover {
-    border-color: #333 !important;
-    background: #333 !important;
-}
-
-.bulk-edit-page .reading-button-secondary {
-    border-color: #d0d0d0 !important;
-    background: #fff !important;
-    color: #111 !important;
-}
-
-/* =====================================
-   TABLE PANEL
-===================================== */
-
+/* Table Card */
 .bulk-edit-table-panel {
     width: 100%;
     overflow: hidden;
-    border: 1px solid var(--reading-border);
-    border-radius: var(--reading-radius);
     background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
 }
 
 .bulk-edit-table-heading {
@@ -205,139 +116,108 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 17px 20px;
-    border-bottom: 1px solid var(--reading-border);
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e8e8e8;
+    background: #fff;
 }
 
 .bulk-edit-eyebrow {
-    color: #111;
-    font-size: 10px;
+    color: #333;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
 }
 
 .bulk-edit-table-caption {
-    color: var(--reading-muted);
-    font-size: 11px;
+    color: #999;
+    font-size: 9.5px;
 }
 
 .bulk-edit-table-panel .table-responsive {
     width: 100%;
     margin: 0;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: thin;
-    scrollbar-color: #999 #f1f1f1;
-}
-
-.bulk-edit-table-panel .table-responsive::-webkit-scrollbar {
-    height: 8px;
-}
-
-.bulk-edit-table-panel .table-responsive::-webkit-scrollbar-track {
-    background: #f1f1f1;
-}
-
-.bulk-edit-table-panel .table-responsive::-webkit-scrollbar-thumb {
-    background: #999;
+    scrollbar-color: #c7c7c7 #f5f5f5;
 }
 
 .bulk-edit-table-panel .table {
     width: 100%;
-    min-width: 1550px;
+    min-width: 1520px;
     margin: 0;
-    border: 0 !important;
-    border-collapse: separate;
-    border-spacing: 0;
-    color: #222;
-    font-size: 12px;
+    border-collapse: collapse;
+    font-size: 11px;
 }
 
 .bulk-edit-table-panel .table > :not(caption) > * > * {
-    padding: 10px;
-    border-color: #e5e5e5 !important;
+    padding: 9px 10px;
+    border-color: #ededed !important;
     vertical-align: middle;
     box-shadow: none;
 }
 
 .bulk-edit-table-panel .table thead th {
-    padding: 12px 10px !important;
-    border-color: #393939 !important;
-    background: #111 !important;
-    color: #fff !important;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .8px;
+    padding: 10px !important;
+    background: var(--soft) !important;
+    border-bottom: 1px solid var(--line) !important;
+    color: var(--muted) !important;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .55px;
     text-transform: uppercase;
-    vertical-align: middle;
-}
-
-.bulk-edit-table-panel .table thead th span {
-    color: #fff;
 }
 
 .bulk-edit-table-panel .table tbody td {
     background: #fff;
-    transition: background-color .15s ease;
+    color: #555;
+    transition: background .15s ease;
 }
 
 .bulk-edit-table-panel .table tbody tr:hover td {
-    background: #fafafa;
+    background: var(--soft);
 }
 
 .bulk-edit-table-panel .table tbody tr.locked-row td {
-    background: #eeeeee !important;
+    background: #efefef !important;
 }
 
 .bulk-edit-table-panel .table tbody tr.locked-row td:first-child {
-    box-shadow: inset 3px 0 0 #111;
+    box-shadow: inset 3px 0 0 var(--ink);
 }
 
-/* =====================================
-   INPUTS AND SELECTS
-===================================== */
-
+/* Inputs & Selects */
 .bulk-edit-table-panel .form-control,
 .bulk-edit-table-panel .form-select {
-    min-height: 37px;
-    padding: 8px 10px;
-    border: 1px solid #d6d6d6 !important;
-    border-radius: var(--reading-radius) !important;
-    background-color: #fff;
-    color: #222;
-    font-family: inherit;
-    font-size: 12px;
+    min-height: 34px;
+    padding: 6px 9px;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r) !important;
+    background: #fff;
+    color: var(--ink);
+    font-size: 11px;
     box-shadow: none !important;
-    transition: border-color .15s ease,
-                background-color .15s ease;
+    transition: border-color .2s ease;
 }
 
 .bulk-edit-table-panel .form-control:focus,
 .bulk-edit-table-panel .form-select:focus {
-    border-color: #111 !important;
-    background: #fff;
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, .06) !important;
+    border-color: #777 !important;
 }
 
 .bulk-edit-table-panel .form-control:disabled,
 .bulk-edit-table-panel .form-select:disabled {
-    background: #ededed;
-    color: #888;
+    background: #f3f3f3;
+    color: #999;
     opacity: 1;
 }
 
 .bulk-edit-table-panel textarea.title-input {
     min-width: 230px;
-    min-height: 62px;
+    min-height: 58px;
     resize: vertical !important;
     overflow: auto !important;
-    line-height: 1.6;
-}
-
-.bulk-edit-table-panel input::placeholder {
-    color: #888;
-    opacity: 1;
+    line-height: 1.5;
 }
 
 .bulk-edit-table-panel input[type="number"] {
@@ -352,304 +232,190 @@
     margin: 0;
 }
 
-/* =====================================
-   COMPACT TABLE BUTTONS
-===================================== */
-
+/* Compact Table Buttons */
 .bulk-edit-table-panel .btn {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--reading-radius) !important;
-    font-family: inherit;
-    font-size: 11px;
+    border-radius: var(--r) !important;
+    font-size: 10px;
     font-weight: 600;
     box-shadow: none !important;
-    transition: background-color .15s ease,
-                color .15s ease,
-                border-color .15s ease;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
 
 .bulk-edit-table-panel .btn-outline-dark {
-    border-color: #d0d0d0 !important;
+    border-color: var(--line) !important;
     background: #fff;
-    color: #222;
+    color: #333;
 }
 
 .bulk-edit-table-panel .btn-outline-dark:hover,
 .bulk-edit-table-panel .btn-hover-hitam:hover {
-    border-color: #111 !important;
-    background: #111 !important;
+    border-color: var(--ink) !important;
+    background: var(--ink) !important;
     color: #fff !important;
 }
 
 .bulk-edit-table-panel .btn-dark {
-    border-color: #111 !important;
-    background: #111 !important;
+    border-color: var(--ink) !important;
+    background: var(--ink) !important;
     color: #fff !important;
 }
 
-.bulk-edit-table-panel .btn-dark:hover {
-    border-color: #333 !important;
-    background: #333 !important;
-}
-
 .bulk-edit-table-panel .btn:disabled {
+    opacity: .45;
     cursor: not-allowed;
-    opacity: .4;
 }
 
 .bulk-edit-table-panel label.btn {
-    min-height: 32px;
-    padding: 6px 10px;
+    min-height: 30px;
+    padding: 5px 9px;
     white-space: nowrap;
 }
 
 .bulk-edit-table-panel img {
     flex-shrink: 0;
-    border: 1px solid #dedede !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 2px;
     background: #f5f5f5;
-}
-
-.bulk-edit-table-panel .bi-copy {
-    font-size: 14px;
 }
 
 .bulk-edit-table-panel .vr {
     align-self: center;
-    min-height: 22px;
+    min-height: 20px;
     opacity: .25;
 }
 
-/* Mass rating */
 #rating-container {
     flex-wrap: nowrap;
     white-space: nowrap;
 }
 
-#mass-rating-display {
-    flex-shrink: 0;
-    border-radius: var(--reading-radius) !important;
-    font-size: 12px !important;
-}
-
-/* Individual rating */
+#mass-rating-display,
 .bulk-edit-table-panel [id^="rating-display-"] {
     flex-shrink: 0;
-    border: 1px solid #d6d6d6 !important;
-    border-radius: var(--reading-radius);
-    background: #f8f8f8 !important;
-    color: #111;
-    font-size: 12px;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r);
+    background: var(--soft) !important;
+    color: var(--ink);
+    font-size: 11px;
 }
 
-.bulk-edit-table-panel button[onclick="toggleLock(this)"] {
-    flex-shrink: 0;
-    min-width: 37px;
-    border-color: #d0d0d0 !important;
-    background: #fff;
-}
-
-.bulk-edit-table-panel button[onclick="toggleLock(this)"].btn-dark {
-    border-color: #111 !important;
-    background: #111 !important;
-    color: #fff !important;
-}
-
-/* Mass-edit column controls */
-.bulk-edit-table-panel thead .form-select,
-.bulk-edit-table-panel thead input.form-control {
-    min-width: 0;
-}
-
-.bulk-edit-table-panel thead .btn {
-    min-width: 35px;
-    font-weight: 600;
-}
-
-/* =====================================
-   BOTTOM ACTIONS
-===================================== */
-
+/* Bottom Actions (flat monochrome like history.html) */
 .bulk-edit-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 22px;
+    gap: 8px;
+    margin-top: 14px;
 }
 
-.bulk-edit-actions .reading-button {
-    min-width: 145px;
+.bulk-edit-page .reading-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r) !important;
+    background: #fff;
+    color: #333;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
 }
 
-.bulk-edit-actions .reading-button span {
-    font-size: 14px;
-    font-weight: 400;
+.bulk-edit-page .reading-button:hover {
+    border-color: var(--ink) !important;
+    background: var(--ink) !important;
+    color: #fff !important;
 }
 
-/* =====================================
-   COPY CONFIRMATION MODAL
-===================================== */
+.bulk-edit-page .reading-button-primary {
+    border-color: var(--ink) !important;
+    background: var(--ink) !important;
+    color: #fff !important;
+}
 
+.bulk-edit-page .reading-button-primary:hover {
+    border-color: #333 !important;
+    background: #333 !important;
+}
+
+/* Copy Modal */
 #copyModal .modal-content {
     overflow: hidden;
-    border: 1px solid #dedede !important;
-    border-radius: 4px !important;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r) !important;
     background: #fff;
-    box-shadow: 0 15px 45px rgba(0, 0, 0, .1);
+    box-shadow: 0 12px 32px rgba(23, 23, 23, .14);
 }
 
 #copyModal .modal-body {
-    padding: 32px !important;
-}
-
-#copyModal .modal-body > i {
-    color: #111 !important;
-    font-size: 30px !important;
-}
-
-#copyModal h5 {
-    margin-top: 18px !important;
-    color: #111;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -.4px;
-}
-
-#copyModal p {
-    color: #737373;
-    font-size: 12px;
-    line-height: 1.8;
+    padding: 24px !important;
 }
 
 #copyModal .btn {
-    min-height: 43px;
-    padding: 11px 20px;
-    border: 1px solid #111;
-    border-radius: 4px !important;
-    background: #111;
+    min-height: 34px;
+    padding: 7px 16px;
+    border: 1px solid var(--ink);
+    border-radius: var(--r) !important;
+    background: var(--ink);
     color: #fff;
     font-size: 10px;
     font-weight: 600;
-    letter-spacing: .6px;
+    letter-spacing: .04em;
     text-transform: uppercase;
-    transition: background-color .2s ease;
 }
 
-#copyModal .btn:hover {
-    border-color: #333;
-    background: #333;
-}
-
-/* =====================================
-   ENTRANCE ANIMATION
-===================================== */
-
-@keyframes bulkEditEnter {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.bulk-edit-animate {
-    animation: bulkEditEnter .45s ease-out both;
-}
-
-.bulk-edit-delay-1 {
-    animation-delay: .08s;
-}
-
-.bulk-edit-delay-2 {
-    animation-delay: .15s;
-}
-
-/* =====================================
-   RESPONSIVE
-===================================== */
-
+/* HP / Mobile */
 @media (max-width: 767.98px) {
     .bulk-edit-page {
-        padding: 20px 14px 30px;
+        padding: 9px 10px 22px;
     }
 
     .bulk-edit-header {
-        align-items: flex-start;
         flex-direction: column;
-        padding: 28px 22px;
-        gap: 18px;
+        align-items: stretch;
+        gap: 10px;
+        padding-bottom: 10px;
     }
 
     .bulk-edit-title {
-        font-size: 30px;
-        letter-spacing: -.8px;
+        font-size: 16px;
     }
 
     .bulk-edit-notice {
         max-width: none;
     }
 
-    .bulk-edit-table-panel .table {
-        min-width: 1500px;
-    }
-
     .bulk-edit-table-heading {
-        padding: 15px;
-    }
-}
-
-@media (max-width: 480px) {
-    .bulk-edit-page {
-        padding: 14px 10px 24px;
-    }
-
-    .bulk-edit-header {
-        padding: 25px 17px;
-    }
-
-    .bulk-edit-title {
-        font-size: 27px;
-    }
-
-    .bulk-edit-description {
-        font-size: 12px;
-    }
-
-    .bulk-edit-label {
-        font-size: 9px;
-        letter-spacing: 1.3px;
-    }
-
-    .bulk-edit-table-heading {
-        align-items: flex-start;
         flex-direction: column;
-        gap: 7px;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 9px 10px;
     }
 
     .bulk-edit-actions {
-        align-items: stretch;
         flex-direction: column;
+        align-items: stretch;
     }
 
     .bulk-edit-actions .reading-button {
         width: 100%;
     }
-
-    #copyModal .modal-body {
-        padding: 25px !important;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .bulk-edit-page *,
-    .bulk-edit-page *::before,
-    .bulk-edit-page *::after {
+    .bulk-edit-page,
+    .bulk-edit-page * {
         animation: none !important;
         transition: none !important;
     }
@@ -660,38 +426,28 @@
     <div class="bulk-edit-wrapper">
 
         <!-- PAGE HEADER -->
-        <section class="bulk-edit-header bulk-edit-animate bulk-edit-delay-1">
-            <div class="bulk-edit-heading">
-                <div class="bulk-edit-label">
-                    <span class="bulk-edit-label-line"></span>
-                    <span>Library Space</span>
-                    <span class="bulk-edit-label-line"></span>
-                </div>
-
-                <h1 class="bulk-edit-title">Bulk Edit Reading.</h1>
-
+        <header class="bulk-edit-header">
+            <div>
+                <span class="bulk-eyebrow">Library Space / Bulk Edit</span>
+                <h1 class="bulk-edit-title">Bulk Edit Reading</h1>
                 <p class="bulk-edit-description">
-                    Manage your reading collection in one place. Update titles, chapters,
-                    categories, ratings, and other details efficiently.
+                    Manage your reading collection in one place. Update titles, chapters, categories, ratings, and notes.
                 </p>
             </div>
 
             <div class="bulk-edit-notice">
                 <i class="bi bi-info-circle"></i>
                 <span>
-                    Bulk tag editing is not available yet.
-                    Please edit tags manually per item for now.
+                    Bulk tag editing is not available yet. Please edit tags manually per item for now.
                 </span>
             </div>
-        </section>
+        </header>
 
         <!-- EDIT TABLE -->
-        <form method="POST" enctype="multipart/form-data"
-              class="bulk-edit-animate bulk-edit-delay-2">
+        <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
 
             <section class="bulk-edit-table-panel">
-
                 <div class="bulk-edit-table-heading">
                     <span class="bulk-edit-eyebrow">Collection Management</span>
                     <span class="bulk-edit-table-caption">
@@ -703,30 +459,16 @@
                     <table class="table table-bordered align-middle">
                         <thead>
                             <tr class="align-middle">
+                                <th class="p-2 text-center" style="width: 80px;"><span>ID</span></th>
+                                <th class="p-2" style="width: 120px;"><span>Image</span></th>
+                                <th class="p-2" style="min-width: 360px;"><span>Title</span></th>
+                                <th class="p-2 text-start text-nowrap" style="min-width: 180px;"><span>Chapters</span></th>
 
-                                <th class="p-2 text-center" style="width: 80px; vertical-align: middle;">
-                                    <span>ID</span>
-                                </th>
-
-                                <th class="p-2" style="width: 120px; vertical-align: middle;">
-                                    <span>Image</span>
-                                </th>
-
-                                <th class="p-2" style="min-width: 360px; vertical-align: middle;">
-                                    <span>Title</span>
-                                </th>
-
-                                <th class="p-2 text-start text-nowrap" style="min-width: 180px; vertical-align: middle;">
-                                    <span>Chapters</span>
-                                </th>
-
-                                <th class="p-2 text-start text-nowrap" style="min-width: 180px; vertical-align: middle;">
+                                <th class="p-2 text-start text-nowrap" style="min-width: 180px;">
                                     <div class="d-flex align-items-center gap-1">
-                                        <select id="mass-status"
-                                                class="form-select form-select-sm flex-grow-1"
+                                        <select id="mass-status" class="form-select form-select-sm flex-grow-1"
                                                 style="height: 31px; padding-top: 0; padding-bottom: 0;"
-                                                disabled
-                                                onchange="applyMass('status', this.value)">
+                                                disabled onchange="applyMass('status', this.value)">
                                             <option value="1">Status</option>
                                             {% for s in statuses %}
                                                 {% if s.id != 1 %}
@@ -734,21 +476,17 @@
                                                 {% endif %}
                                             {% endfor %}
                                         </select>
-
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-dark"
+                                        <button type="button" class="btn btn-sm btn-outline-dark"
                                                 style="height: 31px; width: 35px; padding: 0; line-height: 1;"
                                                 onclick="toggleColumn('status', this)">X</button>
                                     </div>
                                 </th>
 
-                                <th class="p-2 text-start text-nowrap" style="min-width: 180px; vertical-align: middle;">
+                                <th class="p-2 text-start text-nowrap" style="min-width: 180px;">
                                     <div class="d-flex align-items-center gap-1">
-                                        <select id="mass-Type"
-                                                class="form-select form-select-sm flex-grow-1"
+                                        <select id="mass-Type" class="form-select form-select-sm flex-grow-1"
                                                 style="height: 31px; padding-top: 0; padding-bottom: 0;"
-                                                disabled
-                                                onchange="applyMass('Type', this.value)">
+                                                disabled onchange="applyMass('Type', this.value)">
                                             <option value="1">Type</option>
                                             {% for c in categories %}
                                                 {% if c.id != 1 %}
@@ -756,139 +494,103 @@
                                                 {% endif %}
                                             {% endfor %}
                                         </select>
-
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-dark"
+                                        <button type="button" class="btn btn-sm btn-outline-dark"
                                                 style="height: 31px; width: 35px; padding: 0; line-height: 1;"
                                                 onclick="toggleColumn('Type', this)">X</button>
                                     </div>
                                 </th>
 
-                                <th class="p-2 text-start text-nowrap" style="min-width: 250px; vertical-align: middle;">
+                                <th class="p-2 text-start text-nowrap" style="min-width: 250px;">
                                     <div class="d-flex align-items-center gap-1">
                                         <input type="hidden" id="mass-rating" value="-" disabled onchange="applyMass('rating', this.value)">
-
                                         <div class="d-flex align-items-center gap-1" id="rating-container">
                                             <button type="button" class="btn btn-sm btn-outline-dark bg-light btn-hover-hitam" disabled data-arrow="↑" onclick="setMassRatingArrow('↑', this)" style="width: 31px; height: 31px; padding: 0; line-height: 1;">↑</button>
                                             <button type="button" class="btn btn-sm btn-outline-dark bg-light btn-hover-hitam" disabled data-arrow="↓" onclick="setMassRatingArrow('↓', this)" style="width: 31px; height: 31px; padding: 0; line-height: 1;">↓</button>
                                             <button type="button" class="btn btn-sm btn-outline-dark bg-light btn-hover-hitam" disabled data-arrow="→" onclick="setMassRatingArrow('→', this)" style="width: 31px; height: 31px; padding: 0; line-height: 1;">→</button>
-
                                             <div class="vr mx-1"></div>
-
                                             <button type="button" class="btn btn-sm btn-outline-dark bg-light btn-hover-hitam" disabled onclick="changeMassRating(-1)" style="width: 31px; height: 31px; padding: 0; line-height: 1;">-</button>
-
-                                            <div id="mass-rating-display" class="border border-secondary text-center fw-bold d-flex align-items-center justify-content-center bg-light text-muted" style="width: 62px; height: 31px; font-size: 14px;">-</div>
-
+                                            <div id="mass-rating-display" class="text-center fw-bold d-flex align-items-center justify-content-center" style="width: 62px; height: 31px;">-</div>
                                             <button type="button" class="btn btn-sm btn-outline-dark bg-light btn-hover-hitam" disabled onclick="changeMassRating(1)" style="width: 31px; height: 31px; padding: 0; line-height: 1;">+</button>
                                         </div>
-
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-dark btn-hover-hitam"
+                                        <button type="button" class="btn btn-sm btn-outline-dark btn-hover-hitam"
                                                 style="height: 31px; width: 35px; padding: 0; line-height: 1;"
                                                 onclick="toggleColumn('rating', this)">X</button>
                                     </div>
                                 </th>
 
-                                <th class="p-2 text-start text-nowrap" style="min-width: 180px; vertical-align: middle;">
+                                <th class="p-2 text-start text-nowrap" style="min-width: 180px;">
                                     <div class="d-flex align-items-center gap-1">
-                                        <input type="text" id="mass-season"
-                                               class="form-control form-control-sm flex-grow-1"
+                                        <input type="text" id="mass-season" class="form-control form-control-sm flex-grow-1"
                                                placeholder="Season" style="height: 31px;"
                                                disabled oninput="applyMass('season', this.value)">
-
                                         <button type="button" class="btn btn-sm btn-outline-dark"
                                                 style="height: 31px; width: 35px; padding: 0; line-height: 1;"
                                                 onclick="toggleColumn('season', this)">X</button>
                                     </div>
                                 </th>
 
-                                <th class="p-2 text-start text-nowrap" style="min-width: 180px; vertical-align: middle;">
+                                <th class="p-2 text-start text-nowrap" style="min-width: 180px;">
                                     <div class="d-flex align-items-center gap-1">
-                                        <input type="text" id="mass-notes"
-                                               class="form-control form-control-sm flex-grow-1"
+                                        <input type="text" id="mass-notes" class="form-control form-control-sm flex-grow-1"
                                                placeholder="Notes" style="height: 31px;"
                                                disabled oninput="applyMass('notes', this.value)">
-
                                         <button type="button" class="btn btn-sm btn-outline-dark"
                                                 style="height: 31px; width: 35px; padding: 0; line-height: 1;"
                                                 onclick="toggleColumn('notes', this)">X</button>
                                     </div>
                                 </th>
-
                             </tr>
                         </thead>
 
                         <tbody>
                             {% for item in items %}
                             <tr>
-                                <td class="text-center text-muted small">
-                                    ID: {{ item.id }}
-                                </td>
+                                <td class="text-center text-muted small">ID: {{ item.id }}</td>
 
                                 <td class="text-center align-middle">
-                                    <div class="d-flex align-items-center justify-content-center gap-3">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
                                         <img id="preview_{{ item.id }}"
                                              src="{% if item.image %}{{ item.image.url }}{% else %}data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7{% endif %}"
-                                             alt="Preview"
-                                             style="width: 50px; height: 75px; object-fit: cover;">
-
+                                             alt="Preview" style="width: 48px; height: 72px; object-fit: cover;">
                                         <label class="btn btn-sm btn-outline-dark" style="cursor: pointer;">
                                             Choose
-                                            <input type="file" name="image_{{ item.id }}"
-                                                   accept="image/*" class="d-none"
+                                            <input type="file" name="image_{{ item.id }}" accept="image/*" class="d-none"
                                                    onchange="previewImage(this, '{{ item.id }}')">
                                         </label>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <div class="d-flex">
-                                        <textarea name="title_{{ item.id }}"
-                                                  id="input_title_{{ item.id }}"
-                                                  class="form-control title-input"
-                                                  style="resize: none; overflow: hidden;">{{ item.title }}</textarea>
-
-                                        <button class="btn btn-outline-dark"
-                                                type="button"
-                                                onclick="copyTitle('input_title_{{ item.id }}')"
-                                                title="Copy Title"
-                                                aria-label="Copy title">
+                                    <div class="d-flex gap-1">
+                                        <textarea name="title_{{ item.id }}" id="input_title_{{ item.id }}"
+                                                  class="form-control title-input" style="resize: none; overflow: hidden;">{{ item.title }}</textarea>
+                                        <button class="btn btn-outline-dark" type="button"
+                                                onclick="copyTitle('input_title_{{ item.id }}')" title="Copy Title" aria-label="Copy title">
                                             <i class="bi bi-copy"></i>
                                         </button>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <div class="d-flex">
-                                        <input type="number" name="chapters_{{ item.id }}"
-                                               value="{{ item.chapters|default:0 }}"
-                                               class="form-control chapters-input"
-                                               onfocus="this.select();">
-
-                                        <button type="button" class="btn btn-outline-dark"
-                                                onclick="adjustValue(this, -1)">-</button>
-
-                                        <button type="button" class="btn btn-outline-dark"
-                                                onclick="adjustValue(this, 1)">+</button>
+                                    <div class="d-flex gap-1">
+                                        <input type="number" name="chapters_{{ item.id }}" value="{{ item.chapters|default:0 }}"
+                                               class="form-control chapters-input" onfocus="this.select();">
+                                        <button type="button" class="btn btn-outline-dark" onclick="adjustValue(this, -1)">-</button>
+                                        <button type="button" class="btn btn-outline-dark" onclick="adjustValue(this, 1)">+</button>
                                     </div>
                                 </td>
 
                                 <td>
                                     <div class="d-flex align-items-center gap-1">
-                                        <select name="status_{{ item.id }}"
-                                                class="form-select status-input">
+                                        <select name="status_{{ item.id }}" class="form-select status-input">
                                             {% for s in statuses %}
                                                 <option value="{{ s.id }}" {% if item.status.id == s.id %}selected{% endif %}>
                                                     {% if s.id == 1 %}-{% else %}{{ s.name }}{% endif %}
                                                 </option>
                                             {% endfor %}
                                         </select>
-
-                                        <button type="button"
-                                                class="btn btn-outline-dark btn-hover-hitam"
-                                                style="height: 37px; width: 37px; padding: 0;"
-                                                onclick="toggleLock(this)"
-                                                aria-label="Lock row">
+                                        <button type="button" class="btn btn-outline-dark btn-hover-hitam"
+                                                style="height: 34px; width: 34px; padding: 0;" onclick="toggleLock(this)" aria-label="Lock row">
                                             <i class="bi bi-unlock"></i>
                                         </button>
                                     </div>
@@ -896,70 +598,43 @@
 
                                 <td>
                                     <div class="d-flex align-items-center gap-1">
-                                        <select name="Type_{{ item.id }}"
-                                                class="form-select Type-input">
+                                        <select name="Type_{{ item.id }}" class="form-select Type-input">
                                             {% for c in categories %}
                                                 <option value="{{ c.id }}" {% if item.Type.id == c.id %}selected{% endif %}>
                                                     {% if c.id == 1 %}-{% else %}{{ c.name }}{% endif %}
                                                 </option>
                                             {% endfor %}
                                         </select>
-
-                                        <button type="button"
-                                                class="btn btn-outline-dark btn-hover-hitam"
-                                                style="height: 37px; width: 37px; padding: 0;"
-                                                onclick="toggleLock(this)"
-                                                aria-label="Lock row">
+                                        <button type="button" class="btn btn-outline-dark btn-hover-hitam"
+                                                style="height: 34px; width: 34px; padding: 0;" onclick="toggleLock(this)" aria-label="Lock row">
                                             <i class="bi bi-unlock"></i>
                                         </button>
                                     </div>
                                 </td>
 
                                 <td style="min-width: 250px;">
-                                    <input type="hidden" name="rating_{{ item.id }}"
-                                           id="rating-val-{{ item.id }}"
-                                           value="{{ item.rating|default:'-' }}"
-                                           class="rating-input">
-
+                                    <input type="hidden" name="rating_{{ item.id }}" id="rating-val-{{ item.id }}"
+                                           value="{{ item.rating|default:'-' }}" class="rating-input">
                                     <div class="d-flex align-items-center justify-content-center gap-1">
-                                        <button type="button" class="btn btn-outline-dark fw-bold arrow-btn-{{ item.id }}" data-id="{{ item.id }}" data-arrow="↑" style="width: 35px; height: 37px; padding: 0;">↑</button>
-                                        <button type="button" class="btn btn-outline-dark fw-bold arrow-btn-{{ item.id }}" data-id="{{ item.id }}" data-arrow="↓" style="width: 35px; height: 37px; padding: 0;">↓</button>
-                                        <button type="button" class="btn btn-outline-dark fw-bold arrow-btn-{{ item.id }}" data-id="{{ item.id }}" data-arrow="→" style="width: 35px; height: 37px; padding: 0;">→</button>
-
+                                        <button type="button" class="btn btn-outline-dark fw-bold arrow-btn-{{ item.id }}" data-id="{{ item.id }}" data-arrow="↑" style="width: 34px; height: 34px; padding: 0;">↑</button>
+                                        <button type="button" class="btn btn-outline-dark fw-bold arrow-btn-{{ item.id }}" data-id="{{ item.id }}" data-arrow="↓" style="width: 34px; height: 34px; padding: 0;">↓</button>
+                                        <button type="button" class="btn btn-outline-dark fw-bold arrow-btn-{{ item.id }}" data-id="{{ item.id }}" data-arrow="→" style="width: 34px; height: 34px; padding: 0;">→</button>
                                         <div class="vr mx-1"></div>
-
-                                        <button type="button" class="btn btn-outline-dark fw-bold"
-                                                onclick="changeRating('{{ item.id }}', -1)"
-                                                style="width: 35px; height: 37px; padding: 0;">-</button>
-
-                                        <div id="rating-display-{{ item.id }}"
-                                             class="text-center fw-bold d-flex align-items-center justify-content-center"
-                                             style="width: 55px; height: 37px;">{{ item.rating|default:"-" }}</div>
-
-                                        <button type="button" class="btn btn-outline-dark fw-bold"
-                                                onclick="changeRating('{{ item.id }}', 1)"
-                                                style="width: 35px; height: 37px; padding: 0;">+</button>
-
-                                        <button type="button"
-                                                class="btn btn-outline-dark btn-hover-hitam"
-                                                style="height: 37px; width: 37px; padding: 0;"
-                                                onclick="toggleLock(this)"
-                                                aria-label="Lock row">
+                                        <button type="button" class="btn btn-outline-dark fw-bold" onclick="changeRating('{{ item.id }}', -1)" style="width: 34px; height: 34px; padding: 0;">-</button>
+                                        <div id="rating-display-{{ item.id }}" class="text-center fw-bold d-flex align-items-center justify-content-center" style="width: 55px; height: 34px;">{{ item.rating|default:"-" }}</div>
+                                        <button type="button" class="btn btn-outline-dark fw-bold" onclick="changeRating('{{ item.id }}', 1)" style="width: 34px; height: 34px; padding: 0;">+</button>
+                                        <button type="button" class="btn btn-outline-dark btn-hover-hitam" style="height: 34px; width: 34px; padding: 0;" onclick="toggleLock(this)" aria-label="Lock row">
                                             <i class="bi bi-unlock"></i>
                                         </button>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <input type="text" name="season_{{ item.id }}"
-                                           value="{{ item.season|default:'' }}"
-                                           class="form-control season-input">
+                                    <input type="text" name="season_{{ item.id }}" value="{{ item.season|default:'' }}" class="form-control season-input">
                                 </td>
 
                                 <td>
-                                    <input type="text" name="notes_{{ item.id }}"
-                                           value="{{ item.notes|default:'' }}"
-                                           class="form-control notes-input">
+                                    <input type="text" name="notes_{{ item.id }}" value="{{ item.notes|default:'' }}" class="form-control notes-input">
                                 </td>
                             </tr>
                             {% endfor %}
@@ -973,9 +648,7 @@
                 <button type="submit" class="reading-button reading-button-primary">
                     Update All Items <span>↗</span>
                 </button>
-
-                <a href="{% url 'reading_list' %}"
-                   class="reading-button reading-button-secondary">
+                <a href="{% url 'reading_list' %}" class="reading-button">
                     Cancel
                 </a>
             </div>
@@ -984,88 +657,57 @@
 </div>
 
 <!-- COPY CONFIRMATION MODAL -->
-<div class="modal fade" id="copyModal" tabindex="-1"
-     aria-labelledby="copyModalLabel" aria-hidden="true">
+<div class="modal fade" id="copyModal" tabindex="-1" aria-labelledby="copyModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body text-center">
-                <i class="bi bi-check-circle-fill"></i>
-                <h5>Copied!</h5>
-                <p>Title has been copied to your clipboard.</p>
-                <button type="button" class="btn" data-bs-dismiss="modal">
-                    Close
-                </button>
+                <i class="bi bi-check-circle-fill" style="font-size: 28px; color: #171717;"></i>
+                <h5 class="mt-3 mb-1 fw-bold" id="copyModalLabel">Copied!</h5>
+                <p class="text-muted small mb-3">Title has been copied to your clipboard.</p>
+                <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // 1. Fungsi Toggle Kolom (Untuk tombol X/✓)
     function toggleColumn(colName, btn) {
         const input = document.getElementById('mass-' + colName);
         const isEnabled = input.disabled;
 
         input.disabled = !isEnabled;
-        btn.style.backgroundColor = isEnabled ? 'black' : 'white';
-        btn.style.color = isEnabled ? 'white' : 'black';
+        btn.style.backgroundColor = isEnabled ? '#171717' : '#fff';
+        btn.style.color = isEnabled ? '#fff' : '#333';
         btn.textContent = isEnabled ? '✓' : 'X';
 
         if (colName === 'rating') {
             const container = document.getElementById('rating-container');
-            const elementsToToggle = container.querySelectorAll('button, #mass-rating-display');
-
-            elementsToToggle.forEach(el => {
-                if (el !== btn) {
-                    if (el.tagName === 'BUTTON') {
-                        el.disabled = !isEnabled;
-                    }
-
-                    if (el.id === 'mass-rating-display') {
-                        if (isEnabled) {
-                            el.classList.remove('border-secondary', 'text-muted');
-                            el.classList.add('border-dark', 'text-dark');
-                            el.classList.remove('bg-light');
-                        } else {
-                            el.classList.remove('border-dark', 'text-dark');
-                            el.classList.add('border-secondary', 'text-muted');
-                            el.classList.add('bg-light');
-                        }
-                    }
+            container.querySelectorAll('button, #mass-rating-display').forEach(el => {
+                if (el === btn) return;
+                if (el.tagName === 'BUTTON') el.disabled = !isEnabled;
+                if (el.id === 'mass-rating-display') {
+                    el.classList.toggle('border-dark', isEnabled);
+                    el.classList.toggle('text-dark', isEnabled);
                 }
             });
         }
     }
 
-    // 2. Fungsi Apply Massal
     function applyMass(type, value) {
         const massInput = document.getElementById('mass-' + type);
-
         if (!massInput || massInput.disabled) return;
 
         document.querySelectorAll('.' + type + '-input').forEach(el => {
             const row = el.closest('tr');
             if (!row) return;
-
-            // Cari tombol kunci khusus untuk kolom ini
-            const cell = el.closest('td');
-            const lockButton = cell?.querySelector(
-                'button[onclick="toggleLock(this)"]'
-            );
-
-            // Lewati item jika kolom ini terkunci
+            const lockButton = el.closest('td')?.querySelector('button[onclick="toggleLock(this)"]');
             if (lockButton?.dataset.locked === 'true') return;
 
             el.value = value;
-
-            // Perbarui tampilan rating
             if (type === 'rating') {
                 const id = el.id.replace('rating-val-', '');
                 const display = document.getElementById('rating-display-' + id);
-
-                if (display) {
-                    display.textContent = value;
-                }
+                if (display) display.textContent = value;
             }
         });
     }
@@ -1073,71 +715,56 @@
     function toggleLock(btn) {
         const row = btn.closest('tr');
         const icon = btn.querySelector('i');
-
         if (!row || !icon) return;
 
         const isLocked = btn.dataset.locked !== 'true';
         btn.dataset.locked = isLocked ? 'true' : 'false';
-
         icon.className = isLocked ? 'bi bi-lock' : 'bi bi-unlock';
-
         btn.classList.toggle('btn-dark', isLocked);
         btn.classList.toggle('btn-outline-dark', !isLocked);
+        icon.style.color = isLocked ? '#fff' : '#333';
 
-        icon.style.color = isLocked ? 'white' : 'black';
-
-        // Bayangan tetap aktif selama minimal satu kolom terkunci
-        const hasLockedColumn = [...row.querySelectorAll(
-            'button[onclick="toggleLock(this)"]'
-        )].some(button => button.dataset.locked === 'true');
-
+        const hasLockedColumn = [...row.querySelectorAll('button[onclick="toggleLock(this)"]')]
+            .some(button => button.dataset.locked === 'true');
         row.classList.toggle('locked-row', hasLockedColumn);
     }
 
-    // 3. Logika Rating Meter
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll('[class*="arrow-btn-"]').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 const id = this.getAttribute('data-id');
                 const arrow = this.getAttribute('data-arrow');
                 const input = document.getElementById('rating-val-' + id);
-
                 let count = (input.value.includes(arrow)) ? Math.min(input.value.length, 5) : 1;
                 if (input.value === "-") count = 1;
-
-                let newValue = (arrow === "→") ? "→" : arrow.repeat(Math.max(1, count));
+                const newValue = (arrow === "→") ? "→" : arrow.repeat(Math.max(1, count));
 
                 input.value = newValue;
                 document.getElementById('rating-display-' + id).textContent = newValue;
-
                 document.querySelectorAll('.arrow-btn-' + id).forEach(b => {
-                    b.classList.toggle('btn-dark', b.getAttribute('data-arrow') === arrow);
-                    b.classList.toggle('btn-outline-dark', b.getAttribute('data-arrow') !== arrow);
+                    const active = b.getAttribute('data-arrow') === arrow;
+                    b.classList.toggle('btn-dark', active);
+                    b.classList.toggle('btn-outline-dark', !active);
                 });
             });
         });
     });
 
-    // Helper: Update nilai rating dengan limit 5
     function updateRatingValue(input, display, delta) {
         let val = input.value;
-
         if (val === "-" || val === "→") {
             if (delta > 0) input.value = "↑";
         } else {
-            let char = val[0];
-            let count = Math.max(0, Math.min(val.length + delta, 5));
+            const char = val[0];
+            const count = Math.max(0, Math.min(val.length + delta, 5));
             input.value = (count <= 0) ? "-" : char.repeat(count);
         }
-
         display.textContent = input.value;
     }
 
     function adjustValue(btn, delta) {
         const input = btn.parentElement.querySelector('input[type="number"]');
-        let val = parseInt(input.value) || 0;
-        let newValue = Math.max(0, val + delta);
-        input.value = newValue;
+        input.value = Math.max(0, (parseInt(input.value, 10) || 0) + delta);
     }
 
     function changeRating(id, delta) {
@@ -1154,58 +781,33 @@
         applyMass('rating', input.value);
     }
 
-    function setMassRatingArrow(arrow, btn) {
+    function setMassRatingArrow(arrow) {
         const input = document.getElementById('mass-rating');
         const display = document.getElementById('mass-rating-display');
-        let currentVal = input.value;
-
-        let count = (currentVal.includes(arrow)) ? Math.min(currentVal.length, 5) : 1;
+        const count = (input.value.includes(arrow)) ? Math.min(input.value.length, 5) : 1;
         input.value = (arrow === "→") ? "→" : arrow.repeat(Math.max(1, count));
         display.textContent = input.value;
-
         applyMass('rating', input.value);
     }
 
     function previewImage(input, id) {
         if (input.files && input.files[0]) {
             const reader = new FileReader();
-            const img = document.getElementById('preview_' + id);
-
-            reader.onload = function(e) {
-                img.src = e.target.result;
-            };
-
+            reader.onload = e => { document.getElementById('preview_' + id).src = e.target.result; };
             reader.readAsDataURL(input.files[0]);
         }
     }
 
     function copyTitle(elementId) {
         const titleText = document.getElementById(elementId).value;
-
         navigator.clipboard.writeText(titleText).then(() => {
-            const container = document.querySelector('.toast-container-custom');
-
-            const alertDiv = document.createElement('div');
-            alertDiv.className = 'alert alert-dismissible fade show custom-alert';
-            alertDiv.setAttribute('role', 'alert');
-
-            alertDiv.innerHTML = `
-                Title copied!
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            `;
-
-            if (container) {
-                container.appendChild(alertDiv);
-
-                setTimeout(function() {
-                    let bsAlert = new bootstrap.Alert(alertDiv);
-                    bsAlert.close();
-                }, 3500);
+            const modalEl = document.getElementById('copyModal');
+            if (modalEl && window.bootstrap?.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
             }
-        }).catch(err => {
-            console.error('Gagal menyalin: ', err);
-        });
+        }).catch(err => console.error('Gagal menyalin: ', err));
     }
 </script>
 
 {% endblock %}
+```[cite: 3, 4]
